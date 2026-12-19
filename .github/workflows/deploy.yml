@@ -1,0 +1,64 @@
+name: Deploy site
+
+# Publishes the site on every push, and twice a day (4:47 AM and 3:47 PM New York
+# time) refreshes weather.json from the National Weather Service first.
+# GitHub cron runs in UTC, so both the EST and EDT times are listed and the
+# gate step skips whichever one is off by an hour.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '47 8,9,19,20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Is it weather time?
+        id: gate
+        run: |
+          h=$(TZ=America/New_York date +%H)
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || \
+             { [ "${{ github.event_name }}" = "schedule" ] && { [ "$h" = "04" ] || [ "$h" = "15" ]; }; }; then
+            echo "weather=1" >> "$GITHUB_OUTPUT"
+          fi
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$h" != "04" ] && [ "$h" != "15" ]; then
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Refresh weather
+        if: steps.gate.outputs.weather == '1'
+        run: |
+          python3 scripts/weather_update.py weather.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add weather.json
+          git diff --cached --quiet || { git commit -m "Refresh weather $(TZ=America/New_York date '+%Y-%m-%d %H:%M %Z')" && git push; }
+
+      - uses: actions/configure-pages@v5
+        if: steps.gate.outputs.skip != '1'
+      - name: Collect site files
+        if: steps.gate.outputs.skip != '1'
+        run: mkdir _site && cp index.html *.js weather.json .nojekyll _site/
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.gate.outputs.skip != '1'
+        with:
+          path: _site
+      - id: deployment
+        if: steps.gate.outputs.skip != '1'
+        uses: actions/deploy-pages@v4

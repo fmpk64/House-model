@@ -1,0 +1,10 @@
+# House model
+
+A browser 3D model of the house, built with three.js. Open `index.html` through any
+static web server; there is no build step.
+
+- `index.html` and `*.js`: the model, copied from the Claude artifact where it is edited.
+- `weather.json`: live weather the page reads. `.github/workflows/deploy.yml` refreshes it
+  from the National Weather Service at 4:47 AM and 3:47 PM New York time
+  (`scripts/weather_update.py`), then republishes the site.
+- Every push to `main` republishes the site on GitHub Pages.

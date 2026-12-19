@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>House model</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="House">
+<meta name="robots" content="noindex, nofollow">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.184.0/build/three.module.js",
+    "three/addons/controls/OrbitControls.js": "https://unpkg.com/three@0.184.0/examples/jsm/controls/OrbitControls.js",
+    "three/addons/exporters/OBJExporter.js": "https://unpkg.com/three@0.184.0/examples/jsm/exporters/OBJExporter.js",
+    "three/addons/exporters/GLTFExporter.js": "https://unpkg.com/three@0.184.0/examples/jsm/exporters/GLTFExporter.js",
+    "three/addons/objects/Sky.js": "https://unpkg.com/three@0.184.0/examples/jsm/objects/Sky.js",
+    "three/addons/postprocessing/EffectComposer.js": "https://unpkg.com/three@0.184.0/examples/jsm/postprocessing/EffectComposer.js",
+    "three/addons/postprocessing/RenderPass.js": "https://unpkg.com/three@0.184.0/examples/jsm/postprocessing/RenderPass.js",
+    "three/addons/postprocessing/GTAOPass.js": "https://unpkg.com/three@0.184.0/examples/jsm/postprocessing/GTAOPass.js",
+    "three/addons/postprocessing/UnrealBloomPass.js": "https://unpkg.com/three@0.184.0/examples/jsm/postprocessing/UnrealBloomPass.js",
+    "three/addons/postprocessing/OutputPass.js": "https://unpkg.com/three@0.184.0/examples/jsm/postprocessing/OutputPass.js",
+    "three/addons/postprocessing/ShaderPass.js": "https://unpkg.com/three@0.184.0/examples/jsm/postprocessing/ShaderPass.js",
+    "three/addons/postprocessing/Pass.js": "https://unpkg.com/three@0.184.0/examples/jsm/postprocessing/Pass.js",
+    "three/examples/jsm/postprocessing/Pass.js": "https://unpkg.com/three@0.184.0/examples/jsm/postprocessing/Pass.js",
+    "three-gpu-pathtracer": "https://unpkg.com/three-gpu-pathtracer@0.0.24/build/index.module.js",
+    "three-mesh-bvh": "https://unpkg.com/three-mesh-bvh@0.9.9/build/index.module.js"
+  },
+  "integrity": {
+    "https://unpkg.com/three-gpu-pathtracer@0.0.24/build/index.module.js": "sha384-l2U/xhrMHvZZEuFx4633I2VxxM1NpvPUnBkCWm3RpN0wRbSMSg7puwRpQiaWJQYa",
+    "https://unpkg.com/three-mesh-bvh@0.9.9/build/index.module.js": "sha384-GzTo7BK/yWPpRue/l//ZUa+Pnl5lvZaKMw9DrpawLvLRJ8RL2Az3WEClx1ckktO/",
+    "https://unpkg.com/three@0.184.0/build/three.module.js": "sha384-8FCZ1eVO6it4+pbec2aDtnTrwjWXZLJRC+MAGCIPDgsYnUrl/E0A2YlF8ioMKI/J",
+    "https://unpkg.com/three@0.184.0/build/three.core.js": "sha384-dw2ooPewaEIrAgl6oFDBmmBWCE9oW9LxRGcfwZ0hLvEprzo202wXl7vCYHRlSnOT",
+    "https://unpkg.com/three@0.184.0/examples/jsm/controls/OrbitControls.js": "sha384-4rziNxOBZKQ69i+w+f89KJ55TCYquwchVbByQwmaOeIOXdOU2PLDn3kOfXHwIJC9",
+    "https://unpkg.com/three@0.184.0/examples/jsm/exporters/OBJExporter.js": "sha384-nbwtoZENJD3Vq+ACK0CuGQdPMuDWHkamC2KJD70EV5nfg6jQjfppKOea07YJN+N3",
+    "https://unpkg.com/three@0.184.0/examples/jsm/exporters/GLTFExporter.js": "sha384-VofkvpG6HERhFCYbsUOHeNXBCqID2nfqkQqnVzE1jc/oPcz+qJ13ADdXH08hE+cQ",
+    "https://unpkg.com/three@0.184.0/examples/jsm/objects/Sky.js": "sha384-BSkGNgIk3CVTUk7HJNI3TdBMeGhoUHG/CVlbGsAivMSgM1UEI+SuvmXOKb51ko6n",
+    "https://unpkg.com/three@0.184.0/examples/jsm/postprocessing/EffectComposer.js": "sha384-9Rdp95mYHRj8gGxPz4TqkDaCUh8rd67b7V5slkjz7GA9uNXtykhptQdEPPOocbUn",
+    "https://unpkg.com/three@0.184.0/examples/jsm/postprocessing/Pass.js": "sha384-927X5fcqlqKPsXZV1w3tv5BZx797OXX3D/TDJk0FHwJd12z58B5aqS77g5LZoprI",
+    "https://unpkg.com/three@0.184.0/examples/jsm/postprocessing/RenderPass.js": "sha384-uXlYrFHzQTAiW5xsJFs0kB/Pym7jA0qunZ+aS1V25CJ1MjaKbgNQv5SjoEzNoa4F",
+    "https://unpkg.com/three@0.184.0/examples/jsm/postprocessing/ShaderPass.js": "sha384-0DjIyth2/18aCmCo4x7GEOqSJTu3uNx5ptRg+rlkZ7zs9MlNfUXVEhbUuzVzglaG",
+    "https://unpkg.com/three@0.184.0/examples/jsm/postprocessing/MaskPass.js": "sha384-5MFlCMNYgjI2KQDXH12DjwyKtWiXRsrFMMGKIP3pCQemWtt1INLwPKwZDF0TEKG9",
+    "https://unpkg.com/three@0.184.0/examples/jsm/postprocessing/GTAOPass.js": "sha384-sxo9ZB3X8wkemdP7X21v+10FgWy83FRSXs63aGMp0FTme9Sf/DZU6EZ4whOruU6q",
+    "https://unpkg.com/three@0.184.0/examples/jsm/postprocessing/UnrealBloomPass.js": "sha384-HZL+5ILFcHlBFu9mQNWD9y0+a1Soe3WyoO6G350cB6WhhmkttNSftznMx5wP2QWd",
+    "https://unpkg.com/three@0.184.0/examples/jsm/postprocessing/OutputPass.js": "sha384-3IFYrRLOw90S3gt5Xi3JVTJrETpklthjLSmnmeyqxQmh1knUIaGPwbRsk35kgNoW",
+    "https://unpkg.com/three@0.184.0/examples/jsm/shaders/CopyShader.js": "sha384-Hxod3deUgRexb42wOr+7J8ySu/QNr1oXlCfY9bivrSKBseng+R34eirHq/Rvvxee",
+    "https://unpkg.com/three@0.184.0/examples/jsm/shaders/GTAOShader.js": "sha384-Vzy332Htapj4ylV0T8/PWIycS377IR435ZYJFP3+FIP1hBppZKHK6uB4X5Z9uwQM",
+    "https://unpkg.com/three@0.184.0/examples/jsm/shaders/PoissonDenoiseShader.js": "sha384-9TmXYAPLd/EezQq3Ak+vYUGEvDtanSVB6I8VfwK7qspzZfUmhxsXk28mseonzROP",
+    "https://unpkg.com/three@0.184.0/examples/jsm/math/SimplexNoise.js": "sha384-IwC6d45K1GYEOKIe6xPySXxRzXCN862+MGz2r55ZDvPrc1LxaLCbaKWCRGLAFk16",
+    "https://unpkg.com/three@0.184.0/examples/jsm/shaders/LuminosityHighPassShader.js": "sha384-pJrfb1+CmauCtIjocA5YIJaosvBlTpTYBJLn6km9pktlMGoyTXhviuXjgzV2jcns",
+    "https://unpkg.com/three@0.184.0/examples/jsm/shaders/OutputShader.js": "sha384-7B5u2okAR4bArb4emcYnTiZPFpV3wPNvV3ZY9xre0xp3cNKs2TeaYiOyMDa/bDAi"
+  }
+}
+</script>
+<style>
+  html, body { margin: 0; height: 100%; }
+  three-d-stage:not(:defined) { visibility: hidden; }
+  .views {
+    position: fixed; top: 16px; left: 16px; z-index: 2;
+    display: flex; flex-wrap: wrap; gap: 2px; padding: 3px;
+    max-width: calc(100vw - 32px); box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(20, 20, 19, 0.18); border-radius: 10px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .views button {
+    appearance: none; border: 0; border-radius: 7px; background: transparent;
+    color: #1a1915; font-family: inherit; font-size: 13px; font-weight: 500; line-height: 1;
+    min-height: 36px; padding: 10px 14px; cursor: pointer;
+  }
+  .views button:hover { background: rgba(20, 20, 19, 0.07); }
+  .views button[aria-pressed="true"] { background: #1a1915; color: #fff; }
+  .views button:focus-visible { outline: 2px solid #2b6cb0; outline-offset: 2px; }
+  .sun {
+    position: fixed; top: 16px; right: 16px; z-index: 2; width: 300px; max-width: calc(100vw - 32px);
+    box-sizing: border-box; padding: 12px 14px 12px;
+    background: rgba(255, 255, 255, 0.93); color: #1a1915;
+    border: 1px solid rgba(20, 20, 19, 0.18); border-radius: 12px;
+    font: 400 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    max-height: calc(100vh - 90px); overflow: auto;
+  }
+  .sun h2 { margin: 0; font-size: 14px; font-weight: 600; }
+  .sun .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .sun .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; }
+  .sun label { font-weight: 500; }
+  .sun input[type="date"], .sun select {
+    font: inherit; color: inherit; padding: 6px 8px; min-height: 32px; box-sizing: border-box;
+    border: 1px solid rgba(20, 20, 19, 0.3); border-radius: 7px; background: #fff;
+  }
+  .sun input[type="range"] { width: 100%; margin: 4px 0 2px; accent-color: #1a1915; min-height: 24px; }
+  .sun output { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .sun .btns, .sun .presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .sun button {
+    appearance: none; font: inherit; font-weight: 500; color: #1a1915; cursor: pointer;
+    min-height: 32px; padding: 6px 10px; border-radius: 7px;
+    border: 1px solid rgba(20, 20, 19, 0.25); background: #fff;
+  }
+  .sun .presets button { font-size: 12px; padding: 5px 8px; min-height: 28px; }
+  .sun button:hover { background: rgba(20, 20, 19, 0.06); }
+  .sun button[aria-pressed="true"] { background: #1a1915; color: #fff; }
+  .sun button:focus-visible, .sun input:focus-visible, .sun select:focus-visible { outline: 2px solid #2b6cb0; outline-offset: 2px; }
+  .sun .readout { margin: 8px 0 2px; font-variant-numeric: tabular-nums; }
+  .sun .times { margin: 0 0 6px; color: #4a4843; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .sun .checks { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
+  .sun .checks label { display: flex; align-items: center; gap: 6px; font-weight: 400; min-height: 28px; }
+  .sun .tabs { display: flex; gap: 2px; padding: 3px; margin: 0 0 8px; background: rgba(20, 20, 19, 0.06); border-radius: 9px; }
+  .sun .tabs button { flex: 1; border: 0; background: transparent; min-height: 30px; padding: 5px 8px; border-radius: 7px; }
+  .sun .tabs button[aria-selected="true"] { background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15); font-weight: 600; }
+  .sun .pane[hidden] { display: none; }
+  .sun .skybox { display: grid; grid-template-columns: 132px 1fr; gap: 10px; align-items: center; margin: 8px 0 4px; }
+  .sun .skychart { width: 132px; height: 132px; }
+  .sun .bodies { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .sun .body { display: grid; grid-template-columns: 22px 1fr; gap: 6px; align-items: start; }
+  .sun .body .ico { width: 22px; height: 22px; margin-top: 2px; }
+  .sun .body .readout { margin: 0; font-size: 12.5px; line-height: 1.35; }
+  .sun .body .times { margin: 2px 0 0; font-size: 11.5px; }
+  .sun button.wide { width: 100%; min-height: 40px; font-weight: 600; }
+  .views .walkq { margin-left: 4px; border: 1px solid rgba(20, 20, 19, 0.25) !important; }
+  .walk-hud[hidden] { display: none; }
+  .photo-ui { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30;
+    width: min(440px, calc(100vw - 24px)); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .photo-ui[hidden] { display: none; }
+  .photo-card { background: rgba(255,255,255,0.96); border: 1px solid rgba(20,20,19,0.18); border-radius: 12px; padding: 12px 14px; box-shadow: 0 8px 28px rgba(0,0,0,0.25); color: #1a1915; }
+  .photo-title { margin: 0 0 4px; font-weight: 600; font-size: 14px; }
+  .photo-status { margin: 0 0 8px; font-size: 13px; color: #45433d; }
+  .photo-bar { height: 6px; border-radius: 3px; background: rgba(20,20,19,0.1); overflow: hidden; margin-bottom: 10px; }
+  #photo-bar-fill { height: 100%; width: 0; background: #1a1915; transition: width 0.3s; }
+  #photo-img { display: block; width: 100%; border-radius: 8px; margin-bottom: 10px; }
+  #photo-img[hidden] { display: none; }
+  .photo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .photo-actions button, .photo-actions .btn { appearance: none; border: 1px solid rgba(20,20,19,0.25); background: #fff; color: #1a1915; border-radius: 8px;
+    min-height: 40px; padding: 9px 14px; font: 500 13px/1 inherit; font-family: inherit; text-decoration: none; display: inline-flex; align-items: center; cursor: pointer; }
+  .photo-actions .primary { background: #1a1915; color: #fff; border-color: #1a1915; }
+  .photo-actions [hidden] { display: none; }
+  body.photo-busy .walk-hud, body.photo-busy .views { visibility: hidden; }
+  .walk-exit {
+    position: fixed; z-index: 3; left: 50%; transform: translateX(-50%); top: calc(64px + env(safe-area-inset-top));
+    appearance: none; border: 0; border-radius: 20px; padding: 10px 18px; min-height: 40px; cursor: pointer;
+    background: rgba(26, 25, 21, 0.82); color: #fff; font: 600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .walk-stick {
+    position: fixed; z-index: 3; left: calc(20px + env(safe-area-inset-left)); bottom: calc(24px + env(safe-area-inset-bottom));
+    width: 120px; height: 120px; border-radius: 50%; touch-action: none;
+    background: rgba(255, 255, 255, 0.28); border: 2px solid rgba(255, 255, 255, 0.7); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .walk-knob { width: 52px; height: 52px; border-radius: 50%; background: rgba(255, 255, 255, 0.9); pointer-events: none; }
+  @media (pointer: fine) { .walk-stick { width: 96px; height: 96px; opacity: 0.75; } .walk-knob { width: 40px; height: 40px; } }
+  body.walking .sun { opacity: 0.94; }
+  .sunmap-legend { margin-top: 6px; }
+  .sunmap-legend[hidden] { display: none; }
+  .sunmap-ramp { height: 10px; border-radius: 5px; }
+  .sunmap-scale { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; opacity: 0.8; margin-top: 3px; }
+  .sun .note { margin: 8px 0 0; color: #4a4843; font-size: 11.5px; }
+  .sun .wx-row { align-items: center; justify-content: space-between; }
+  .sun .wx-presets button[aria-pressed="true"] { background: #1a1915; color: #fff; border-color: #1a1915; }
+  .sun .wx-h { font-size: 12px; font-weight: 600; margin: 12px 0 0; }
+  .sun #snow-depth-out { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
+  .sun #wx-status:empty, .sun #wx-sources:empty { display: none; }
+  .sun .wx-src a { color: inherit; }
+  .sun input[type=range]:disabled { opacity: 0.45; }
+  .compass { width: 44px; height: 44px; flex: none; }
+  .sun .head { margin-bottom: 0; }
+  .sun:not(.collapsed) .head { margin-bottom: 8px; }
+  .sun.collapsed #sun-body { display: none; }
+  .sun .toggle {
+    display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin: -6px 0;
+    padding: 0 6px 0 2px; border: 0; background: transparent; text-align: left;
+    font: inherit; font-size: 14px; font-weight: 600; color: inherit; cursor: pointer;
+  }
+  .sun .head h2 { flex: 1; min-width: 0; }
+  .sun .toggle:hover { background: transparent; }
+  .sun .chev { width: 16px; height: 16px; flex: none; transition: transform 0.15s; }
+  .sun.collapsed .chev { transform: rotate(-90deg); }
+  .sun .summary { font-weight: 400; color: #4a4843; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sun:not(.collapsed) .summary { display: none; }
+  .sun .grow { flex: 1; min-width: 0; max-width: 180px; }
+  .sun.collapsed { width: auto; min-width: 230px; }
+  @media (prefers-reduced-motion: reduce) { .sun .chev { transition: none; } }
+
+  /* phones / narrow windows: view tabs scroll in one row at the top, menu top-right, sun panel docks at the bottom */
+  @media (max-width: 700px) {
+    .views {
+      top: calc(8px + env(safe-area-inset-top)); left: calc(8px + env(safe-area-inset-left));
+      right: calc(64px + env(safe-area-inset-right)); max-width: none;
+      flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .views::-webkit-scrollbar { display: none; }
+    .views button { min-height: 40px; padding: 10px 12px; white-space: nowrap; flex: none; }
+    .views .walkq { order: -1; margin: 0 4px 0 0; }
+    .sun, .sun.collapsed {
+      top: auto; right: calc(8px + env(safe-area-inset-right)); left: calc(8px + env(safe-area-inset-left));
+      bottom: calc(8px + env(safe-area-inset-bottom)); width: auto; min-width: 0; max-width: none;
+      max-height: 62vh; padding: 10px 12px; font-size: 14px;
+    }
+    .sun .compass { width: 40px; height: 40px; }
+    .sun button, .sun input[type="date"], .sun select { min-height: 44px; }
+    .sun .presets button { min-height: 40px; }
+    .sun input[type="range"] { min-height: 36px; }
+    .sun .grow { max-width: none; }
+    .sun .checks label { min-height: 40px; }
+    .sun .tabs button { min-height: 40px; }
+    .sun .skybox { grid-template-columns: 120px 1fr; }
+    .sun .skychart { width: 120px; height: 120px; }
+    .walk-stick { bottom: calc(96px + env(safe-area-inset-bottom)); }
+    .walk-exit { top: calc(60px + env(safe-area-inset-top)); }
+  }
+</style>
+</head>
+<body>
+<three-d-stage name="house" background="#9fb6cc"></three-d-stage>
+<div class="views" role="group" aria-label="View">
+  <button type="button" data-view="exterior" aria-pressed="true">Exterior</button>
+  <button type="button" data-view="interior" aria-pressed="false">Interior</button>
+  <button type="button" data-view="basement" aria-pressed="false">Basement</button>
+  <button type="button" data-view="floor1" aria-pressed="false">First floor</button>
+  <button type="button" data-view="floor2" aria-pressed="false">Second floor</button>
+  <button type="button" id="walk-quick" class="walkq" aria-pressed="false">Walk</button>
+</div>
+<div id="photo-ui" class="photo-ui" role="dialog" aria-label="Photo mode" hidden>
+  <div class="photo-card">
+    <p class="photo-title">Photo mode</p>
+    <p class="photo-status" id="photo-status" aria-live="polite">Starting…</p>
+    <div class="photo-bar"><div id="photo-bar-fill"></div></div>
+    <img id="photo-img" alt="Path-traced photo of the current view" hidden>
+    <div class="photo-actions">
+      <button type="button" id="photo-stop">Stop and save now</button>
+      <button type="button" id="photo-cancel">Cancel</button>
+      <a id="photo-save" class="btn primary" download="house-photo.jpg" hidden>Save photo</a>
+      <button type="button" id="photo-close" hidden>Close</button>
+    </div>
+  </div>
+</div>
+<div id="walk-hud" class="walk-hud" hidden>
+  <button type="button" id="walk-exit" class="walk-exit">Exit walk</button>
+  <div id="walk-stick" class="walk-stick" aria-label="Walk stick: drag to move"><div id="walk-knob" class="walk-knob"></div></div>
+</div>
+<section class="sun" aria-labelledby="sun-title">
+  <div class="head">
+    <h2 id="sun-title-h"><button type="button" id="sun-toggle" class="toggle" aria-expanded="true" aria-controls="sun-body">
+      <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span id="sun-title">Sky &amp; view</span>
+      <span class="summary" id="sun-summary"></span>
+    </button></h2>
+    <svg class="compass" viewBox="0 0 60 60" role="img" aria-label="Compass: arrow points to true north in this view">
+      <circle cx="30" cy="30" r="27" fill="#fff" stroke="#1a1915" stroke-opacity="0.35" stroke-width="2"/>
+      <g id="compass-needle">
+        <path d="M30 8 L36 30 L30 27 L24 30 Z" fill="#b3261e"/>
+        <path d="M30 52 L36 30 L30 33 L24 30 Z" fill="#6b6a66"/>
+        <text x="30" y="7" text-anchor="middle" font-size="9" font-weight="700" fill="#1a1915" dominant-baseline="hanging" transform="translate(0 -6)">N</text>
+      </g>
+    </svg>
+  </div>
+  <div id="sun-body">
+  <div class="tabs" role="tablist" aria-label="Panel sections">
+    <button type="button" role="tab" id="tab-sky" aria-controls="pane-sky" aria-selected="true">Sky</button>
+    <button type="button" role="tab" id="tab-weather" aria-controls="pane-weather" aria-selected="false">Weather</button>
+    <button type="button" role="tab" id="tab-view" aria-controls="pane-view" aria-selected="false">View</button>
+    <button type="button" role="tab" id="tab-tools" aria-controls="pane-tools" aria-selected="false">Tools</button>
+  </div>
+
+  <div class="pane" id="pane-sky" role="tabpanel" aria-labelledby="tab-sky">
+    <div class="row"><label for="sun-date">Date</label><input type="date" id="sun-date" min="1900-01-01" max="2100-12-31"></div>
+    <div class="row"><label for="sun-time">Time</label><output id="sun-time-out" for="sun-time"></output></div>
+    <input type="range" id="sun-time" min="0" max="1439" step="5" value="840">
+    <div class="btns">
+      <button type="button" id="sun-now">Now</button>
+      <button type="button" id="sun-play" aria-pressed="false">Play day</button>
+    </div>
+    <div class="presets" role="group" aria-label="Jump to a solstice or equinox (same year)">
+      <button type="button" data-preset="3-20">Mar equinox</button>
+      <button type="button" data-preset="6-21">Jun solstice</button>
+      <button type="button" data-preset="9-22">Sep equinox</button>
+      <button type="button" data-preset="12-21">Dec solstice</button>
+    </div>
+    <div class="skybox">
+      <svg id="sky-chart" class="skychart" viewBox="0 0 200 200" role="img" aria-label="Sky chart: sun path for the day, the sun and the moon now; north up, zenith in the middle"></svg>
+      <div class="bodies">
+        <div class="body"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#ffd34d" stroke="#c97a00" stroke-width="1.5"/></svg>
+          <div><p class="readout" id="sun-readout"></p><p class="times" id="sun-times"></p></div></div>
+        <div class="body"><svg class="ico" id="moon-icon" viewBox="0 0 24 24" aria-hidden="true"></svg>
+          <div><p class="readout" id="moon-readout"></p><p class="times" id="moon-times"></p></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pane" id="pane-weather" role="tabpanel" aria-labelledby="tab-weather" hidden>
+    <div class="checks wx-row">
+      <label><input type="checkbox" id="live-weather"> Live weather (current forecast)</label>
+      <button type="button" id="wx-refresh" hidden>Refresh</button>
+    </div>
+    <p class="times" id="wx-status" aria-live="polite"></p>
+    <p class="times wx-src" id="wx-sources"></p>
+    <div class="presets wx-presets" role="group" aria-label="Set the weather by hand">
+      <button type="button" data-wx="sunny" aria-pressed="false">Sunny</button>
+      <button type="button" data-wx="cloudy" aria-pressed="false">Cloudy</button>
+      <button type="button" data-wx="rain" aria-pressed="false">Rain</button>
+      <button type="button" data-wx="snow" aria-pressed="false">Snow</button>
+      <button type="button" data-wx="blizzard" aria-pressed="false">Blizzard</button>
+    </div>
+    <div class="row"><label for="sky-clouds">Clouds</label><input type="range" id="sky-clouds" class="grow" min="0" max="100" step="1" value="25"></div>
+    <h3 class="wx-h">Snow on the ground</h3>
+    <div class="row"><label for="snow-depth">Depth</label><input type="range" id="snow-depth" class="grow" min="0" max="12" step="0.5" value="0"><output id="snow-depth-out" for="snow-depth">none</output></div>
+    <div class="checks">
+      <label><input type="checkbox" id="snow-trees" checked> Snow on trees and shrubs</label>
+    </div>
+    <p class="times">Snow settles on everything that faces the sky: lawn, paving, roofs, the deck, branches and the tops of shrubs and evergreens. Around 1" shows the first patches and buries the grass; from 4" it is a full cover. Snow sets 4" if there is none yet; Blizzard sets 8", with snow driven sideways by a 35 mph wind and visibility down to about 300 ft.</p>
+  </div>
+
+  <div class="pane" id="pane-view" role="tabpanel" aria-labelledby="tab-view" hidden>
+    <button type="button" id="walk-toggle" class="wide" aria-pressed="false">Walk around (first person, 5.5 ft eye height)</button>
+    <p class="times" id="walk-help">WASD or arrow keys to walk, Shift to run, drag to look, E or Space to open a door, Esc to stop. On a phone: the stick to walk, drag to look, tap a door to open it.</p>
+    <div class="checks">
+      <label><input type="checkbox" id="sunpath3d"> Sun path in 3D</label>
+      <label><input type="checkbox" id="seasonal" checked> Seasonal foliage</label>
+      <label><input type="checkbox" id="wind" checked> Breeze</label>
+    </div>
+    <div class="row"><label for="quality">Quality</label>
+      <select id="quality">
+        <option value="light">Phone, light</option>
+        <option value="heavy">Phone/iPad, heavy</option>
+        <option value="desktop">Desktop</option>
+      </select>
+    </div>
+    <p class="times">Light works on any phone. Heavy adds bounce light, real window reflections, sun rays and lantern shadows (for a recent iPhone or iPad). Desktop runs it all at full detail. The camera icon renders a path-traced photo of the current view.</p>
+  </div>
+
+  <div class="pane" id="pane-tools" role="tabpanel" aria-labelledby="tab-tools" hidden>
+    <div class="checks">
+      <label><input type="checkbox" id="sunmap"> Pool sun map: NE + east yard, June–September</label>
+    </div>
+    <div id="sunmap-legend" class="sunmap-legend" hidden>
+      <div id="sunmap-ramp" class="sunmap-ramp"></div>
+      <div class="sunmap-scale"><span id="sunmap-lo"></span><span>avg hours of direct sun a day</span><span id="sunmap-hi"></span></div>
+      <p class="times" id="sunmap-note"></p>
+    </div>
+  </div>
+  <p class="note">Times are Huntington Station clock time (EST/EDT). 40.86352° N, 73.41005° W; house rear faces N 8.7° E per the survey. The moon is drawn at twice its real size.</p>
+  </div>
+</section>
+<script>
+  // collapsible Sun & sky panel: starts collapsed on phones, remembers the choice
+  (() => {
+    const btn = document.getElementById('sun-toggle'), panel = btn.closest('.sun');
+    let open = matchMedia('(max-width: 700px)').matches ? false : true;
+    try { const v = localStorage.getItem('sunPanelOpen'); if (v !== null) open = v === '1'; } catch (e) {}
+    const set = (o) => {
+      btn.setAttribute('aria-expanded', String(o));
+      panel.classList.toggle('collapsed', !o);
+      try { localStorage.setItem('sunPanelOpen', o ? '1' : '0'); } catch (e) {}
+    };
+    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+    set(open);
+    window.setSunPanelOpen = set;
+    // tabs: Sky / Weather / View / Tools, remembered
+    const tabs = [...panel.querySelectorAll('[role="tab"]')];
+    const pick = (t) => {
+      tabs.forEach((b) => {
+        const on = b === t;
+        b.setAttribute('aria-selected', String(on));
+        b.tabIndex = on ? 0 : -1;
+        document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+      });
+      try { localStorage.setItem('panelTab', t.id); } catch (e) {}
+    };
+    tabs.forEach((b, i) => {
+      b.addEventListener('click', () => pick(b));
+      b.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; pick(n); n.focus(); e.preventDefault(); }
+      });
+    });
+    let first = tabs[0];
+    try { const id = localStorage.getItem('panelTab'); if (id && document.getElementById(id)) first = document.getElementById(id); } catch (e) {}
+    pick(first);
+  })();
+</script>
+<script src="./three-d-stage.js"></script>
+<script type="module" src="./house-model.js"></script>
+</body>
+</html>
