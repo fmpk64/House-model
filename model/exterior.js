@@ -190,7 +190,7 @@ corner('corner_2f_hall_se', 33.6, 31, 1, 1, 12.5, PLATE2);
 downspout('downspout_rear_ne', 47.88, 2.3, -1.3, grade(47.88, 2.3) + 0.15, 18.0, 18.58);
 downspout('downspout_rear_nw', 0.6, -0.2, -1.3, grade(0.6, -0.2) + 0.15, 9.2, 9.78);
 downspout('downspout_front_sw', 0.6, 35.2, 36.3, grade(0.6, 35.2) + 0.3, 9.85, 10.45);
-downspout('downspout_front_se', 47.9, 35.15, 36.3, grade(47.9, 35.15) + 0.15, 9.85, 10.45);
+// no downspout at the front SE corner: that gutter pitches back to the east side (Mike)
 downspout('downspout_upper_se', 47.4, 29.2, 30.3, shedY(29.2) + 0.05, 18.0, 18.58);
 downspout('downspout_upper_sw', 0.4, 29.2, 30.3, shedY(29.2) + 0.05, 18.0, 18.58);
 

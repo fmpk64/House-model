@@ -239,8 +239,11 @@ export function buildNeighborhood(fx, ctx) {
     const cuts = APRONS.slice().sort((p, q) => p[0] - q[0]);
     let x = NEAR.x0;
     for (const [a, b2] of [...cuts, [NEAR.x1, NEAR.x1]]) {
-      if (a > x) surface('verge_manhattan_north', MAT.lawn, x, a, LOT.z1, MAN.z0, 1, 0.5,
-        (px, z) => { const w = nearApron(px); return w * 0.05 + (1 - w) * (apronLift(z) + 0.01); }, LAWN_TILE);
+      // our own frontage uses the yard's lawn material, so the lawn reads as one surface to the curb
+      if (a > x) for (const [p0, p1, mat] of [[x, Math.min(a, LOT.x0), MAT.lawn], [Math.max(x, LOT.x0), Math.min(a, LOT.x1), ctx.S.grass], [Math.max(x, LOT.x1), a, MAT.lawn]]) {
+        if (p1 > p0) surface('verge_manhattan_north', mat, p0, p1, LOT.z1, MAN.z0, 1, 0.5,
+          (px, z) => { const w = nearApron(px); return w * 0.05 + (1 - w) * (apronLift(z) + 0.01); }, LAWN_TILE);
+      }
       x = b2;
     }
   }
@@ -562,7 +565,7 @@ export function buildNeighborhood(fx, ctx) {
   for (let k = -4; k <= 0; k++) poleXs.push(LOT.x0 + k * 100);
   for (let k = 0; k <= 4; k++) poleXs.push(LOT.x1 + k * 100);
   poleXs.sort((a, b) => a - b);
-  const PZ = LOT.z1 + 0.6, POLE_H = 35;
+  const PZ = MAN.cl - MAN.hw - 0.26 - 0.25 - 1.0 - 0.5, POLE_H = 35;   // 1' behind the curb (Mike)
   const attach = [];      // per pole: { primary: [3 pts], neutral, secondary, cable, phone }
   const lampHeads = [];
   for (const x of poleXs) {

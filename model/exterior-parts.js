@@ -126,9 +126,12 @@ function downspout(name, x, zWall, zGut, y0, y1, yGut) {
   pts.push(V(yGut - 0.75 - slant, zW));
   const foot = y0 + 0.75;
   pts.push(V(foot, zW));
-  // bottom elbow + short kick-out away from the house
-  pts.push(V(y0 + 0.28, zW + out * 0.5));
-  pts.push(V(y0 + 0.2, zW + out * 1.05));
+  // the house has french drains (Mike): each downspout runs straight down into the ground,
+  // so no kick-out and no splash block (except where it empties onto a lower roof)
+  if (/upper/.test(name)) {
+    pts.push(V(y0 + 0.28, zW + out * 0.5));
+    pts.push(V(y0 + 0.2, zW + out * 1.05));
+  } else pts[pts.length - 1] = V(y0 - 0.6, zW);
   for (let i = 0; i < pts.length - 1; i++) pipeRun(g, `${name}_run_${i}`, pts[i], pts[i + 1]);
   // crimped collars where the pieces join (slightly oversized, short)
   for (let i = 1; i < pts.length - 1; i++) {
@@ -148,15 +151,6 @@ function downspout(name, x, zWall, zGut, y0, y1, yGut) {
     s.name = `${name}_strap_${i}`;
     s.position.set(x, y, zW);
     g.add(s);
-  }
-  // concrete splash block under the kick-out (not where it empties onto a lower roof, and Mike
-  // had the rear NW one removed)
-  if (!/upper|rear_nw/.test(name)) {
-    const sb = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.12, 2.0), M.concrete);
-    sb.name = name + '_splash_block';
-    sb.position.set(x, y0 - 0.1, zW + out * 1.35);
-    sb.rotation.x = out * 0.04;
-    g.add(sb);
   }
   return g;
 }

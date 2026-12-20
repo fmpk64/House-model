@@ -18,6 +18,7 @@ import { drawSkyChart, moonIcon } from './skychart.js';
 import { createWalk } from './walk.js';
 import { createDoorControls } from './doors.js';
 import { setupUI } from './atmosphere-ui.js';
+import { createLivePathTracer } from './rtx.js';
 import { DepthRenderPass, createShadowFit, createProbes, createGodRays, createNightLights, createWindowSpill } from './lighting.js';
 const NORTH_ROAD = [-180, -163];
 
@@ -58,6 +59,8 @@ function sunlightColor(elev, out) {
 
 export async function setupAtmosphere(ctx) {
   const live = {};   // state shared with atmosphere-ui.js
+  live.rev = { light: 0, geom: 0 };   // bumped when the sun/lights or door positions change (rtx.js)
+  let rtx = null;
   const ui = {};     // what atmosphere-ui.js builds (panel elements, walk, doors, photo...)
   const { stage, house, plan, root, site, grade, LOT, FT, M, S, FOL, makeGrass, lawn, interiorDoors = [] } = ctx;
   const C3 = stage.context;
@@ -218,7 +221,10 @@ export async function setupAtmosphere(ctx) {
 
   /* ---- lawn: grass blades wherever the lawn is open, from a top-down coverage render ---- */
   const isLawn = lawnMask(renderer, house, plan, lawn, LOT, FT);
-  const grass = makeGrass({ x0: LOT.x0, x1: LOT.x1, z0: LOT.z0, z1: LOT.z1, isLawn, y: grade, perSqFt: 7.5 });
+  // the blades run on past the front lot line across the verge to the curb (Mike), skipping our driveway apron
+  const VERGE_Z1 = 72.3;
+  const lawnOrVerge = (x, z) => (z > LOT.z1 ? z < VERGE_Z1 && !(x > -1.5 && x < 21.5) : isLawn(x, z));
+  const grass = makeGrass({ x0: LOT.x0, x1: LOT.x1, z0: LOT.z0, z1: VERGE_Z1, isLawn: lawnOrVerge, y: (x, z) => (z > LOT.z1 ? yAt(x, z) + 0.05 : grade(x, z)), perSqFt: 7.5 });
   fx.add(grass);
   S.grass.color.set(0xb4b8a4);          // the lawn surface reads as thatch/soil between blades
 
@@ -340,6 +346,8 @@ export async function setupAtmosphere(ctx) {
     light: { pr: 1, shadow: 2048, ao: false, grass: 0.3, radius: 1.5, far: false, probe: 0, rays: false, lampShadows: false, vig: 0, probeGap: 0 },
     heavy: { pr: 2, shadow: 4096, ao: true, grass: 0.6, radius: 2.2, far: true, probe: 128, rays: true, lampShadows: true, vig: 0.22, probeGap: 2500 },
     desktop: { pr: 2, shadow: 4096, ao: true, grass: 1, radius: 2.6, far: true, probe: 256, rays: true, lampShadows: true, vig: 0.22, probeGap: 900 },
+    // Desktop RTX (Mike, for an RTX 4090): everything maxed, and live path tracing once the camera stops (rtx.js)
+    rtx: { pr: 2, shadow: 8192, ao: true, aoSamples: 32, grass: 1, radius: 3.0, far: true, probe: 512, rays: true, lampShadows: true, vig: 0.22, probeGap: 600, pathTrace: true },
   };
   const OLD_Q = { medium: 'light', high: 'heavy', ultra: 'desktop' };
   live.quality = 'heavy';
@@ -361,7 +369,7 @@ export async function setupAtmosphere(ctx) {
     key.shadow.radius = Q.radius;
     grass.count = Math.round(grass.userData.full * Q.grass);
     farTrees.forEach((t) => { t.visible = Q.far; });
-    gtao.updateGtaoMaterial({ samples: live.quality === 'desktop' ? 24 : 16 });
+    gtao.updateGtaoMaterial({ samples: Q.aoSamples || (live.quality === 'desktop' ? 24 : 16) });
     godRays.userData = { on: Q.rays };
     wbPass.uniforms.vig.value = Q.vig;
     probes.setQuality(Q.probe > 0, Q.probe || 128);
@@ -369,7 +377,8 @@ export async function setupAtmosphere(ctx) {
     EV.probe.value = Q.probe > 0 ? probes.probes[1].rt.texture : null;
     glassMats.forEach((m) => { m.envMap = Q.probe > 0 ? m.userData.probe.rt.texture : null; m.needsUpdate = true; });
     nightLights.setShadows(Q.lampShadows);
-    wxfx.setQuality(live.quality);
+    wxfx.setQuality(live.quality === 'rtx' ? 'desktop' : live.quality);
+    if (rtx) rtx.setEnabled(!!Q.pathTrace);
     if (live.applySunReady) applySun(true);
   }
   function resize() {
@@ -416,6 +425,7 @@ export async function setupAtmosphere(ctx) {
   const dayOfYear = (y, mo, d) => Math.round((Date.UTC(y, mo - 1, d) - Date.UTC(y, 0, 1)) / 86400000) + 1;
 
   function applySun(force = false) {
+    live.rev.light++;                    // the path tracer (rtx.js) relights on its next still frame
     const utc = zonedToUTC(SITE.tz, state.y, state.mo, state.d, state.minutes);
     const sp = solarPosition(utc, SITE.lat, SITE.lon);
     sunVector(sp.azimuth, sp.elevation, sunDir);
@@ -557,6 +567,19 @@ export async function setupAtmosphere(ctx) {
   }
 
   /* ---- panel UI (atmosphere-ui.js) ------------------------------------ */
+  // Desktop RTX: path tracing takes over whenever the camera is still (rtx.js)
+  rtx = createLivePathTracer({
+    renderer, camera, scene, roots: [house, fx], skip: [grass], envScene, sky,
+    lightFilter: (L) => L !== fill,
+    getEnvIntensity: () => scene.environmentIntensity,
+    getRev: () => live.rev,
+    getPause: () => {
+      const w = wxfx.conditions;
+      if (w && w.type && w.type !== 'none') return 'Ray tracing pauses while it rains or snows';
+      if (snow.depth > 0) return 'Ray tracing pauses while there is snow on the ground';
+      return '';
+    },
+  });
   setupUI({ LOT, QUALITY, SITE, applyQuality, applySun, camera, controls, envScene, fill, fx, grass, house, interiorDoors, live, plan, rebuildEnv, renderer, scene, sky, snow, stage, state, sunMap, sunPath, wxEl, wxfx, yAt, ui, get_loop: () => loop });
   /* ---- render loop -------------------------------------------------- */
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -582,7 +605,7 @@ export async function setupAtmosphere(ctx) {
     }
     if (live.envDue && performance.now() - live.envDue > 90) { live.envDue = 0; rebuildEnv(); }
     if (probes.tick(QUALITY[live.quality].probeGap)) rebuildEnv();     // fresh bounce light + window reflections
-    ui.doorCtl.update(dt);
+    if (ui.doorCtl.update(dt)) live.rev.geom++;
     {
       // precipitation round the camera; none when you walk indoors
       let indoors = false;
@@ -621,7 +644,8 @@ export async function setupAtmosphere(ctx) {
     camera.getWorldDirection(fwd);
     const viewBearing = Math.atan2(fwd.x, -fwd.z) / RAD + SITE.planNorth;
     if (ui.el.needle) ui.el.needle.setAttribute('transform', `rotate(${(-viewBearing).toFixed(1)} 30 30)`);
-    composer.render(dt);
+    if (rtx) rtx.frame(() => composer.render(dt));
+    else composer.render(dt);
   };
   stage._loop = loop;
   renderer.setAnimationLoop(loop);
