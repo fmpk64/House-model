@@ -8,7 +8,8 @@ import { buildPhotoScene } from './photo.js';
 
 const SETTINGS = {
   bounces: 6,            // enough for light to reach rooms through windows and bounce round them
-  textureSize: 2048,     // texture resolution inside the path tracer (24 GB of VRAM has room)
+  texBytes: 768 * 2 ** 20,  // the path tracer packs every texture into ONE array texture; Chrome on
+                            // Windows (D3D11) drops it above ~1-2 GB, and then every texture and leaf cut-out vanishes
   budget: 6000000,       // triangles: grass blades are left out, leaves are thinned far away
   detail: 80,            // full-detail foliage within this many metres of the camera
   maxSamples: 2048,      // samples per pixel before it stops refining
@@ -109,7 +110,6 @@ export function createLivePathTracer(o) {
       pt.tiles.set(1, 1);
       pt.bounces = SETTINGS.bounces;
       pt.filterGlossyFactor = 0.5;
-      pt.textureSize.set(SETTINGS.textureSize, SETTINGS.textureSize);
       pt.minSamples = 1;
       pt.renderDelay = 0;
       pt.fadeDuration = 0;
@@ -119,6 +119,18 @@ export function createLivePathTracer(o) {
     }
     const { scene, tris } = buildPhotoScene({ roots, skip, lights: [], eye: camera.getWorldPosition(new THREE.Vector3()), detailRadius: SETTINGS.detail, budget: SETTINGS.budget });
     ptScene = scene;
+    // pick the biggest per-texture size whose array fits the byte budget
+    const tex = new Set();
+    scene.traverse((m) => {
+      if (!m.isMesh) return;
+      for (const mat of Array.isArray(m.material) ? m.material : [m.material]) {
+        for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'alphaMap', 'bumpMap', 'aoMap', 'specularColorMap', 'transmissionMap', 'clearcoatMap', 'sheenColorMap', 'iridescenceMap']) if (mat[k]) tex.add(mat[k].source || mat[k]);
+      }
+    });
+    let size = 2048;
+    while (size > 256 && tex.size * size * size * 4 > SETTINGS.texBytes) size /= 2;
+    pt.textureSize.set(size, size);
+    console.info('rtx:', tex.size, 'textures at', size, 'px');
     lightCopies = [];
     copyLights();
     refreshEnv();
