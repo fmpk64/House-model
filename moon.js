@@ -118,6 +118,7 @@ export function createMoon(scene) {
     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
   }
   const tex = new THREE.CanvasTexture(c);
+  tex.userData.texName = 'moon';
   tex.colorSpace = THREE.SRGBColorSpace;
   const mat = new THREE.ShaderMaterial({
     uniforms: { map: { value: tex }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, gain: { value: 1 } },

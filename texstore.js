@@ -14,17 +14,13 @@ import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 const BASE = new URL('./textures/', import.meta.url);
 const params = new URLSearchParams(location.search);
 export const BAKE_MODE = params.has('texbake');
-const baked = new Map();          // name -> loaded texture
 export const painted = new Map(); // name -> { canvas, srgb } (what got painted this session)
 
-async function loadAll() {
-  if (BAKE_MODE) return;
-  let manifest;
-  try {
-    const r = await fetch(new URL('manifest.json', BASE));
-    if (!r.ok) return;
-    manifest = await r.json();
-  } catch (e) { return; }
+async function loadAll(base) {
+  const textures = new Map();
+  const r = await fetch(new URL('manifest.json', base));
+  if (!r.ok) throw new Error(`Texture manifest unavailable (${r.status})`);
+  const manifest = await r.json();
   const stage = document.querySelector('three-d-stage');
   if (stage && stage.ready) await stage.ready;
   const renderer = stage && stage._renderer;
@@ -40,28 +36,69 @@ async function loadAll() {
   // KTX2 only where the host serves it: probe one file before asking for all of them
   if (ktx) {
     const first = Object.values(manifest.textures || {}).find((t) => t.ktx2 && !t.sourceOnly);
-    try { const r = first && await fetch(new URL(first.ktx2, BASE), { method: 'HEAD' }); if (!r || !r.ok) ktx = null; } catch (e) { ktx = null; }
+    try { const r = first && await fetch(new URL(first.ktx2, base), { method: 'HEAD' }); if (!r || !r.ok) ktx = null; } catch (e) { ktx = null; }
   }
   await Promise.all(Object.entries(manifest.textures || {}).map(async ([name, t]) => {
     if (t.sourceOnly) return;   // only used to derive a baked normal map: painted if ever needed
     let tex = null;
     if (ktx && t.ktx2) {
-      try { tex = await ktx.loadAsync(new URL(t.ktx2, BASE).href); } catch (e) { tex = null; }
+      try { tex = await ktx.loadAsync(new URL(t.ktx2, base).href); } catch (e) { tex = null; }
     }
     if (!tex && t.webp && !params.has('png')) {
-      try { tex = await img.loadAsync(new URL(t.webp, BASE).href); } catch (e) { tex = null; }
+      try { tex = await img.loadAsync(new URL(t.webp, base).href); } catch (e) { tex = null; }
     }
     if (!tex && t.png) {
-      try { tex = await img.loadAsync(new URL(t.png, BASE).href); } catch (e) { tex = null; }
+      try { tex = await img.loadAsync(new URL(t.png, base).href); } catch (e) { tex = null; }
     }
     if (!tex) return;
     tex.colorSpace = t.srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
     tex.userData.texName = name;
-    baked.set(name, tex);
+    textures.set(name, tex);
   }));
   if (ktx) ktx.dispose();
+  return textures;
 }
-await loadAll();
+const baked = BAKE_MODE ? new Map() : await loadAll(BASE).catch(() => new Map());
+
+// Keep the exact procedural texture objects for switching back. Many materials
+// share an image but have different UV transforms (including mirrored doors).
+export function textureSwitcher(scene) {
+  const slots = [];
+  const materials = new Set();
+  scene.traverse((o) => {
+    // Include the bright room materials hidden behind their exterior copies.
+    for (const m of [o.material, o.userData.ownMaterial].flat()) if (m) materials.add(m);
+  });
+  function record(owner, key) {
+    const original = owner[key];
+    if (original?.userData.texName) slots.push({ owner, key, original });
+  }
+  for (const mat of materials) {
+    for (const key of ['map', 'normalMap', 'bumpMap', 'roughnessMap', 'emissiveMap', 'alphaMap']) record(mat, key);
+    if (mat.uniforms?.map) record(mat.uniforms.map, 'value');
+  }
+
+  let alternates;
+  return async function switchTextures(diffusion) {
+    if (diffusion && !alternates) {
+      const images = await loadAll(new URL('set-b/', BASE));
+      const copies = new Map();
+      for (const { original } of slots) {
+        if (copies.has(original)) continue;
+        const name = original.userData.texName;
+        const image = images.get(name);
+        if (!image) throw new Error(`Missing Set B texture: ${name}`);
+        const copy = image.clone();
+        for (const key of ['wrapS', 'wrapT', 'anisotropy', 'rotation', 'channel', 'matrixAutoUpdate']) copy[key] = original[key];
+        for (const key of ['repeat', 'offset', 'center', 'matrix']) copy[key].copy(original[key]);
+        copies.set(original, copy);
+      }
+      alternates = copies;
+    }
+    // Swap only after every slot is ready, so a failed request cannot mix sets.
+    for (const { owner, key, original } of slots) owner[key] = diffusion ? alternates.get(original) : original;
+  };
+}
 
 /** A baked texture (a fresh copy sharing the GPU image, so repeat/offset stay per use), or null. */
 export function bakedTex(name) {

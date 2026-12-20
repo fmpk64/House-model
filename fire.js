@@ -96,6 +96,7 @@ export function createFire(parent, { x, y, z, scale }) {
       ctx.stroke();
     }
     const t = new THREE.CanvasTexture(c);
+    t.userData.texName = 'firelog';
     t.colorSpace = THREE.SRGBColorSpace;
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     return t;

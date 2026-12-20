@@ -1,6 +1,18 @@
 # House model textures
 
-Every material texture in the model lives here. They used to be painted in code each time the page opened.
+Use **Sky & view → View → Textures** to compare **Set A · Procedural** and **Set B · Diffusion** at the same camera position. The viewer starts with Set A and remembers the last successful selection in this browser. It downloads Set B on first use and reuses it for subsequent switches. A switch restarts live path tracing so the previous samples do not carry over.
+
+## Set B
+
+`src/set-b/` holds the editable PNGs. `set-b/manifest.json` and the adjacent WebP and KTX2 files are the runtime set. Filenames match Set A. Four more images replace the canvases for the neighbouring lawn, moon, fire logs and window light. Labels, reflections and the sun analysis overlay remain dynamic.
+
+The material detail was synthesized offline from generated reference images using patch-based diffusion. The original maps guided colour, layout and transparency so features such as window grids and leaf silhouettes stay aligned. The normal maps were derived from the new colour and height images with the wrapping and strength conventions in `normals.js`. No image generation runs in the browser.
+
+To update a Set B image, replace its PNG and regenerate the matching WebP, KTX2 and any dependent normals. The KTX2 copies use Basis Universal with mipmaps and flipped Y. Colour uses ETC1S at quality 210. Linear data uses UASTC at level 1. WebP copies retain the PNG orientation. GitHub Pages publishes the compressed copies only.
+
+Run `await import('./scripts/test-texture-sets.js')` in the local viewer's developer console to check replacements, shared images, mirrored placement and restoration.
+
+## Set A
 
 - `src/<name>.png` are the editable source images. Repaint one or replace it with a photo texture, keeping the same file name.
 - `<name>.webp` are compact copies made from the PNGs (1.4 MB for all of them). The artifact page loads these.
@@ -14,9 +26,9 @@ The page tries each of these in turn:
 1. The KTX2 file, where the host serves it.
 2. Otherwise the WebP.
 3. If that fails, the PNG.
-4. If nothing loads, the original painting code.
+4. If nothing loads for Set A, the original painting code. If a required Set B file fails, the viewer keeps the previous set and offers a retry.
 
-Add `?png` to the page URL to force the PNGs. Add `?texbake` to skip the files and paint everything.
+On a local checkout, add `?png` to force the PNGs. Add `?texbake` to skip the files, paint everything and disable the switch while baking.
 
 ## Swapping a texture
 

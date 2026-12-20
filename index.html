@@ -114,6 +114,11 @@
   .sun .tabs button { flex: 1; border: 0; background: transparent; min-height: 30px; padding: 5px 8px; border-radius: 7px; }
   .sun .tabs button[aria-selected="true"] { background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15); font-weight: 600; }
   .sun .pane[hidden] { display: none; }
+  .sun .texture-sets { display: flex; gap: 4px; flex: 1; }
+  .sun .texture-sets button { flex: 1; padding: 5px 4px; }
+  .sun .texture-sets small { display: block; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
+  .sun .texture-sets button:disabled { cursor: progress; }
+  .sun #texture-status:empty { display: none; }
   .sun .skybox { display: grid; grid-template-columns: 132px 1fr; gap: 10px; align-items: center; margin: 8px 0 4px; }
   .sun .skychart { width: 132px; height: 132px; }
   .sun .bodies { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -315,6 +320,14 @@
   </div>
 
   <div class="pane" id="pane-view" role="tabpanel" aria-labelledby="tab-view" hidden>
+    <div class="row">
+      <span id="texture-label">Textures:</span>
+      <div class="texture-sets" role="group" aria-labelledby="texture-label">
+        <button type="button" id="textures-a" aria-label="Textures: Procedural" aria-pressed="true" disabled><small>Set A</small>Procedural</button>
+        <button type="button" id="textures-b" aria-label="Textures: Diffusion" aria-pressed="false" disabled><small>Set B</small>Diffusion</button>
+      </div>
+    </div>
+    <p class="times" id="texture-status" role="status"></p>
     <button type="button" id="walk-toggle" class="wide" aria-pressed="false">Walk around (first person, 5.5 ft eye height)</button>
     <p class="times" id="walk-help">WASD or arrow keys to walk, Shift to run, drag to look, E or Space to open a door, Esc to stop. On a phone: the stick to walk, drag to look, tap a door to open it.</p>
     <div class="checks">

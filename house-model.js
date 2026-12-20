@@ -15,6 +15,7 @@ import './model/site.js';
 import './model/planting.js';
 import './model/props.js';
 import * as THREE from 'three';
+import { BAKE_MODE, textureSwitcher } from './texstore.js';
 import { makeGrass } from './foliage.js';
 import { setupAtmosphere } from './atmosphere.js';
 import { FT, LOT, M, PLATE2, TILE, block, grade, house, int1, int2, plan, root, stage, tiled } from './model/core.js';
@@ -147,6 +148,38 @@ viewButtons.forEach((b) => b.addEventListener('click', () => setView(b.dataset.v
 setView('exterior');
 if (atmosphere.walk && atmosphere.walk.onToggle) atmosphere.walk.onToggle(() => setView(curView));
 atmosphere.setInteriorGlow(interiorGlow);
+
+// Register after the first view has built both the original and dimmed interiors.
+const procedural = document.getElementById('textures-a');
+const diffusion = document.getElementById('textures-b');
+const textureStatus = document.getElementById('texture-status');
+if (BAKE_MODE) {
+  textureStatus.textContent = 'Baking procedural textures.';
+} else {
+  const switchTextures = textureSwitcher(stage.context.scene);
+  async function chooseTextures(useB) {
+    if (diffusion.getAttribute('aria-pressed') === String(useB)) return;
+    procedural.disabled = diffusion.disabled = true;
+    textureStatus.textContent = useB ? 'Loading Set B…' : '';
+    try {
+      await switchTextures(useB);
+      atmosphere.texturesChanged();
+      procedural.setAttribute('aria-pressed', String(!useB));
+      diffusion.setAttribute('aria-pressed', String(useB));
+      textureStatus.textContent = '';
+      try { localStorage.setItem('houseTextures', useB ? 'B' : 'A'); } catch (e) { /* private mode */ }
+    } catch (e) {
+      console.error(e);
+      textureStatus.textContent = 'Set B couldn’t load. Select Diffusion to retry.';
+    } finally {
+      procedural.disabled = diffusion.disabled = false;
+    }
+  }
+  procedural.addEventListener('click', () => chooseTextures(false));
+  diffusion.addEventListener('click', () => chooseTextures(true));
+  procedural.disabled = diffusion.disabled = false;
+  try { if (localStorage.getItem('houseTextures') === 'B') chooseTextures(true); } catch (e) { /* private mode */ }
+}
 
 /* ---- Christmas lights (December nights): strings clipped to the front gutter lips, wrapped
  * round the porch columns, and outlining the front door and garage door casings ------------ */

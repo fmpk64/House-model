@@ -1,0 +1,781 @@
+{
+ "name": "Set B",
+ "textures": {
+  "roof_map": {
+   "png": "../src/set-b/roof_map.png",
+   "size": [
+    512,
+    512
+   ],
+   "srgb": true,
+   "webp": "roof_map.webp",
+   "ktx2": "roof_map.ktx2"
+  },
+  "roof_bump": {
+   "png": "../src/set-b/roof_bump.png",
+   "size": [
+    512,
+    512
+   ],
+   "srgb": false,
+   "sourceOnly": true
+  },
+  "ridge_map": {
+   "png": "../src/set-b/ridge_map.png",
+   "size": [
+    128,
+    128
+   ],
+   "srgb": true,
+   "webp": "ridge_map.webp",
+   "ktx2": "ridge_map.ktx2"
+  },
+  "ridge_bump": {
+   "png": "../src/set-b/ridge_bump.png",
+   "size": [
+    128,
+    128
+   ],
+   "srgb": false,
+   "sourceOnly": true
+  },
+  "grass_map": {
+   "png": "../src/set-b/grass_map.png",
+   "size": [
+    512,
+    512
+   ],
+   "srgb": true,
+   "webp": "grass_map.webp",
+   "ktx2": "grass_map.ktx2"
+  },
+  "grass_bump": {
+   "png": "../src/set-b/grass_bump.png",
+   "size": [
+    256,
+    256
+   ],
+   "srgb": false,
+   "sourceOnly": true
+  },
+  "neighbourlawn": {
+   "png": "../src/set-b/neighbourlawn.png",
+   "size": [
+    512,
+    512
+   ],
+   "srgb": true,
+   "webp": "neighbourlawn.webp",
+   "ktx2": "neighbourlawn.ktx2"
+  },
+  "mulch_map": {
+   "png": "../src/set-b/mulch_map.png",
+   "size": [
+    256,
+    256
+   ],
+   "srgb": true,
+   "webp": "mulch_map.webp",
+   "ktx2": "mulch_map.ktx2"
+  },
+  "concrete_map": {
+   "png": "../src/set-b/concrete_map.png",
+   "size": [
+    256,
+    256
+   ],
+   "srgb": true,
+   "webp": "concrete_map.webp",
+   "ktx2": "concrete_map.ktx2"
+  },
+  "granite_block": {
+   "png": "../src/set-b/granite_block.png",
+   "size": [
+    128,
+    128
+   ],
+   "srgb": true,
+   "webp": "granite_block.webp",
+   "ktx2": "granite_block.ktx2"
+  },
+  "paver_map": {
+   "png": "../src/set-b/paver_map.png",
+   "size": [
+    512,
+    512
+   ],
+   "srgb": true,
+   "webp": "paver_map.webp",
+   "ktx2": "paver_map.ktx2"
+  },
+  "moon": {
+   "png": "../src/set-b/moon.png",
+   "size": [
+    512,
+    256
+   ],
+   "srgb": true,
+   "webp": "moon.webp",
+   "ktx2": "moon.ktx2"
+  },
+  "soil_map": {
+   "png": "../src/set-b/soil_map.png",
+   "size": [
+    256,
+    256
+   ],
+   "srgb": true,
+   "webp": "soil_map.webp",
+   "ktx2": "soil_map.ktx2"
+  },
+  "bark_map": {
+   "png": "../src/set-b/bark_map.png",
+   "size": [
+    128,
+    128
+   ],
+   "srgb": true,
+   "webp": "bark_map.webp",
+   "ktx2": "bark_map.ktx2"
+  },
+  "foliage_bark": {
+   "png": "../src/set-b/foliage_bark.png",
+   "size": [
+    256,
+    512
+   ],
+   "srgb": true,
+   "webp": "foliage_bark.webp",
+   "ktx2": "foliage_bark.ktx2"
+  },
+  "firelog": {
+   "png": "../src/set-b/firelog.png",
+   "size": [
+    128,
+    64
+   ],
+   "srgb": true,
+   "webp": "firelog.webp",
+   "ktx2": "firelog.ktx2"
+  },
+  "fence_map": {
+   "png": "../src/set-b/fence_map.png",
+   "size": [
+    512,
+    768
+   ],
+   "srgb": true,
+   "webp": "fence_map.webp",
+   "ktx2": "fence_map.ktx2"
+  },
+  "pole_wood": {
+   "png": "../src/set-b/pole_wood.png",
+   "size": [
+    128,
+    128
+   ],
+   "srgb": true,
+   "webp": "pole_wood.webp",
+   "ktx2": "pole_wood.ktx2"
+  },
+  "foliage_twig": {
+   "png": "../src/set-b/foliage_twig.png",
+   "size": [
+    256,
+    512
+   ],
+   "srgb": true,
+   "webp": "foliage_twig.webp",
+   "ktx2": "foliage_twig.ktx2"
+  },
+  "foliage_broad": {
+   "png": "../src/set-b/foliage_broad.png",
+   "size": [
+    512,
+    512
+   ],
+   "srgb": true,
+   "webp": "foliage_broad.webp",
+   "ktx2": "foliage_broad.ktx2"
+  },
+  "foliage_small": {
+   "png": "../src/set-b/foliage_small.png",
+   "size": [
+    256,
+    256
+   ],
+   "srgb": true,
+   "webp": "foliage_small.webp",
+   "ktx2": "foliage_small.ktx2"
+  },
+  "foliage_palm": {
+   "png": "../src/set-b/foliage_palm.png",
+   "size": [
+    512,
+    512
+   ],
+   "srgb": true,
+   "webp": "foliage_palm.webp",
+   "ktx2": "foliage_palm.ktx2"
+  },
+  "foliage_scale": {
+   "png": "../src/set-b/foliage_scale.png",
+   "size": [
+    256,
+    512
+   ],
+   "srgb": true,
+   "webp": "foliage_scale.webp",
+   "ktx2": "foliage_scale.ktx2"
+  },
+  "foliage_needle": {
+   "png": "../src/set-b/foliage_needle.png",
+   "size": [
+    256,
+    512
+   ],
+   "srgb": true,
+   "webp": "foliage_needle.webp",
+   "ktx2": "foliage_needle.ktx2"
+  },
+  "foliage_map": {
+   "png": "../src/set-b/foliage_map.png",
+   "size": [
+    256,
+    256
+   ],
+   "srgb": true,
+   "webp": "foliage_map.webp",
+   "ktx2": "foliage_map.ktx2"
+  },
+  "foliage_bloom": {
+   "png": "../src/set-b/foliage_bloom.png",
+   "size": [
+    256,
+    256
+   ],
+   "srgb": true,
+   "webp": "foliage_bloom.webp",
+   "ktx2": "foliage_bloom.ktx2"
+  },
+  "foliage_flower": {
+   "png": "../src/set-b/foliage_flower.png",
+   "size": [
+    256,
+    256
+   ],
+   "srgb": true,
+   "webp": "foliage_flower.webp",
+   "ktx2": "foliage_flower.ktx2"
+  },
+  "trim_map": {
+   "png": "../src/set-b/trim_map.png",
+   "size": [
+    256,
+    256
+   ],
+   "srgb": true,
+   "webp": "trim_map.webp",
+   "ktx2": "trim_map.ktx2"
+  },
+  "leaf_map": {
+   "png": "../src/set-b/leaf_map.png",
+   "size": [
+    128,
+    448
+   ],
+   "srgb": true,
+   "webp": "leaf_map.webp",
+   "ktx2": "leaf_map.ktx2"
+  },
+  "interior_door_knob_left": {
+   "png": "../src/set-b/interior_door_knob_left.png",
+   "size": [
+    256,
+    640
+   ],
+   "srgb": true,
+   "webp": "interior_door_knob_left.webp",
+   "ktx2": "interior_door_knob_left.ktx2"
+  },
+  "interior_door_knob_right": {
+   "png": "../src/set-b/interior_door_knob_right.png",
+   "size": [
+    256,
+    640
+   ],
+   "srgb": true,
+   "webp": "interior_door_knob_right.webp",
+   "ktx2": "interior_door_knob_right.ktx2"
+  },
+  "beadboard_map": {
+   "png": "../src/set-b/beadboard_map.png",
+   "size": [
+    256,
+    512
+   ],
+   "srgb": true,
+   "webp": "beadboard_map.webp",
+   "ktx2": "beadboard_map.ktx2"
+  },
+  "wainscot_map": {
+   "png": "../src/set-b/wainscot_map.png",
+   "size": [
+    512,
+    352
+   ],
+   "srgb": true,
+   "webp": "wainscot_map.webp",
+   "ktx2": "wainscot_map.ktx2"
+  },
+  "cab_front_map": {
+   "png": "../src/set-b/cab_front_map.png",
+   "size": [
+    512,
+    486
+   ],
+   "srgb": true,
+   "webp": "cab_front_map.webp",
+   "ktx2": "cab_front_map.ktx2"
+  },
+  "upper_front_map": {
+   "png": "../src/set-b/upper_front_map.png",
+   "size": [
+    512,
+    600
+   ],
+   "srgb": true,
+   "webp": "upper_front_map.webp",
+   "ktx2": "upper_front_map.ktx2"
+  },
+  "sash_1x2dh": {
+   "png": "../src/set-b/sash_1x2dh.png",
+   "size": [
+    256,
+    512
+   ],
+   "srgb": true,
+   "webp": "sash_1x2dh.webp",
+   "ktx2": "sash_1x2dh.ktx2"
+  },
+  "sash_2x1dh": {
+   "png": "../src/set-b/sash_2x1dh.png",
+   "size": [
+    256,
+    512
+   ],
+   "srgb": true,
+   "webp": "sash_2x1dh.webp",
+   "ktx2": "sash_2x1dh.ktx2"
+  },
+  "sash_2x1fx": {
+   "png": "../src/set-b/sash_2x1fx.png",
+   "size": [
+    256,
+    512
+   ],
+   "srgb": true,
+   "webp": "sash_2x1fx.webp",
+   "ktx2": "sash_2x1fx.ktx2"
+  },
+  "sash_2x2dh": {
+   "png": "../src/set-b/sash_2x2dh.png",
+   "size": [
+    256,
+    512
+   ],
+   "srgb": true,
+   "webp": "sash_2x2dh.webp",
+   "ktx2": "sash_2x2dh.ktx2"
+  },
+  "sash_3x2dh": {
+   "png": "../src/set-b/sash_3x2dh.png",
+   "size": [
+    256,
+    512
+   ],
+   "srgb": true,
+   "webp": "sash_3x2dh.webp",
+   "ktx2": "sash_3x2dh.ktx2"
+  },
+  "slider_door_handle": {
+   "png": "../src/set-b/slider_door_handle.png",
+   "size": [
+    256,
+    640
+   ],
+   "srgb": true,
+   "webp": "slider_door_handle.webp",
+   "ktx2": "slider_door_handle.ktx2"
+  },
+  "slider_door_plain": {
+   "png": "../src/set-b/slider_door_plain.png",
+   "size": [
+    256,
+    640
+   ],
+   "srgb": true,
+   "webp": "slider_door_plain.webp",
+   "ktx2": "slider_door_plain.ktx2"
+  },
+  "sidelight_map": {
+   "png": "../src/set-b/sidelight_map.png",
+   "size": [
+    128,
+    576
+   ],
+   "srgb": true,
+   "webp": "sidelight_map.webp",
+   "ktx2": "sidelight_map.ktx2"
+  },
+  "french_map": {
+   "png": "../src/set-b/french_map.png",
+   "size": [
+    512,
+    600
+   ],
+   "srgb": true,
+   "webp": "french_map.webp",
+   "ktx2": "french_map.ktx2"
+  },
+  "garage_map": {
+   "png": "../src/set-b/garage_map.png",
+   "size": [
+    1024,
+    512
+   ],
+   "srgb": true,
+   "webp": "garage_map.webp",
+   "ktx2": "garage_map.ktx2"
+  },
+  "wood_map": {
+   "png": "../src/set-b/wood_map.png",
+   "size": [
+    512,
+    512
+   ],
+   "srgb": true,
+   "webp": "wood_map.webp",
+   "ktx2": "wood_map.ktx2"
+  },
+  "plank_tile_map": {
+   "png": "../src/set-b/plank_tile_map.png",
+   "size": [
+    512,
+    512
+   ],
+   "srgb": true,
+   "webp": "plank_tile_map.webp",
+   "ktx2": "plank_tile_map.ktx2"
+  },
+  "carpet_map": {
+   "png": "../src/set-b/carpet_map.png",
+   "size": [
+    256,
+    256
+   ],
+   "srgb": true,
+   "webp": "carpet_map.webp",
+   "ktx2": "carpet_map.ktx2"
+  },
+  "backsplash_map": {
+   "png": "../src/set-b/backsplash_map.png",
+   "size": [
+    512,
+    256
+   ],
+   "srgb": true,
+   "webp": "backsplash_map.webp",
+   "ktx2": "backsplash_map.ktx2"
+  },
+  "floor_tile_map": {
+   "png": "../src/set-b/floor_tile_map.png",
+   "size": [
+    256,
+    256
+   ],
+   "srgb": true,
+   "webp": "floor_tile_map.webp",
+   "ktx2": "floor_tile_map.ktx2"
+  },
+  "door_map": {
+   "png": "../src/set-b/door_map.png",
+   "size": [
+    256,
+    576
+   ],
+   "srgb": true,
+   "webp": "door_map.webp",
+   "ktx2": "door_map.ktx2"
+  },
+  "louver_map": {
+   "png": "../src/set-b/louver_map.png",
+   "size": [
+    128,
+    512
+   ],
+   "srgb": true,
+   "webp": "louver_map.webp",
+   "ktx2": "louver_map.ktx2"
+  },
+  "siding_map": {
+   "png": "../src/set-b/siding_map.png",
+   "size": [
+    512,
+    512
+   ],
+   "srgb": true,
+   "webp": "siding_map.webp",
+   "ktx2": "siding_map.ktx2"
+  },
+  "siding_bump": {
+   "png": "../src/set-b/siding_bump.png",
+   "size": [
+    512,
+    512
+   ],
+   "srgb": false,
+   "sourceOnly": true
+  },
+  "shower_tile_map": {
+   "png": "../src/set-b/shower_tile_map.png",
+   "size": [
+    256,
+    512
+   ],
+   "srgb": true,
+   "webp": "shower_tile_map.webp",
+   "ktx2": "shower_tile_map.ktx2"
+  },
+  "room_map": {
+   "png": "../src/set-b/room_map.png",
+   "size": [
+    256,
+    256
+   ],
+   "srgb": true,
+   "webp": "room_map.webp",
+   "ktx2": "room_map.ktx2"
+  },
+  "picket_map": {
+   "png": "../src/set-b/picket_map.png",
+   "size": [
+    256,
+    256
+   ],
+   "srgb": true,
+   "webp": "picket_map.webp",
+   "ktx2": "picket_map.ktx2"
+  },
+  "window_spill": {
+   "png": "../src/set-b/window_spill.png",
+   "size": [
+    64,
+    128
+   ],
+   "srgb": false,
+   "webp": "window_spill.webp",
+   "ktx2": "window_spill.ktx2"
+  },
+  "asphalt_map": {
+   "png": "../src/set-b/asphalt_map.png",
+   "size": [
+    512,
+    512
+   ],
+   "srgb": true,
+   "webp": "asphalt_map.webp",
+   "ktx2": "asphalt_map.ktx2"
+  },
+  "siding_bump_normal_14": {
+   "png": "../src/set-b/siding_bump_normal_14.png",
+   "size": [
+    512,
+    512
+   ],
+   "srgb": false,
+   "webp": "siding_bump_normal_14.webp",
+   "ktx2": "siding_bump_normal_14.ktx2"
+  },
+  "roof_bump_normal_3p5_b1": {
+   "png": "../src/set-b/roof_bump_normal_3p5_b1.png",
+   "size": [
+    512,
+    512
+   ],
+   "srgb": false,
+   "webp": "roof_bump_normal_3p5_b1.webp",
+   "ktx2": "roof_bump_normal_3p5_b1.ktx2"
+  },
+  "ridge_bump_normal_3_b1": {
+   "png": "../src/set-b/ridge_bump_normal_3_b1.png",
+   "size": [
+    128,
+    128
+   ],
+   "srgb": false,
+   "webp": "ridge_bump_normal_3_b1.webp",
+   "ktx2": "ridge_bump_normal_3_b1.ktx2"
+  },
+  "concrete_map_normal_2p5_b1": {
+   "png": "../src/set-b/concrete_map_normal_2p5_b1.png",
+   "size": [
+    256,
+    256
+   ],
+   "srgb": false,
+   "webp": "concrete_map_normal_2p5_b1.webp",
+   "ktx2": "concrete_map_normal_2p5_b1.ktx2"
+  },
+  "trim_map_normal_0p8": {
+   "png": "../src/set-b/trim_map_normal_0p8.png",
+   "size": [
+    256,
+    256
+   ],
+   "srgb": false,
+   "webp": "trim_map_normal_0p8.webp",
+   "ktx2": "trim_map_normal_0p8.ktx2"
+  },
+  "louver_map_normal_4": {
+   "png": "../src/set-b/louver_map_normal_4.png",
+   "size": [
+    128,
+    512
+   ],
+   "srgb": false,
+   "webp": "louver_map_normal_4.webp",
+   "ktx2": "louver_map_normal_4.ktx2"
+  },
+  "garage_map_normal_3": {
+   "png": "../src/set-b/garage_map_normal_3.png",
+   "size": [
+    1024,
+    512
+   ],
+   "srgb": false,
+   "webp": "garage_map_normal_3.webp",
+   "ktx2": "garage_map_normal_3.ktx2"
+  },
+  "door_map_normal_3": {
+   "png": "../src/set-b/door_map_normal_3.png",
+   "size": [
+    256,
+    576
+   ],
+   "srgb": false,
+   "webp": "door_map_normal_3.webp",
+   "ktx2": "door_map_normal_3.ktx2"
+  },
+  "wood_map_normal_1p2": {
+   "png": "../src/set-b/wood_map_normal_1p2.png",
+   "size": [
+    512,
+    512
+   ],
+   "srgb": false,
+   "webp": "wood_map_normal_1p2.webp",
+   "ktx2": "wood_map_normal_1p2.ktx2"
+  },
+  "interior_door_knob_left_normal_2p5": {
+   "png": "../src/set-b/interior_door_knob_left_normal_2p5.png",
+   "size": [
+    256,
+    640
+   ],
+   "srgb": false,
+   "webp": "interior_door_knob_left_normal_2p5.webp",
+   "ktx2": "interior_door_knob_left_normal_2p5.ktx2"
+  },
+  "interior_door_knob_right_normal_2p5": {
+   "png": "../src/set-b/interior_door_knob_right_normal_2p5.png",
+   "size": [
+    256,
+    640
+   ],
+   "srgb": false,
+   "webp": "interior_door_knob_right_normal_2p5.webp",
+   "ktx2": "interior_door_knob_right_normal_2p5.ktx2"
+  },
+  "grass_bump_normal_1p6_b1": {
+   "png": "../src/set-b/grass_bump_normal_1p6_b1.png",
+   "size": [
+    256,
+    256
+   ],
+   "srgb": false,
+   "webp": "grass_bump_normal_1p6_b1.webp",
+   "ktx2": "grass_bump_normal_1p6_b1.ktx2"
+  },
+  "asphalt_map_normal_2p2": {
+   "png": "../src/set-b/asphalt_map_normal_2p2.png",
+   "size": [
+    512,
+    512
+   ],
+   "srgb": false,
+   "webp": "asphalt_map_normal_2p2.webp",
+   "ktx2": "asphalt_map_normal_2p2.ktx2"
+  },
+  "paver_map_normal_4p5": {
+   "png": "../src/set-b/paver_map_normal_4p5.png",
+   "size": [
+    512,
+    512
+   ],
+   "srgb": false,
+   "webp": "paver_map_normal_4p5.webp",
+   "ktx2": "paver_map_normal_4p5.ktx2"
+  },
+  "mulch_map_normal_3": {
+   "png": "../src/set-b/mulch_map_normal_3.png",
+   "size": [
+    256,
+    256
+   ],
+   "srgb": false,
+   "webp": "mulch_map_normal_3.webp",
+   "ktx2": "mulch_map_normal_3.ktx2"
+  },
+  "soil_map_normal_2_b1": {
+   "png": "../src/set-b/soil_map_normal_2_b1.png",
+   "size": [
+    256,
+    256
+   ],
+   "srgb": false,
+   "webp": "soil_map_normal_2_b1.webp",
+   "ktx2": "soil_map_normal_2_b1.ktx2"
+  },
+  "fence_map_normal_3": {
+   "png": "../src/set-b/fence_map_normal_3.png",
+   "size": [
+    512,
+    768
+   ],
+   "srgb": false,
+   "webp": "fence_map_normal_3.webp",
+   "ktx2": "fence_map_normal_3.ktx2"
+  },
+  "bark_map_normal_3": {
+   "png": "../src/set-b/bark_map_normal_3.png",
+   "size": [
+    128,
+    128
+   ],
+   "srgb": false,
+   "webp": "bark_map_normal_3.webp",
+   "ktx2": "bark_map_normal_3.ktx2"
+  },
+  "foliage_bark_normal_3p5": {
+   "png": "../src/set-b/foliage_bark_normal_3p5.png",
+   "size": [
+    256,
+    512
+   ],
+   "srgb": false,
+   "webp": "foliage_bark_normal_3p5.webp",
+   "ktx2": "foliage_bark_normal_3p5.ktx2"
+  }
+ }
+}

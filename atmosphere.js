@@ -723,6 +723,10 @@ export async function setupAtmosphere(ctx) {
     applySun(true);
   }
   return { applySun, state, composer, sky, setNow: ui.setNow, setDateString: ui.setDateString, setPlaying: ui.setPlaying, applyQuality, grass, fire, setInteriorGlow, addHolidayLights, sunMap, runSunMap: ui.runSunMap, moon, walk: ui.walk, sunPath, takePhoto: ui.takePhoto, probes, godRays, photoPresets: ui.PHOTO, doors: ui.doorCtl,
+    texturesChanged() {
+      probes.request();
+      live.rev.geom++; // rebuild the static RTX scene, including its copied materials
+    },
     weather: { fx: wxfx, get cache() { return live.liveCache; }, setCache(c) { live.liveCache = c; applySun(true); }, setLive: ui.setLive, refresh: ui.refreshWeather } };
 }
 
@@ -765,6 +769,7 @@ function neighbourLawn(S) {
     ctx.fillRect(R() * 512, R() * 512, 1, 2 + R() * 4);
   }
   const t = new THREE.CanvasTexture(c);
+  t.userData.texName = 'neighbourlawn';
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;

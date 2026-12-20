@@ -231,6 +231,7 @@ export function createWindowSpill({ house, plan, fx, glassMat, grade, houseCentr
   }
   x.putImageData(img, 0, 0);
   const tex = new THREE.CanvasTexture(c);
+  tex.userData.texName = 'window_spill';
   const mat = new THREE.MeshBasicMaterial({
     map: tex, color: 0xffc98a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, toneMapped: true, fog: true,
