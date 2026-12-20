@@ -81,6 +81,29 @@ function bakeInstances(o, im, mw, keep = 1) {
   return out;
 }
 
+// three-gpu-pathtracer 0.0.24 merges one group per mesh but flattens material
+// arrays. A six-sided door would shift every later mesh's material by five.
+// Share the source attributes and give each material only its own triangles.
+function addMaterialGroups(geo, materials, matrix, add) {
+  const byMaterial = new Map();
+  const limit = geo.index ? geo.index.count : geo.attributes.position.count;
+  for (const { start, count, materialIndex } of geo.groups) {
+    const mat = materials[materialIndex];
+    const first = Math.max(start, geo.drawRange.start);
+    const end = Math.min(start + count, geo.drawRange.start + geo.drawRange.count, limit);
+    if (!mat || first >= end) continue;
+    if (!byMaterial.has(mat)) byMaterial.set(mat, []);
+    const indices = byMaterial.get(mat);
+    for (let i = first; i < end; i++) indices.push(geo.index ? geo.index.getX(i) : i);
+  }
+  for (const [mat, indices] of byMaterial) {
+    const part = new THREE.BufferGeometry();
+    for (const [name, attr] of Object.entries(geo.attributes)) part.setAttribute(name, attr);
+    part.setIndex(indices);
+    add(part, mat, matrix);
+  }
+}
+
 /** Collect the visible scene into a static copy the path tracer can take. */
 export function buildPhotoScene({ roots, skip = [], lights, eye = null, detailRadius = 1e9, budget = Infinity }) {
   const sph = new THREE.Sphere();
@@ -152,6 +175,8 @@ export function buildPhotoScene({ roots, skip = [], lights, eye = null, detailRa
       const keep = eye ? keepFor(it.d, R) : 1;
       if (keep * it.o.count < 1) continue;
       add(bakeInstances(it.o, im, mw, keep), it.mat, IDENT);
+    } else if (Array.isArray(it.mat)) {
+      addMaterialGroups(it.o.geometry, it.mat, it.o.matrixWorld, add);
     } else add(it.o.geometry, it.mat, it.o.matrixWorld);
   }
   for (const L of lights) {
