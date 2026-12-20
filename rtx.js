@@ -4,7 +4,7 @@
 // reflections, glass and bounce light. A denoiser smooths the first samples and backs off as the
 // image converges. Any change (camera, sun, doors, views) drops back to the live view and starts again.
 import * as THREE from 'three';
-import { buildPhotoScene } from './photo.js';
+import { buildPhotoScene, installTextureCopier } from './photo.js';
 
 const SETTINGS = {
   bounces: 6,            // enough for light to reach rooms through windows and bounce round them
@@ -26,6 +26,7 @@ function cubeOf(renderer, scene, size, rt) {
 
 export function createLivePathTracer(o) {
   const { renderer, camera, roots, skip, envScene, sky, lightFilter, getEnvIntensity, getRev, getPause } = o;
+  let copierCleanup = null;
   let enabled = false, mod = null, loading = null, pt = null, ptScene = null, den = null, quad = null;
   let envRT = null, bgRT = null, lightCopies = [];
   let builtSig = '', builtRev = -1, seenLight = -1, seenGeom = -1, lastMove = 0, lastChange = 0, spf = 1, lastFrame = 0, failed = false;
@@ -103,8 +104,14 @@ export function createLivePathTracer(o) {
 
   function build() {
     const t0 = performance.now();
-    if (!pt) {
+    // a fresh path tracer for every build: reusing one across scene rebuilds mixed up which
+    // texture/material each surface got (curbs with tree textures, a green roof). The shader comes
+    // from three's program cache, so this costs little.
+    if (pt) { try { pt.dispose(); } catch (e) { /* ignore */ } pt = null; }
+    {
       pt = new mod.WebGLPathTracer(renderer);
+      if (copierCleanup) copierCleanup();
+      copierCleanup = installTextureCopier(pt, mod.FullScreenQuad);
       pt.renderToCanvas = false;
       pt.rasterizeScene = false;
       pt.tiles.set(1, 1);
@@ -113,6 +120,8 @@ export function createLivePathTracer(o) {
       pt.minSamples = 1;
       pt.renderDelay = 0;
       pt.fadeDuration = 0;
+    }
+    if (!den) {
       den = new mod.DenoiseMaterial({ map: null, blending: THREE.NormalBlending, transparent: true });
       den.uniforms.kSigma.value = 1.0;
       quad = new mod.FullScreenQuad(den);

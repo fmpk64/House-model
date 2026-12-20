@@ -177,6 +177,58 @@ export function buildPhotoScene({ roots, skip = [], lights, eye = null, detailRa
   return { scene, tris };
 }
 
+/*
+ * The path tracer keeps all textures in one array texture and fills it by rendering into each
+ * layer. On Chrome/Windows (ANGLE, D3D11) that layer rendering is unreliable: surfaces got other
+ * surfaces' textures (curbs with tree cards, a lawn-green roof). Instead, each texture is drawn into
+ * a plain 2D target, read back, and the array is uploaded as data, which never renders into a layer.
+ */
+export function installTextureCopier(pt, FullScreenQuad) {
+  const mat = pt._pathTracer.material;
+  const rt2 = new THREE.WebGLRenderTarget(1, 1, { type: THREE.UnsignedByteType, format: THREE.RGBAFormat, generateMipmaps: false, depthBuffer: false });
+  const copy = new THREE.ShaderMaterial({
+    uniforms: { map: { value: null } },
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform sampler2D map; varying vec2 vUv; void main() { gl_FragColor = texture2D(map, vUv); }',
+    depthTest: false, depthWrite: false, blending: THREE.NoBlending, toneMapped: false,
+  });
+  const quad = new FullScreenQuad(copy);
+  let tex = null, key = '';
+  function setTextures(renderer, textures, w, h) {
+    const k = w + 'x' + h + ':' + textures.map((t) => t.uuid + ':' + t.version).join(',');
+    if (k === key && tex) return;
+    key = k;
+    const depth = Math.max(1, textures.length), layer = w * h * 4;
+    const data = new Uint8Array(layer * depth);
+    const prevRT = renderer.getRenderTarget(), prevTM = renderer.toneMapping;
+    renderer.toneMapping = THREE.NoToneMapping;
+    rt2.setSize(w, h);
+    for (let i = 0; i < textures.length; i++) {
+      const t = textures[i];
+      const auto = t.matrixAutoUpdate;
+      copy.uniforms.map.value = t;
+      renderer.setRenderTarget(rt2);
+      quad.render(renderer);
+      renderer.readRenderTargetPixels(rt2, 0, 0, w, h, data.subarray(i * layer, (i + 1) * layer));
+      t.matrixAutoUpdate = auto;
+    }
+    renderer.setRenderTarget(prevRT);
+    renderer.toneMapping = prevTM;
+    const old = tex;
+    tex = new THREE.DataArrayTexture(data, w, h, depth);
+    tex.format = THREE.RGBAFormat; tex.type = THREE.UnsignedByteType;
+    tex.minFilter = tex.magFilter = THREE.LinearFilter;
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.generateMipmaps = false;
+    tex.needsUpdate = true;
+    tex.setTextures = setTextures;
+    mat.textures = tex;
+    if (old) old.dispose();
+  }
+  mat.textures.setTextures = setTextures;
+  return () => { rt2.dispose(); copy.dispose(); quad.dispose(); if (tex) tex.dispose(); };
+}
+
 /** Render a cube map of a scene (for the environment light / background). */
 function cubeOf(renderer, scene, size, at = new THREE.Vector3()) {
   const rt = new THREE.WebGLCubeRenderTarget(size, { type: THREE.HalfFloatType });
@@ -229,6 +281,7 @@ export function startPhoto(opts) {
       await new Promise((r) => setTimeout(r, 30));
       const pt = new WebGLPathTracer(renderer);
       cleanup.push(() => pt.dispose && pt.dispose());
+      cleanup.push(installTextureCopier(pt, FullScreenQuad));
       pt.renderToCanvas = false;
       pt.rasterizeScene = false;
       pt.tiles.set(preset.tiles, preset.tiles);
