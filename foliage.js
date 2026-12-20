@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { normalFromCanvas } from './normals.js';
+import { normalFor } from './normals.js';
+import { namedTex } from './texstore.js';
 
 /*
  * High-detail planting, authored in FEET like the rest of the plan:
@@ -47,16 +48,12 @@ function vnoise(x, y, z) {
 }
 
 /* ---- card textures (alpha-cut, near-neutral so instances carry the colour) ---- */
-function tex(w, h, draw, srgb = true) {
-  const c = document.createElement('canvas');
-  c.width = w; c.height = h;
-  draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c);
-  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  t.generateMipmaps = true;
-  t.minFilter = THREE.LinearMipmapLinearFilter;
-  return t;
+function tex(name, w, h, draw, srgb = true) {
+  return namedTex('foliage_' + name, w, h, (c) => draw(c.getContext('2d'), w, h), srgb, (t) => {
+    t.anisotropy = 8;
+    t.generateMipmaps = true;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+  });
 }
 function leafShape(ctx, len, wid, tip = 0.5) {
   ctx.beginPath();
@@ -92,7 +89,7 @@ const TEX = {};
 function textures() {
   if (TEX.broad) return TEX;
   // broadleaf twig: 9 leaves on a stem
-  TEX.broad = tex(512, 512, (ctx, w, h) => {
+  TEX.broad = tex('broad', 512, 512, (ctx, w, h) => {
     const R = rng(7);
     ctx.strokeStyle = '#6b5a44'; ctx.lineWidth = 6;
     ctx.beginPath(); ctx.moveTo(w * 0.5, h * 0.98); ctx.quadraticCurveTo(w * 0.47, h * 0.55, w * 0.52, h * 0.12); ctx.stroke();
@@ -101,7 +98,7 @@ function textures() {
     for (const [x, y, a] of spots) drawLeaf(ctx, x * w, y * h + 40, a + (R() - 0.5) * 0.4, 150 + R() * 40, 52 + R() * 14, R);
   });
   // Japanese maple: sprays of small palmate (star) leaves, 5–7 slender lobes, on thin red stems
-  TEX.palm = tex(512, 512, (ctx, w, h) => {
+  TEX.palm = tex('palm', 512, 512, (ctx, w, h) => {
     const R = rng(13);
     const star = (x, y, ang, size) => {
       ctx.save();
@@ -135,7 +132,7 @@ function textures() {
     }
   });
   // small oval leaves (boxwood, privet, azalea)
-  TEX.small = tex(256, 256, (ctx, w, h) => {
+  TEX.small = tex('small', 256, 256, (ctx, w, h) => {
     const R = rng(11);
     for (let i = 0; i < 60; i++) {
       const x = 20 + R() * (w - 40), y = 30 + R() * (h - 40);
@@ -143,7 +140,7 @@ function textures() {
     }
   });
   // spruce sprig: stem with dense short needles all round
-  TEX.needle = tex(256, 512, (ctx, w, h) => {
+  TEX.needle = tex('needle', 256, 512, (ctx, w, h) => {
     const R = rng(23);
     const stem = (x0, y0, x1, y1, n, L) => {
       ctx.strokeStyle = '#5b4a36'; ctx.lineWidth = 3;
@@ -165,7 +162,7 @@ function textures() {
     }
   });
   // arborvitae: flat fans of scale-leaf sprays
-  TEX.scale = tex(256, 512, (ctx, w, h) => {
+  TEX.scale = tex('scale', 256, 512, (ctx, w, h) => {
     const R = rng(31);
     const spray = (x, y, a, L, d) => {
       const x1 = x + Math.cos(a) * L, y1 = y + Math.sin(a) * L;
@@ -184,7 +181,7 @@ function textures() {
     spray(w * 0.5, h * 0.62, -Math.PI / 2 + 0.55, h * 0.4, 1);
   });
   // hydrangea mophead: dome of four-petal florets
-  TEX.bloom = tex(256, 256, (ctx, w, h) => {
+  TEX.bloom = tex('bloom', 256, 256, (ctx, w, h) => {
     const R = rng(41);
     for (let i = 0; i < 160; i++) {
       const a = R() * Math.PI * 2, r = Math.sqrt(R()) * w * 0.42;
@@ -202,7 +199,7 @@ function textures() {
     }
   });
   // bedding flowers: leaves with small coloured blossoms (coloured by the instances)
-  TEX.flower = tex(256, 256, (ctx, w, h) => {
+  TEX.flower = tex('flower', 256, 256, (ctx, w, h) => {
     const R = rng(53);
     for (let i = 0; i < 40; i++) {
       const x = 20 + R() * (w - 40), y = 20 + R() * (h - 30);
@@ -219,7 +216,7 @@ function textures() {
     }
   });
   // bare twigs: fine forking sprays, the brushy outline of a winter crown
-  TEX.twig = tex(256, 512, (ctx, w, h) => {
+  TEX.twig = tex('twig', 256, 512, (ctx, w, h) => {
     const R = rng(71);
     const br = (x, y, a, L, wd, d) => {
       const x1 = x + Math.cos(a) * L, y1 = y + Math.sin(a) * L;
@@ -237,7 +234,7 @@ function textures() {
     br(w * 0.5, h, -Math.PI / 2, h * 0.3, 6, 0);
   });
   // bark: vertical furrows; normal map from the same height field
-  TEX.bark = tex(256, 512, (ctx, w, h) => {
+  TEX.bark = tex('bark', 256, 512, (ctx, w, h) => {
     const R = rng(61);
     ctx.fillStyle = '#7d6e61';
     ctx.fillRect(0, 0, w, h);
@@ -257,7 +254,7 @@ function textures() {
     }
   });
   TEX.bark.wrapS = TEX.bark.wrapT = THREE.RepeatWrapping;
-  TEX.barkN = normalFromCanvas(TEX.bark.image, 3.5);
+  TEX.barkN = normalFor(TEX.bark, 3.5);
   return TEX;
 }
 

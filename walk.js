@@ -29,7 +29,7 @@ export function createWalk({ stage, camera, controls, plan, groundAt, roots, hud
       if (!o.isMesh || o.isInstancedMesh || o.isSprite || o.isPoints) return;
       const m = Array.isArray(o.material) ? o.material[0] : o.material;
       const name = (m && m.name) || '';
-      if (SKIP_MATS.test(name) || /^(site_lawn|site_base|site_cut_edge|surrounding_ground|label|moon|sun_path|pool_sun_map|neighbour_shadow|verge_)/.test(o.name)) return;
+      if (SKIP_MATS.test(name) || /^(site_lawn|site_base|site_cut_edge|surrounding_ground|label|moon|sun_path|pool_sun_map|neighbour_shadow|verge_)/.test(o.name) || /^foundation_(family|laundry_wing|kitchen_foyer|living_dining)$/.test(o.name)) return;   // solid foundation blocks: the basement is inside them
       if (m && m.blending === THREE.AdditiveBlending) return;
       const door = DOOR_MATS.test(name) || (/door/.test(o.name) && /glass/.test(name));
       o.updateWorldMatrix(true, false);
@@ -47,6 +47,7 @@ export function createWalk({ stage, camera, controls, plan, groundAt, roots, hud
   const ray = new THREE.Raycaster();
   const _o = new THREE.Vector3(), _d = new THREE.Vector3();
   const toWorld = (v) => plan.localToWorld(v.clone());
+  let lastHit = null;
   function cast(originFt, dirPlan, farFt, walls) {
     _o.copy(toWorld(originFt));
     _d.copy(dirPlan).normalize();
@@ -59,14 +60,19 @@ export function createWalk({ stage, camera, controls, plan, groundAt, roots, hud
       const hits = ray.intersectObject(o, false);
       if (hits.length && (!best || hits[0].distance < best.distance)) best = hits[0];
     }
+    lastHit = best;
     return best ? best.distance / FT : null;
   }
+  const inBasement = (o) => { for (let p = o; p; p = p.parent) if (p.name === 'basement') return true; return false; };
+  // Outdoors and upstairs you never sink below the ground; the basement (and its stair) is the
+  // one place under it, and there the ground is ignored.
   function supportAt(x, z, fromY) {
-    let y = groundAt(x, z);
-    const top = Math.max(fromY, y) + STEP;
-    const d = cast(new THREE.Vector3(x, top, z), new THREE.Vector3(0, -1, 0), top - y + 0.5, false);
-    if (d != null) y = Math.max(y, top - d);
-    return y;
+    const g = groundAt(x, z);
+    const below = fromY < g - 0.5;
+    const top = (below ? fromY : Math.max(fromY, g)) + STEP;
+    const d = cast(new THREE.Vector3(x, top, z), new THREE.Vector3(0, -1, 0), top - (below ? fromY : g) + 14, false);
+    if (d == null) return below ? fromY : g;
+    return below || inBasement(lastHit.object) ? top - d : Math.max(g, top - d);
   }
   // where you land when dropped in at (x, z): the highest surface up to 3.5' above the ground, which
   // indoors is the first floor (not the soil under it, which put the eye 2' too low; not a counter)
@@ -136,6 +142,7 @@ export function createWalk({ stage, camera, controls, plan, groundAt, roots, hud
   hud.exit && hud.exit.addEventListener('click', () => exit());
 
   /* ---- enter / exit ---- */
+  const toggles = [];
   function enter(start) {
     if (active) return;
     if (!meshes) collect();
@@ -159,6 +166,7 @@ export function createWalk({ stage, camera, controls, plan, groundAt, roots, hud
     active = true;
     hud.root && (hud.root.hidden = false);
     apply();
+    toggles.forEach((f) => f(true));
     onChange && onChange(true);
   }
   function exit() {
@@ -172,6 +180,7 @@ export function createWalk({ stage, camera, controls, plan, groundAt, roots, hud
     controls.enabled = true;
     controls.update();
     hud.root && (hud.root.hidden = true);
+    toggles.forEach((f) => f(false));
     onChange && onChange(false);
   }
   function apply() {
@@ -214,7 +223,7 @@ export function createWalk({ stage, camera, controls, plan, groundAt, roots, hud
   }
 
   return {
-    get active() { return active; }, enter, exit, update, refresh: () => { meshes = null; if (active) collect(); },
+    get active() { return active; }, enter, exit, onToggle: (f) => toggles.push(f), update, refresh: () => { meshes = null; if (active) collect(); },
     get state() { return { x: pos.x, y: pos.y, z: pos.z, yaw, pitch }; },
     set(x, z, yawDeg, pitchDeg = 0, fromY = null) { pos.set(x, 0, z); gather(); pos.y = landAt(x, z, fromY); yaw = yawDeg * Math.PI / 180; pitch = pitchDeg * Math.PI / 180; apply(); },
   };

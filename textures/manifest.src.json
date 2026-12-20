@@ -1,0 +1,597 @@
+{
+ "note": "Baked from the procedural painters. Edit textures/src/<name>.png, then rebuild the .ktx2 copies (model-source/build_textures.sh).",
+ "textures": {
+  "siding_map": {
+   "png": "src/siding_map.png",
+   "srgb": true,
+   "size": [
+    512,
+    512
+   ]
+  },
+  "siding_bump": {
+   "png": "src/siding_bump.png",
+   "srgb": false,
+   "size": [
+    512,
+    512
+   ]
+  },
+  "roof_map": {
+   "png": "src/roof_map.png",
+   "srgb": true,
+   "size": [
+    512,
+    512
+   ]
+  },
+  "ridge_map": {
+   "png": "src/ridge_map.png",
+   "srgb": true,
+   "size": [
+    128,
+    128
+   ]
+  },
+  "ridge_bump": {
+   "png": "src/ridge_bump.png",
+   "srgb": false,
+   "size": [
+    128,
+    128
+   ]
+  },
+  "roof_bump": {
+   "png": "src/roof_bump.png",
+   "srgb": false,
+   "size": [
+    512,
+    512
+   ]
+  },
+  "concrete_map": {
+   "png": "src/concrete_map.png",
+   "srgb": true,
+   "size": [
+    256,
+    256
+   ]
+  },
+  "trim_map": {
+   "png": "src/trim_map.png",
+   "srgb": true,
+   "size": [
+    256,
+    256
+   ]
+  },
+  "louver_map": {
+   "png": "src/louver_map.png",
+   "srgb": true,
+   "size": [
+    128,
+    512
+   ]
+  },
+  "garage_map": {
+   "png": "src/garage_map.png",
+   "srgb": true,
+   "size": [
+    1024,
+    512
+   ]
+  },
+  "door_map": {
+   "png": "src/door_map.png",
+   "srgb": true,
+   "size": [
+    256,
+    576
+   ]
+  },
+  "sidelight_map": {
+   "png": "src/sidelight_map.png",
+   "srgb": true,
+   "size": [
+    128,
+    576
+   ]
+  },
+  "french_map": {
+   "png": "src/french_map.png",
+   "srgb": true,
+   "size": [
+    512,
+    600
+   ]
+  },
+  "room_map": {
+   "png": "src/room_map.png",
+   "srgb": true,
+   "size": [
+    256,
+    256
+   ]
+  },
+  "wood_map": {
+   "png": "src/wood_map.png",
+   "srgb": true,
+   "size": [
+    512,
+    512
+   ]
+  },
+  "floor_tile_map": {
+   "png": "src/floor_tile_map.png",
+   "srgb": true,
+   "size": [
+    256,
+    256
+   ]
+  },
+  "carpet_map": {
+   "png": "src/carpet_map.png",
+   "srgb": true,
+   "size": [
+    256,
+    256
+   ]
+  },
+  "cab_front_map": {
+   "png": "src/cab_front_map.png",
+   "srgb": true,
+   "size": [
+    512,
+    486
+   ]
+  },
+  "upper_front_map": {
+   "png": "src/upper_front_map.png",
+   "srgb": true,
+   "size": [
+    512,
+    600
+   ]
+  },
+  "leaf_map": {
+   "png": "src/leaf_map.png",
+   "srgb": true,
+   "size": [
+    128,
+    448
+   ]
+  },
+  "wainscot_map": {
+   "png": "src/wainscot_map.png",
+   "srgb": true,
+   "size": [
+    512,
+    352
+   ]
+  },
+  "beadboard_map": {
+   "png": "src/beadboard_map.png",
+   "srgb": true,
+   "size": [
+    256,
+    512
+   ]
+  },
+  "shower_tile_map": {
+   "png": "src/shower_tile_map.png",
+   "srgb": true,
+   "size": [
+    256,
+    512
+   ]
+  },
+  "backsplash_map": {
+   "png": "src/backsplash_map.png",
+   "srgb": true,
+   "size": [
+    512,
+    256
+   ]
+  },
+  "plank_tile_map": {
+   "png": "src/plank_tile_map.png",
+   "srgb": true,
+   "size": [
+    512,
+    512
+   ]
+  },
+  "siding_bump_normal_14": {
+   "png": "src/siding_bump_normal_14.png",
+   "srgb": false,
+   "size": [
+    512,
+    512
+   ]
+  },
+  "roof_bump_normal_3p5_b1": {
+   "png": "src/roof_bump_normal_3p5_b1.png",
+   "srgb": false,
+   "size": [
+    512,
+    512
+   ]
+  },
+  "ridge_bump_normal_3_b1": {
+   "png": "src/ridge_bump_normal_3_b1.png",
+   "srgb": false,
+   "size": [
+    128,
+    128
+   ]
+  },
+  "concrete_map_normal_2p5_b1": {
+   "png": "src/concrete_map_normal_2p5_b1.png",
+   "srgb": false,
+   "size": [
+    256,
+    256
+   ]
+  },
+  "trim_map_normal_0p8": {
+   "png": "src/trim_map_normal_0p8.png",
+   "srgb": false,
+   "size": [
+    256,
+    256
+   ]
+  },
+  "louver_map_normal_4": {
+   "png": "src/louver_map_normal_4.png",
+   "srgb": false,
+   "size": [
+    128,
+    512
+   ]
+  },
+  "garage_map_normal_3": {
+   "png": "src/garage_map_normal_3.png",
+   "srgb": false,
+   "size": [
+    1024,
+    512
+   ]
+  },
+  "door_map_normal_3": {
+   "png": "src/door_map_normal_3.png",
+   "srgb": false,
+   "size": [
+    256,
+    576
+   ]
+  },
+  "wood_map_normal_1p2": {
+   "png": "src/wood_map_normal_1p2.png",
+   "srgb": false,
+   "size": [
+    512,
+    512
+   ]
+  },
+  "sash_3x2dh": {
+   "png": "src/sash_3x2dh.png",
+   "srgb": true,
+   "size": [
+    256,
+    512
+   ]
+  },
+  "sash_2x2dh": {
+   "png": "src/sash_2x2dh.png",
+   "srgb": true,
+   "size": [
+    256,
+    512
+   ]
+  },
+  "sash_2x1dh": {
+   "png": "src/sash_2x1dh.png",
+   "srgb": true,
+   "size": [
+    256,
+    512
+   ]
+  },
+  "sash_1x2dh": {
+   "png": "src/sash_1x2dh.png",
+   "srgb": true,
+   "size": [
+    256,
+    512
+   ]
+  },
+  "sash_2x1fx": {
+   "png": "src/sash_2x1fx.png",
+   "srgb": true,
+   "size": [
+    256,
+    512
+   ]
+  },
+  "interior_door_knob_left": {
+   "png": "src/interior_door_knob_left.png",
+   "srgb": true,
+   "size": [
+    256,
+    640
+   ]
+  },
+  "interior_door_knob_right": {
+   "png": "src/interior_door_knob_right.png",
+   "srgb": true,
+   "size": [
+    256,
+    640
+   ]
+  },
+  "interior_door_knob_left_normal_2p5": {
+   "png": "src/interior_door_knob_left_normal_2p5.png",
+   "srgb": false,
+   "size": [
+    256,
+    640
+   ]
+  },
+  "interior_door_knob_right_normal_2p5": {
+   "png": "src/interior_door_knob_right_normal_2p5.png",
+   "srgb": false,
+   "size": [
+    256,
+    640
+   ]
+  },
+  "slider_door_plain": {
+   "png": "src/slider_door_plain.png",
+   "srgb": true,
+   "size": [
+    256,
+    640
+   ]
+  },
+  "slider_door_handle": {
+   "png": "src/slider_door_handle.png",
+   "srgb": true,
+   "size": [
+    256,
+    640
+   ]
+  },
+  "grass_map": {
+   "png": "src/grass_map.png",
+   "srgb": true,
+   "size": [
+    512,
+    512
+   ]
+  },
+  "grass_bump": {
+   "png": "src/grass_bump.png",
+   "srgb": false,
+   "size": [
+    256,
+    256
+   ]
+  },
+  "asphalt_map": {
+   "png": "src/asphalt_map.png",
+   "srgb": true,
+   "size": [
+    512,
+    512
+   ]
+  },
+  "paver_map": {
+   "png": "src/paver_map.png",
+   "srgb": true,
+   "size": [
+    512,
+    512
+   ]
+  },
+  "mulch_map": {
+   "png": "src/mulch_map.png",
+   "srgb": true,
+   "size": [
+    256,
+    256
+   ]
+  },
+  "soil_map": {
+   "png": "src/soil_map.png",
+   "srgb": true,
+   "size": [
+    256,
+    256
+   ]
+  },
+  "fence_map": {
+   "png": "src/fence_map.png",
+   "srgb": true,
+   "size": [
+    512,
+    768
+   ]
+  },
+  "picket_map": {
+   "png": "src/picket_map.png",
+   "srgb": true,
+   "size": [
+    256,
+    256
+   ]
+  },
+  "foliage_map": {
+   "png": "src/foliage_map.png",
+   "srgb": true,
+   "size": [
+    256,
+    256
+   ]
+  },
+  "bark_map": {
+   "png": "src/bark_map.png",
+   "srgb": true,
+   "size": [
+    128,
+    128
+   ]
+  },
+  "grass_bump_normal_1p6_b1": {
+   "png": "src/grass_bump_normal_1p6_b1.png",
+   "srgb": false,
+   "size": [
+    256,
+    256
+   ]
+  },
+  "asphalt_map_normal_2p2": {
+   "png": "src/asphalt_map_normal_2p2.png",
+   "srgb": false,
+   "size": [
+    512,
+    512
+   ]
+  },
+  "paver_map_normal_4p5": {
+   "png": "src/paver_map_normal_4p5.png",
+   "srgb": false,
+   "size": [
+    512,
+    512
+   ]
+  },
+  "mulch_map_normal_3": {
+   "png": "src/mulch_map_normal_3.png",
+   "srgb": false,
+   "size": [
+    256,
+    256
+   ]
+  },
+  "soil_map_normal_2_b1": {
+   "png": "src/soil_map_normal_2_b1.png",
+   "srgb": false,
+   "size": [
+    256,
+    256
+   ]
+  },
+  "fence_map_normal_3": {
+   "png": "src/fence_map_normal_3.png",
+   "srgb": false,
+   "size": [
+    512,
+    768
+   ]
+  },
+  "bark_map_normal_3": {
+   "png": "src/bark_map_normal_3.png",
+   "srgb": false,
+   "size": [
+    128,
+    128
+   ]
+  },
+  "foliage_broad": {
+   "png": "src/foliage_broad.png",
+   "srgb": true,
+   "size": [
+    512,
+    512
+   ]
+  },
+  "foliage_palm": {
+   "png": "src/foliage_palm.png",
+   "srgb": true,
+   "size": [
+    512,
+    512
+   ]
+  },
+  "foliage_small": {
+   "png": "src/foliage_small.png",
+   "srgb": true,
+   "size": [
+    256,
+    256
+   ]
+  },
+  "foliage_needle": {
+   "png": "src/foliage_needle.png",
+   "srgb": true,
+   "size": [
+    256,
+    512
+   ]
+  },
+  "foliage_scale": {
+   "png": "src/foliage_scale.png",
+   "srgb": true,
+   "size": [
+    256,
+    512
+   ]
+  },
+  "foliage_bloom": {
+   "png": "src/foliage_bloom.png",
+   "srgb": true,
+   "size": [
+    256,
+    256
+   ]
+  },
+  "foliage_flower": {
+   "png": "src/foliage_flower.png",
+   "srgb": true,
+   "size": [
+    256,
+    256
+   ]
+  },
+  "foliage_twig": {
+   "png": "src/foliage_twig.png",
+   "srgb": true,
+   "size": [
+    256,
+    512
+   ]
+  },
+  "foliage_bark": {
+   "png": "src/foliage_bark.png",
+   "srgb": true,
+   "size": [
+    256,
+    512
+   ]
+  },
+  "foliage_bark_normal_3p5": {
+   "png": "src/foliage_bark_normal_3p5.png",
+   "srgb": false,
+   "size": [
+    256,
+    512
+   ]
+  },
+  "granite_block": {
+   "png": "src/granite_block.png",
+   "srgb": true,
+   "size": [
+    128,
+    128
+   ]
+  },
+  "pole_wood": {
+   "png": "src/pole_wood.png",
+   "srgb": true,
+   "size": [
+    128,
+    128
+   ]
+  }
+ }
+}

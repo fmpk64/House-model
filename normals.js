@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { bakedTex, painted } from './texstore.js';
 
 /*
  * Tangent-space normal maps derived from procedural canvases: the canvas'
@@ -76,9 +77,34 @@ export function roughnessFromCanvas(src, base = 0.8, range = 0.2, invert = false
 }
 
 /** Give a material a normal map (replacing any bump map) built from a canvas texture. */
+// a drawable copy of a texture's image (canvas, image or bitmap), or null for compressed ones
+function asCanvas(img) {
+  if (!img) return null;
+  if (img.getContext) return img;
+  if (!img.width || img.data) return null;
+  const c = document.createElement('canvas');
+  c.width = img.width; c.height = img.height;
+  c.getContext('2d').drawImage(img, 0, 0);
+  return c;
+}
+/** A normal map baked or derived from a named texture; the name says how it was derived. */
+export function normalFor(srcTex, strength = 2, opts = {}) {
+  const base = (srcTex && srcTex.userData && srcTex.userData.texName) || null;
+  const key = base && `${base}_normal_${String(strength).replace('.', 'p')}${opts.blur ? '_b' + opts.blur : ''}${opts.invert ? '_i' : ''}`;
+  const b = key && bakedTex(key);
+  if (b) { b.wrapS = b.wrapT = THREE.RepeatWrapping; b.anisotropy = 8; b.colorSpace = THREE.NoColorSpace; return b; }
+  const src = asCanvas(srcTex && srcTex.image);
+  if (!src) return null;
+  const t = normalFromCanvas(src, strength, opts);
+  if (key) { t.userData.texName = key; painted.set(key, { canvas: t.image, srgb: false }); }
+  return t;
+}
+
 export function addNormal(mat, srcTex, strength, opts) {
-  if (!mat || !srcTex || !srcTex.image) return;
-  mat.normalMap = normalFromCanvas(srcTex.image, strength, opts);
+  if (!mat || !srcTex) return;
+  const n = normalFor(srcTex, strength, opts);
+  if (!n) return;
+  mat.normalMap = n;
   mat.normalScale = new THREE.Vector2(1, 1);
   if (mat.bumpMap) { mat.bumpMap = null; mat.bumpScale = 0; }
   mat.needsUpdate = true;

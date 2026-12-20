@@ -3,6 +3,7 @@
 // rear-west corner at pixel 512,600) and the drone photos. Plan feet: X east, Z south, Y up.
 // Beyond the lot the ground follows public elevation data (terrain.js); near it, the survey.
 import * as THREE from 'three';
+import { namedTex } from './texstore.js';
 import { TERRAIN } from './terrain.js';
 
 const clamp = THREE.MathUtils.clamp;
@@ -921,19 +922,15 @@ function mulberry(a) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-function canvasTexture(size, draw, srgb = true) {
-  const c = document.createElement('canvas');
-  c.width = c.height = size;
-  draw(c.getContext('2d'), size);
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  return t;
+function canvasTexture(name, size, draw, srgb = true) {
+  return namedTex(name, size, size, (c) => draw(c.getContext('2d'), size), srgb, (t) => {
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = 8;
+  });
 }
 function graniteMaterial() {
   const R = mulberry(31);
-  const map = canvasTexture(128, (ctx, s) => {
+  const map = canvasTexture('granite_block', 128, (ctx, s) => {
     ctx.fillStyle = '#a3a39e';
     ctx.fillRect(0, 0, s, s);
     for (let i = 0; i < 2600; i++) {
@@ -946,7 +943,7 @@ function graniteMaterial() {
 }
 function poleMaterial() {
   const R = mulberry(57);
-  const map = canvasTexture(128, (ctx, s) => {
+  const map = canvasTexture('pole_wood', 128, (ctx, s) => {
     ctx.fillStyle = '#6e5b48';
     ctx.fillRect(0, 0, s, s);
     for (let i = 0; i < 220; i++) {
