@@ -149,8 +149,9 @@ function downspout(name, x, zWall, zGut, y0, y1, yGut) {
     s.position.set(x, y, zW);
     g.add(s);
   }
-  // concrete splash block under the kick-out (not where it empties onto a lower roof)
-  if (!/upper/.test(name)) {
+  // concrete splash block under the kick-out (not where it empties onto a lower roof, and Mike
+  // had the rear NW one removed)
+  if (!/upper|rear_nw/.test(name)) {
     const sb = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.12, 2.0), M.concrete);
     sb.name = name + '_splash_block';
     sb.position.set(x, y0 - 0.1, zW + out * 1.35);

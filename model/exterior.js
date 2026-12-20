@@ -161,7 +161,7 @@ win('win_front_powder', { face: 'S', plane: 35, at: 23.3, y: H1 - 1.5, w: 2.3, h
 win('win_front_living', { face: 'S', plane: 31, at: 41.0, y: H1 - 2.3, w: 5.4, h: 4.6, units: 2, shutters: true });
 // rear (north)
 win('win_rear_bedroom_ne', { face: 'N', plane: 0, at: 42.0, y: H2 - 2.3, w: 5.0, h: 4.6, units: 2 });
-win('win_rear_bath', { face: 'N', plane: 0, at: 32.2, y: H2 - 1.3, w: 2.0, h: 2.6, cols: 2, rows: 1 });
+win('win_rear_bath', { face: 'N', plane: 0, at: 31.0, y: H2 - 1.3, w: 1.7, h: 2.6, cols: 2, rows: 1 });
 win('win_rear_bedroom_nw', { face: 'N', plane: 0, at: 21.5, y: H2 - 2.3, w: 5.2, h: 4.6, units: 2 });
 win('win_rear_kitchen', { face: 'N', plane: 0, at: 29.8, y: H1 - 1.6, w: 2.4, h: 3.2 });
 win('win_rear_dining', { face: 'N', plane: 2, at: 41.3, y: H1 - 2.3, w: 5.0, h: 4.6, units: 2 });

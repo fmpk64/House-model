@@ -44,9 +44,12 @@ for (let x = 34, i = 0; x <= 47; x += 1.6, i++) shrub(`site_flowers_front_${i}`,
 [[22.0, 36.6], [24.4, 36.6]].forEach(([x, z], i) => shrub(`site_boxwood_walk_${i}`, S.boxwood, x, z, 1.0, 1.8, 240 + i));
 shrub('site_hydrangea_corner', S.leaf[1], 49.6, 34.2, 1.6, 3.0, 250);
 [12.5, 17.5, 21.5, 30.5].forEach((z, i) => shrub(`site_boxwood_east_${i}`, S.boxwood, 49.3, z, 1.3, 2.6, 260 + i));
-[[2.0, -1.6, 1.2, 3.0], [8.6, -1.6, 1.2, 3.2], [12.6, -1.6, 1.2, 3.0], [25.4, -1.6, 1.3, 3.2], [29.5, -1.6, 1.3, 3.4],
+[[5.2, -0.95, 1.2, 3.0] /* in the window-well circle (Mike) */, [8.6, -1.6, 1.2, 3.2], [12.6, -1.6, 1.2, 3.0], [25.4, -1.6, 1.3, 3.2], [29.5, -1.6, 1.3, 3.4],
  [38.5, -1.8, 1.6, 3.8], [42, -1.9, 1.5, 3.4], [45.5, -1.7, 1.6, 4.2], [40.0, -6.5, 1.5, 3.4], [44.5, -8.0, 1.6, 3.8]]
   .forEach(([x, z, r, h], i) => shrub(`site_shrub_rear_${i}`, S.leaf[i % 4], x, z, r, h, 270 + i));
+// two small shrubs filling out the beds along the patio (Mike, 2026-12-20)
+[[14.9, -1.6, 0.9, 2.4], [33.3, -1.6, 1.0, 2.6]]
+  .forEach(([x, z, r, h], i) => shrub(`site_shrub_patio_${i}`, S.leaf[(i + 1) % 4], x, z, r, h, 292 + i));
 shrub('site_shrub_garage_sw', S.boxwood, -1.2, 33, 0.9, 3.0, 291);
 [18, 28, 39, 50].forEach((x, i) => blob(`site_arborvitae_rear_${i}`, S.arbor, x, grade(x, -42.6) + 5.2, -42.6, 2.3, 5.6, 2.3, 400 + i));
 for (let z = -6, i = 0; z <= 18; z += 3.5, i++) shrub(`site_hosta_west_${i}`, S.leaf[1], -9.6, z, 1.0, 1.6, 420 + i);
