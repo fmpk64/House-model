@@ -70,6 +70,11 @@ box.onclick = () => box.close();
 
 /* pick an option, the picture changes */
 const SETS = {
+  // the web tour's styles (model/exterior-styles.js); the last entry opens the tour in that style
+  ext: { alt: 'Front of the house in ', start: 1, list: [
+    ['ext_current', 'Classic', 'Beige siding, green shutters and a teal door, as the house is today.', ['#d7ccb0', '#2c4b45', '#2f5c5e'], 'current'],
+    ['ext_mid', 'Slate blue', 'Mid-range: slate blue siding, white trim, charcoal shutters and a stained wood door.', ['#5f7487', '#f4f3ee', '#8a5a34'], 'mid'],
+    ['ext_high', 'White & black', 'High-end: white siding, black windows and accents, and a natural wood door.', ['#efeee9', '#1b1c1d', '#a9713f'], 'high']] },
   cab: { alt: 'Kitchen with cabinets in ', start: 1, list: [['cab_white', 'White', 'White, as the kitchen is today', '#F2F0E8'], ['cab_navy', 'Navy', 'Navy, #2B3F59', '#2B3F59'], ['cab_sage', 'Sage', 'Sage, #949B8B', '#949B8B'], ['cab_charcoal', 'Charcoal', 'Charcoal, #3A3D40', '#3A3D40'], ['cab_forest', 'Forest', 'Forest green, #36493F', '#36493F'], ['cab_clay', 'Clay', 'Clay, #8F6552', '#8F6552']] },
   shop: { alt: 'Bedroom with a product card for the ', start: 0, list: [['card_quilt', 'Quilt', ''], ['card_dresser', 'Dresser', ''], ['card_mirror', 'Mirror', ''], ['card_desk', 'Desk', ''], ['card_chair', 'Chair', ''], ['card_rug', 'Rug', '']] },
   pool: { alt: 'Back yard from above: ', start: 3, list: [['yard_lawn', 'Lawn today', 'The yard as it is, at 1 PM in June.'], ['yard_sun', 'Sun map', 'Average hours of direct sun from June to September, worked out for every square foot of lawn.'], ['yard_cove', 'Garden cove', '26 x 13 ft, tucked behind the patio with a sun terrace.'], ['yard_a', 'Free-form', '30 x 15 ft, with three loungers on a curved deck.'], ['yard_b', 'Lengthwise', '32 x 16 ft, turned to run along the house.'], ['yard_e', 'Classic', '30 x 16 ft, steps at one end and four loungers in the sun.']] },
@@ -77,13 +82,13 @@ const SETS = {
   sea: { alt: 'Front of the house in ', start: 1, list: [['sea_spring', 'April', 'The weeping cherry in bloom.'], ['sea_summer', 'July', 'Full leaf and a green lawn.'], ['sea_winter', 'Six inches of snow', 'Snow settles on the roof, shrubs and steps.'], ['sea_holiday', 'Holiday evening', 'White lights along every gutter, on at dusk.']] }
 };
 for (const sec of $$('[data-swap]')) {
-  const S = SETS[sec.dataset.swap], stage = $('.stage', sec), opts = $('.opts', sec), note = $('.note', sec), scale = $('.scale', sec), im = {};
+  const S = SETS[sec.dataset.swap], stage = $('.stage', sec), opts = $('.opts', sec), note = $('.note', sec), scale = $('.scale', sec), more = $('.more', sec), im = {};
   const get = k => im[k] ??= (() => { const [n, l] = S.list[k], i = make(n, S.alt + l.toLowerCase(), '(max-width:860px) 100vw, 66vw'); stage.append(i); return i; })();
   let now = -1;
-  const pick = k => { now = k; [...opts.children].forEach((b, j) => b.setAttribute('aria-pressed', j === k)); note.textContent = S.list[k][2]; note.hidden = !S.list.some(x => x[2]); if (scale) scale.hidden = S.list[k][0] !== 'yard_sun';
+  const pick = k => { now = k; [...opts.children].forEach((b, j) => b.setAttribute('aria-pressed', j === k)); note.textContent = S.list[k][2]; note.hidden = !S.list.some(x => x[2]); if (scale) scale.hidden = S.list[k][0] !== 'yard_sun'; if (more) more.href = '../?style=' + S.list[k][4];
     const i = get(k); const t = setTimeout(() => stage.classList.add('load'), 250);
     i.decode().catch(() => 0).then(() => { clearTimeout(t); if (now !== k) return; stage.classList.remove('load'); for (const j in im) im[j].classList.toggle('on', +j === k); }); };
-  S.list.forEach(([, l, , c], k) => { const b = document.createElement('button'); b.type = 'button'; if (c) { b.style.setProperty('--c', c); b.setAttribute('aria-label', l); b.title = l; } else b.textContent = l; b.onclick = () => pick(k); opts.append(b); });
+  S.list.forEach(([, l, , c], k) => { const b = document.createElement('button'); b.type = 'button'; if (Array.isArray(c)) { const d = document.createElement('span'); d.className = 'dots'; d.setAttribute('aria-hidden', 'true'); c.forEach(x => { const i = document.createElement('i'); i.style.background = x; d.append(i); }); b.append(d, l); } else if (c) { b.style.setProperty('--c', c); b.setAttribute('aria-label', l); b.title = l; } else b.textContent = l; b.onclick = () => pick(k); opts.append(b); });
   near(sec, () => pick(S.start)); near(sec, () => S.list.forEach((_, k) => get(k)), '100px');
 }
 

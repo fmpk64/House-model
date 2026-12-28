@@ -22,6 +22,9 @@ M.paintNE = paint('wallpaint_ne', 0xdccac5);
 M.paintNEAccent = paint('wallpaint_ne_accent', 0xd5d3ce);
 M.paintNW = paint('wallpaint_nw', 0x2a392f);
 M.trimPlain = new THREE.MeshStandardMaterial({ name: 'trim', color: 0xf4f3ee, roughness: 0.55 });   // painted boards, no grain
+// the same paint as the trim and gutters today, on their own so an exterior style can color them apart
+M.column = M.trimPlain.clone(); M.column.name = 'column';
+M.downspout = M.gutter.clone(); M.downspout.name = 'downspout';
 M.deck = new THREE.MeshStandardMaterial({ name: 'porchboards', color: 0x8a6a55, roughness: 0.75 });
 
 /* ---- texture coordinates: feet along the surface / tile size -------- */
@@ -53,7 +56,7 @@ function geometry(p, tile) {
   g.setIndex(new THREE.BufferAttribute(new (p.big ? Uint32Array : Uint16Array)(data, p.i, p.tris * 3), 1));
   return g;
 }
-const MATS = { foundation: 'concrete', column: 'trimPlain', trim: 'trimPlain', downspout: 'gutter', spindle: 'itrim' };
+const MATS = { foundation: 'concrete', trim: 'trimPlain', spindle: 'itrim' };
 /** Add every part of one group ('ext', 'int0', 'ceil1'...) to a scene group; mats overrides the material by name. */
 export function addShell(group, parent, mats = {}) {
   const out = [];
