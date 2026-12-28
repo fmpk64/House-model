@@ -7,8 +7,8 @@ import { BF, int0 } from './basement.js';
 // L-desk, mini-split
 const sofa = new THREE.MeshStandardMaterial({ name: 'sofafabric', color: 0x5b3f2c, roughness: 0.95 });
 const deskWood = new THREE.MeshStandardMaterial({ name: 'deskwood', color: 0x8a7a4a, roughness: 0.6 });
-block('b_den_tv', M.screen, 21.65, 26.35, BF + 3.0, BF + 5.65, 14.18, 14.3, int0);        // 65"
-block('b_den_tv_console', M.espresso, 21.0, 27.0, BF, BF + 1.8, 12.9, 14.3, int0);
+block('b_den_tv', M.screen, 23.77, 28.5, BF + 3.0, BF + 5.65, 13.28, 13.4, int0);        // 65"
+block('b_den_tv_console', M.espresso, 24.1, 28.2, BF, BF + 1.8, 12.0, 13.4, int0);
 {
   // U open to the south: back run along the rear wall, two side runs; base, cushions, backs, arms
   const X0 = 18.5, X1 = 29.5, Z0 = 0.85, Z1 = 10.2, BK = 0.85, D = 2.9, SEAT = BF + 1.0, CUSH = BF + 1.5, TOP = BF + 2.8;

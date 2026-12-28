@@ -4,6 +4,7 @@ import { addNormal } from '../normals.js';
 import { canvasTex, concreteMap, noise } from './textures.js';
 import { LOT, M, block, box, grade, plan, tiled } from './core.js';
 import { inBasement } from './basement.js';
+import { addShell } from './shell.js';
 
 /* ======================================================================
  * SITE — the lot out to the property lines (100' x 110'), graded from the
@@ -244,17 +245,18 @@ function drapeDisc(name, mat, tile, cx, cz, r, off = 0.12, depth = 0.4) {
 function siteY(x, z) {
   const y = grade(x, z);
   const under = x > 0.6 && x < 47.1 && z > 0.6 && z < 34.4;   // below the house slab
-  return under ? Math.min(y, -1.2) : y;
+  const paved = (x > 0 && x < 20 && z > 33.9 && z < 64.4) || (x > 21 && x < 32.2 && z > 38.4 && z < 42.1);   // under the driveway and front walk
+  return under ? Math.min(y, -1.2) : paved ? y - 0.4 : y;
 }
-const lawn = gridMesh('site_lawn', S.grass, LOT.x0, LOT.x1, LOT.z0, LOT.z1, 0.5, siteY, GRASS_TILE, inBasement);   // open over the basement
+const inEgressWell = (x, z) => x > 47.4 && x < 51.6 && z > 5.4 && z < 10.6;
+const lawn = gridMesh('site_lawn', S.grass, LOT.x0, LOT.x1, LOT.z0, LOT.z1, 0.5, siteY, GRASS_TILE, (x, z) => inBasement(x, z) || inEgressWell(x, z));   // open over the basement and the egress well
 lawn.userData.noCast = true;
 skirtMesh('site_cut_edge', S.soil, rectRing(LOT.x0, LOT.x1, LOT.z0, LOT.z1, 0.5), siteY, () => -7, SOIL_TILE).userData.noCast = true;
 gridMesh('site_base', S.soil, LOT.x0, LOT.x1, LOT.z0, LOT.z1, 50, () => -7, SOIL_TILE).userData.noCast = true;
 
 /* ---- hardscape ----------------------------------------------------- */
-drapeRect('site_driveway', S.asphalt, ASPHALT_TILE, -0.5, 20.5, 36.2, LOT.z1, 0.12, 0.5);
-block('site_garage_apron', M.concrete, 2.2, 19.0, -1.2, 0.1, 35.0, 36.2, site);
-drapeRect('site_front_walk', S.pavers, PAVER_TILE, 20.5, 32.7, 38.0, 42.5, 0.12, 0.4);
+// driveway (meeting the lowered garage floor) and front walk, as built
+addShell('site', site, { asphalt: S.asphalt, pavers: S.pavers });
 // back patio (owner's sketch): a rectangle off the steps, an 18' circle on the east,
 // a 14' circle on the west around the fire pit; pavers continue west along the house,
 // down the west side and into the driveway
@@ -313,7 +315,7 @@ drapeRect('site_path_to_driveway', S.pavers, PAVER_TILE, -6.3, -0.5, 36.6, 40.5,
 drapeRect('site_bed_front_e', S.mulch, MULCH_TILE, 33.0, 48.0, 35.15, 39.0, 0.05, 0.15);
 drapeRect('site_bed_front_w', S.mulch, MULCH_TILE, 20.6, 27.2, 35.1, 37.95, 0.05, 0.15);
 drapeDisc('site_bed_corner', S.mulch, MULCH_TILE, 47.6, 36.5, 4.2, 0.058, 0.15);
-drapeRect('site_bed_east', S.mulch, MULCH_TILE, 47.85, 51.0, 10, 33, 0.05, 0.15);
+drapeRect('site_bed_east', S.mulch, MULCH_TILE, 47.85, 51.0, 10.75, 33, 0.05, 0.15);
 drapeRect('site_bed_rear_w', S.mulch, MULCH_TILE, -0.2, 15.6, -3.0, -0.12, 0.05, 0.15);
 drapeRect('site_bed_rear_mid', S.mulch, MULCH_TILE, 23.4, 35.0, -3.0, -0.12, 0.05, 0.15);
 drapeRect('site_bed_rear_fence', S.mulch, MULCH_TILE, 12, 56, -44.4, -40.8, 0.05, 0.15);

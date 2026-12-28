@@ -4,6 +4,8 @@ A browser 3D model of the house, built with three.js. Open `index.html` through 
 static web server; there is no build step.
 
 - `index.html` and `*.js`: the model, copied from the Claude artifact where it is edited.
+- `shell.bin`, `shell.json`: walls, trim, roof, stairs and doors at as-built sizes, loaded by
+  `model/shell.js`. `merge.js` joins still pieces to keep draw calls low.
 - `weather.json`: live weather the page reads. `.github/workflows/deploy.yml` refreshes it
   from the National Weather Service at 4:47 AM and 3:47 PM New York time
   (`scripts/weather_update.py`), then republishes the site.

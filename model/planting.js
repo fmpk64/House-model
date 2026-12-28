@@ -40,7 +40,7 @@ for (let z = 22, i = 0; z <= 63; z += 2.2, i++) {
 // foundation planting
 [34.4, 37.0, 39.6, 42.2, 44.8, 47.1].forEach(   // the last two where the weeping tree stood (Mike)
   (x, i) => shrub(`site_boxwood_front_${i}`, S.boxwood, x, 37.0, 1.2, 2.2, 200 + i));
-[[26.4, 36.5], [33.6, 36.6]].forEach(([x, z], i) => blob(`site_cone_steps_${i}`, S.arbor, x, grade(x, z) + 1.8, z, 1.0, 2.0, 1.0, 210 + i));
+[[26.4, 36.5]].forEach(([x, z], i) => blob(`site_cone_steps_${i}`, S.arbor, x, grade(x, z) + 1.8, z, 1.0, 2.0, 1.0, 210 + i));
 for (let x = 34, i = 0; x <= 47; x += 1.6, i++) shrub(`site_flowers_front_${i}`, S.red, x, 38.4, 0.6, 0.8, 220 + i);
 [[22.0, 36.6], [24.4, 36.6]].forEach(([x, z], i) => shrub(`site_boxwood_walk_${i}`, S.boxwood, x, z, 1.0, 1.8, 240 + i));
 shrub('site_hydrangea_corner', S.leaf[1], 49.6, 34.2, 1.6, 3.0, 250);
