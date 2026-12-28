@@ -96,7 +96,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .chapters{max-width:1440px;margin:18px auto 0;padding:0 var(--gut);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .chapters button{flex:1 0 auto;min-height:50px;padding:0 14px;border:0;border-top:4px solid #3a4844;background:none;color:#b9c7c2;font-family:inherit;font-weight:600;font-size:16px;line-height:1;text-align:left;cursor:pointer}.chapters button:hover{color:#fff}.chapters button[aria-current=true]{color:#fff;border-color:var(--orange)}
 
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,3vw,40px);margin-top:44px}.duo img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px}.duo figcaption{padding-top:14px;color:var(--soft)}.duo b{color:var(--ink)}.duo .wide{grid-column:1/-1}.duo .wide img{aspect-ratio:21/10}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,3vw,40px);margin-top:44px}.duo img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px}.duo figcaption{padding-top:14px;color:var(--soft)}.duo b{color:var(--ink)}
 .tourbox{position:relative;height:min(92vh,900px);min-height:560px;background:#26332f;color:#fff}.tourbox>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .over{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(28px,5vw,72px) var(--gut);background:linear-gradient(0deg,rgba(5,26,21,.92),rgba(5,26,21,.1) 75%)}.over p{max-width:56ch;margin-top:14px}.over .row{margin-top:22px}
 .tourbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
@@ -121,7 +121,7 @@ dialog{border:0;padding:0;background:none;max-width:none;max-height:none;width:1
  .hero{height:auto;min-height:0;max-height:none}.hero .stack{flex:none;aspect-ratio:1200/1012}.hero .stack img{object-position:50% 50%}
  .hero-copy{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:24px}
  .daylight .stack{aspect-ratio:1;max-height:none}.daylight .stack img{object-position:62% 60%}
- .vr img{min-height:0;aspect-ratio:4/3}.duo .wide img{aspect-ratio:4/3}.tourbox{min-height:520px;height:80svh}
+ .vr img{min-height:0;aspect-ratio:4/3}.tourbox{min-height:520px;height:80svh}
 }
 @media(max-width:860px) and (orientation:landscape){.hero .stack{aspect-ratio:auto;height:calc(100svh - 64px);min-height:240px}.hero .stack img{object-position:50% 52%}}
 @media(max-width:480px){.btn.small .lg{display:none}form{grid-template-columns:1fr}ol{grid-template-columns:1fr}.hero-copy .btn{flex:1 1 100%}.opts button{padding:0 14px}.swatches button{padding:0;width:50px;height:50px}}
