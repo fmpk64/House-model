@@ -312,6 +312,10 @@ export function createWeatherFX({ THREE, scene, roots, counts, azToWorld }) {
       } else flash.intensity = 0;
       return flash.intensity;
     },
+    // the exterior styles recolor some of the surfaces that darken when wet: dryColor(m) is a material's
+    // color without the rain, and recolored(m) takes the color it has just been given as the dry one
+    dryColor(m) { const w = wetMats.find((x) => x.m === m); return w ? w.c : m.color; },
+    recolored(m) { const w = wetMats.find((x) => x.m === m); if (w) { w.c.copy(m.color); applyWet(wet); } },
     setWetNow(k) { wet = k; applyWet(k); fx._lastWet = k; },
   };
   return fx;

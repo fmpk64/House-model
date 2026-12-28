@@ -152,7 +152,7 @@ atmosphere.setInteriorGlow(interiorGlow);
 
 /* ---- exterior styles (buttons over the picture and in the View tab) ---- *
  * Set up after the first view, so the darker copies of the materials are included. */
-const styles = createStyles([root, int1, int2, site]);
+const styles = createStyles([root, int1, int2, site], atmosphere.weather.fx);
 const styleGroups = [...document.querySelectorAll('[data-styles]')];
 function setStyle(id) {
   const s = styles.apply(id);

@@ -22,9 +22,6 @@ M.paintNE = paint('wallpaint_ne', 0xdccac5);
 M.paintNEAccent = paint('wallpaint_ne_accent', 0xd5d3ce);
 M.paintNW = paint('wallpaint_nw', 0x2a392f);
 M.trimPlain = new THREE.MeshStandardMaterial({ name: 'trim', color: 0xf4f3ee, roughness: 0.55 });   // painted boards, no grain
-// the same paint as the trim and gutters today, on their own so an exterior style can color them apart
-M.column = M.trimPlain.clone(); M.column.name = 'column';
-M.downspout = M.gutter.clone(); M.downspout.name = 'downspout';
 M.deck = new THREE.MeshStandardMaterial({ name: 'porchboards', color: 0x8a6a55, roughness: 0.75 });
 
 /* ---- texture coordinates: feet along the surface / tile size -------- */
@@ -56,7 +53,7 @@ function geometry(p, tile) {
   g.setIndex(new THREE.BufferAttribute(new (p.big ? Uint32Array : Uint16Array)(data, p.i, p.tris * 3), 1));
   return g;
 }
-const MATS = { foundation: 'concrete', trim: 'trimPlain', spindle: 'itrim' };
+const MATS = { foundation: 'concrete', column: 'trimPlain', trim: 'trimPlain', downspout: 'gutter', spindle: 'itrim' };
 /** Add every part of one group ('ext', 'int0', 'ceil1'...) to a scene group; mats overrides the material by name. */
 export function addShell(group, parent, mats = {}) {
   const out = [];
@@ -82,9 +79,11 @@ const quadBox = (list, x0, x1, y0, y1, z0, z1) => list.push([x0, x1, y0, y1, z0,
 function windowUnit(o) {
   const { face, plane, a0, a1, y0, y1, units = 1, cols = 0, rows = 0, single = false, floor } = o;
   const out = face === 'N' || face === 'W' ? -1 : 1, ns = face === 'N' || face === 'S';
+  const indoors = ns ? [0, -out] : [-out, 0];   // the way the room side of each bar faces (x, z)
   const put = (a, b, ya, yb, d0, d1) => {     // d = depth behind the wall face
     const p = [plane - out * d0, plane - out * d1].sort((u, v) => u - v);
     const r = ns ? [a, b, ya, yb, p[0], p[1]] : [p[0], p[1], ya, yb, a, b];
+    r.push(indoors);
     bars.ext.push(r);
     if (floor) bars[floor].push(r);
   };
@@ -134,14 +133,20 @@ W('basement_window_1', 'N', 0, 3.95, 6.45, -0.6, 0.9, { single: true, cols: 2, b
 W('basement_window_2', 'E', 47.7, 23.75, 26.25, -0.6, 0.9, { single: true, cols: 2, backing: true });
 W('egress_window', 'E', 47.7, 6.5, 9.5, -3.3, 0.9, { single: true, backing: true });
 
-function barMesh(list, name, mat, parent) {
+// each bar: x0, x1, y0, y1, z0, z1, [x, z] toward the room. side 'in' keeps only the room-side faces,
+// 'out' all the others, so the two sides can be different colors
+function barMesh(list, name, mat, parent, side) {
   const pos = [], nrm = [], uv = [], idx = [];
-  for (const [x0, x1, y0, y1, z0, z1] of list) {
+  for (const [x0, x1, y0, y1, z0, z1, indoors] of list) {
     const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0);
     g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
     const o = pos.length / 3;
     pos.push(...g.attributes.position.array); nrm.push(...g.attributes.normal.array); uv.push(...g.attributes.uv.array);
-    g.index.array.forEach((i) => idx.push(i + o));
+    const n = g.attributes.normal;
+    g.index.array.forEach((i) => {
+      if (side && (n.getX(i) * indoors[0] + n.getZ(i) * indoors[1] > 0.5) !== (side === 'in')) return;
+      idx.push(i + o);
+    });
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -156,8 +161,11 @@ function barMesh(list, name, mat, parent) {
   return m;
 }
 M.vinyl = new THREE.MeshStandardMaterial({ name: 'sash_vinyl', color: 0xf3f1ea, roughness: 0.45 });
-barMesh(bars.ext, 'window_sashes', M.vinyl, root);
+M.vinylIn = M.vinyl.clone();                       // the room side, which keeps its white in every exterior style
+M.vinylIn.userData.indoors = true;
+barMesh(bars.ext, 'window_sashes', M.vinyl, root, 'out');
+barMesh(bars.ext, 'window_sashes_room_side', M.vinylIn, root, 'in');
 // the same sashes for the cut-away floor views, where the outside of the house is hidden
-export const insideOnly = [barMesh(bars.int1, 'window_sashes_1f', M.vinyl, int1), barMesh(bars.int2, 'window_sashes_2f', M.vinyl, int2)];
+export const insideOnly = [barMesh(bars.int1, 'window_sashes_1f', M.vinylIn, int1), barMesh(bars.int2, 'window_sashes_2f', M.vinylIn, int2)];
 
 export { DOORS, SHUTTERS, barMesh };

@@ -17,7 +17,7 @@ for (const i of $$('img[data-m]')) { i.loading = 'lazy'; src(i, i.dataset.m, i.c
 
 /* hero: the three exterior styles, one season each, on a carousel that moves every 2 seconds */
 {
-  const box = $('[data-hero]'), bar = $('.seasons'), S = [['spring', 'Classic exterior in spring', 'The house in beige siding with green shutters, in spring'], ['summer', 'Slate blue exterior in summer', 'The house in slate blue siding with white trim, in summer'], ['fall', 'White and black exterior in fall', 'The house in white siding with black windows, in fall']];
+  const box = $('[data-hero]'), bar = $('.seasons'), S = [['spring', 'Beige and green exterior in spring', 'The house in beige siding with green shutters, in spring'], ['summer', 'Slate blue exterior in summer', 'The house in slate blue siding with white trim, in summer'], ['fall', 'White and black exterior in fall', 'The house in white siding with black windows, in fall']];
   const pics = S.map(([n, , alt], k) => { const p = document.createElement('picture'), o = document.createElement('source'), i = new Image(); o.media = '(max-width:860px)'; i.alt = alt; p.append(o, i); box.append(p); p.go = () => { if (!i.src) { o.srcset = `media/hero_${n}-phone.webp${HERO_V}`; src(i, 'hero_' + n); } return i.decode().catch(() => 0); }; if (!k) i.fetchPriority = 'high'; return p; });
   let now = -1, z = 1, t, run = !calm, seen = true;
   const btn = S.map(([, l], k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'dot'; b.setAttribute('aria-label', l); b.onclick = () => pick(k); bar.append(b); return b; });
@@ -79,9 +79,9 @@ box.onclick = () => box.close();
 const SETS = {
   // the web tour's styles (model/exterior-styles.js); the last entry opens the tour in that style
   ext: { alt: 'Front of the house in ', start: 1, list: [
-    ['ext_current', 'Classic', 'Beige siding, green shutters and a teal door, as the house is today.', ['#d7ccb0', '#2c4b45', '#2f5c5e'], 'current'],
-    ['ext_mid', 'Slate blue', 'Mid-range: slate blue siding, white trim, charcoal shutters and a stained wood door.', ['#5f7487', '#f4f3ee', '#8a5a34'], 'mid'],
-    ['ext_high', 'White & black', 'High-end: white siding, black windows and accents, and a natural wood door.', ['#efeee9', '#1b1c1d', '#a9713f'], 'high']] },
+    ['ext_current', 'Beige & green', 'Beige siding, green shutters and a teal door, as the house is today.', ['#d5ccc2', '#32524f', '#2f5c5e'], 'current'],
+    ['ext_mid', 'Slate blue', 'Mid-range: slate blue siding, white trim, charcoal shutters and a stained wood door.', ['#66737f', '#f0eee7', '#7a4527'], 'mid'],
+    ['ext_high', 'White & black', 'High-end: white siding, black windows and garage door, a charcoal roof and a natural wood door. No shutters.', ['#efeeea', '#1c1d1f', '#946a44'], 'high']] },
   cab: { alt: 'Kitchen with cabinets in ', start: 1, list: [['cab_white', 'White', 'White, as the kitchen is today', '#F2F0E8'], ['cab_navy', 'Navy', 'Navy, #2B3F59', '#2B3F59'], ['cab_sage', 'Sage', 'Sage, #949B8B', '#949B8B'], ['cab_charcoal', 'Charcoal', 'Charcoal, #3A3D40', '#3A3D40'], ['cab_forest', 'Forest', 'Forest green, #36493F', '#36493F'], ['cab_clay', 'Clay', 'Clay, #8F6552', '#8F6552']] },
   shop: { alt: 'Bedroom with a product card for the ', start: 0, list: [['card_quilt', 'Quilt', ''], ['card_dresser', 'Dresser', ''], ['card_mirror', 'Mirror', ''], ['card_desk', 'Desk', ''], ['card_chair', 'Chair', ''], ['card_rug', 'Rug', '']] },
   pool: { alt: 'Back yard from above: ', start: 2, list: [['yard_lawn', 'Lawn today', 'The yard as it is, at 1 PM in June.'], ['yard_sun', 'Sun map', 'Average hours of direct sun from June to September, worked out for every square foot of lawn.'], ['yard_a', 'Free-form', '30 x 15 ft, with three loungers on a curved deck.'], ['yard_b', 'Lengthwise', '32 x 16 ft, turned to run along the house.'], ['yard_e', 'Classic', '30 x 16 ft, steps at one end and four loungers in the sun.']] },

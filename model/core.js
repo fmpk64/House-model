@@ -46,6 +46,7 @@ const M = {
   porch:     new THREE.MeshStandardMaterial({ name: 'porchfloor', color: 0x9c9d99, roughness: 0.85 }),
   metal:     new THREE.MeshStandardMaterial({ name: 'metal', color: 0xa9aeae, roughness: 0.5, metalness: 0.35 }),
   dark:      new THREE.MeshStandardMaterial({ name: 'darkmetal', color: 0x2a2c2e, roughness: 0.55, metalness: 0.3 }),
+  lantern:   new THREE.MeshStandardMaterial({ name: 'lanternmetal', color: 0x2a2c2e, roughness: 0.55, metalness: 0.3 }),
   lampGlass: new THREE.MeshStandardMaterial({ name: 'lampglass', color: 0xf1e2b8, emissive: 0x3a3020, roughness: 0.3 }),
   // interior
   paint:     new THREE.MeshStandardMaterial({ name: 'wallpaint', color: 0xdfdbd3, roughness: 0.9 }),
