@@ -26,6 +26,7 @@ import { interiorDoors } from './model/house-doors.js';
 import { mergeStatic } from './merge.js';
 import { S, lawn, site } from './model/site.js';
 import { FOL } from './model/planting.js';
+import { STYLES, createStyles } from './model/exterior-styles.js';
 
 /* ---- scale each textured surface to real-world tile size ----------- */
 house.traverse((m) => {
@@ -130,6 +131,7 @@ function setView(v) {
   insideOnly.forEach((m) => { m.visible = !ext; });   // outside, the shell has its own sashes
   seenThroughWindows(ext);
   viewButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+  document.body.classList.toggle('view-exterior', ext);
 }
 viewButtons.forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
 setView('exterior');
@@ -148,6 +150,29 @@ async function buildRayTrees() {
 if (atmosphere.walk && atmosphere.walk.onToggle) atmosphere.walk.onToggle(() => { setView(curView); buildRayTrees(); });
 atmosphere.setInteriorGlow(interiorGlow);
 
+/* ---- exterior styles (buttons over the picture and in the View tab) ---- *
+ * Set up after the first view, so the darker copies of the materials are included. */
+const styles = createStyles([root, int1, int2, site], atmosphere.weather.fx);
+const styleGroups = [...document.querySelectorAll('[data-styles]')];
+function setStyle(id) {
+  const s = styles.apply(id);
+  styleGroups.forEach((g) => g.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.style === s.id))));
+  document.querySelectorAll('[data-style-note]').forEach((p) => { p.textContent = s.note; });
+  atmosphere.texturesChanged();
+}
+styleGroups.forEach((g) => STYLES.forEach((s) => {
+  const b = document.createElement('button'), dots = document.createElement('span');
+  b.type = 'button';
+  b.dataset.style = s.id;
+  b.title = s.note;
+  dots.className = 'dots';
+  dots.setAttribute('aria-hidden', 'true');
+  s.dots.forEach((c) => { const i = document.createElement('i'); i.style.background = c; dots.append(i); });
+  b.append(dots, s.label);
+  b.addEventListener('click', () => setStyle(s.id));
+  g.append(b);
+}));
+
 // Register after the first view has built both the original and dimmed interiors.
 const procedural = document.getElementById('textures-a');
 const diffusion = document.getElementById('textures-b');
@@ -162,6 +187,7 @@ if (BAKE_MODE) {
     textureStatus.textContent = useB ? 'Loading Set B…' : '';
     try {
       await switchTextures(useB);
+      styles.texturesSwitched(useB);
       atmosphere.texturesChanged();
       procedural.setAttribute('aria-pressed', String(!useB));
       diffusion.setAttribute('aria-pressed', String(useB));
@@ -179,6 +205,10 @@ if (BAKE_MODE) {
   procedural.disabled = diffusion.disabled = false;
   try { if (localStorage.getItem('houseTextures') === 'B') chooseTextures(true); } catch (e) { /* private mode */ }
 }
+
+// ?style=mid or ?style=high opens the tour in that style. After the texture switcher above, which
+// has to see the painted front door, not a style's wood one.
+setStyle(new URLSearchParams(location.search).get('style'));
 
 /* ---- Christmas lights (December nights): strings clipped to the front gutter lips, wrapped
  * round the porch columns, and outlining the front door and garage door casings ------------ */

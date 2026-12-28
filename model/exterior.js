@@ -30,18 +30,21 @@ function sliderPanel(name, x0, x1, z) {
   g.name = name;
   fd.add(g);
   const F = 0.24, T = 0.06, y0 = FF, y1 = FF + 7, list = [];
-  const put = (a, b, ya, yb, d = 0.055) => list.push([a, b, ya, yb, z - d, z + d]);
+  const put = (a, b, ya, yb, d = 0.055) => list.push([a, b, ya, yb, z - d, z + d, [0, 1]]);
   put(x0, x0 + F, y0, y1); put(x1 - F, x1, y0, y1); put(x0, x1, y0, y0 + 0.36); put(x0, x1, y1 - F, y1);
   for (let i = 1; i < 3; i++) { const c = x0 + F + ((x1 - x0 - 2 * F) * i) / 3; put(c - T / 2, c + T / 2, y0 + 0.36, y1 - F, 0.02); }
   for (let j = 1; j < 6; j++) { const c = y0 + 0.36 + ((6.4) * j) / 6; put(x0 + F, x1 - F, c - T / 2, c + T / 2, 0.021); }
-  const frame = barMesh(list, name + '_frame', M.sliderVinyl, g);
+  const frame = barMesh(list, name + '_frame', M.sliderVinyl, g, 'out');
+  const inner = barMesh(list, name + '_frame_room_side', M.sliderVinylIn, g, 'in');
   const gl = plane(name + '_glass', M.glass, x1 - x0 - 0.3, 6.7, (x0 + x1) / 2, FF + 3.5, z, g);
   gl.rotation.y = Math.PI;
   gl.userData.noAO = true;
-  return { g, frame, gl };
+  return { g, frame, inner, gl };
 }
 M.sliderVinyl = M.vinyl.clone();
 M.sliderVinyl.name = 'frenchdoor';                 // walk.js lets you through this one
+M.sliderVinylIn = M.vinylIn.clone();
+M.sliderVinylIn.name = 'frenchdoor';
 sliderPanel('rear_slider_fixed', 15.571, 18.621, -0.02);
 const run = sliderPanel('rear_slider_panel', 18.57, 21.62, 0.12);
 block('rear_slider_handle', M.vinyl, 21.4, 21.48, FF + 3.0, FF + 3.9, -0.02, 0.26, run.g);

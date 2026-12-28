@@ -106,8 +106,8 @@ for (const [label, floor, axis, x, y, z, along, width, swing, deg] of DOORS) {
 }
 // rear slider: the east sash runs west behind the fixed one
 {
-  const d = { name: 'rear_slider', slide: true, pivot: run.g, leaf: run.frame, leaves: [run.frame, run.gl], closedX: 0, openX: -2.9, t: 0, target: 0 };
-  run.frame.userData.door = run.gl.userData.door = d;
+  const d = { name: 'rear_slider', slide: true, pivot: run.g, leaf: run.frame, leaves: [run.frame, run.inner, run.gl], closedX: 0, openX: -2.9, t: 0, target: 0 };
+  run.g.userData.door = run.frame.userData.door = run.inner.userData.door = run.gl.userData.door = d;
   interiorDoors.push(d);
 }
 

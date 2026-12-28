@@ -328,9 +328,9 @@ function win(name, o) {
   return g;
 }
 function lantern(name, x, y, z) {
-  box(name + '_back', M.dark, 0.35, 0.7, 0.08, x, y, z + 0.04);
+  box(name + '_back', M.lantern, 0.35, 0.7, 0.08, x, y, z + 0.04);
   box(name + '_glass', M.lampGlass, 0.42, 0.62, 0.42, x, y - 0.05, z + 0.32);
-  box(name + '_top', M.dark, 0.56, 0.12, 0.56, x, y + 0.32, z + 0.32);
+  box(name + '_top', M.lantern, 0.56, 0.12, 0.56, x, y + 0.32, z + 0.32);
 }
 // outside corner board; sx, sz = which way the corner faces
 // Corner board: two boards forming an L round the outside corner, 0.55' wide on each face and

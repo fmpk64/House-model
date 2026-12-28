@@ -7,23 +7,30 @@ const FILM = matchMedia('(max-width:860px)').matches ? 'media/build-720.mp4' : '
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 document.documentElement.classList.add('js');
-const src = (i, n, sizes = '100vw') => { i.sizes = sizes; i.srcset = `media/${n}-1280.webp 1280w, media/${n}-2560.webp 2560w`; i.src = `media/${n}-1280.webp`; return i; };
+// raise this (and the links in index.html) when the intro pictures change under the same names
+const HERO_V = '?v=2';
+const src = (i, n, sizes = '100vw') => { i.sizes = sizes; const v = n.startsWith('hero_') ? HERO_V : ''; i.srcset = `media/${n}-1280.webp${v} 1280w, media/${n}-2560.webp${v} 2560w`; i.src = `media/${n}-1280.webp${v}`; return i; };
 const make = (n, alt, sizes) => { const i = new Image(); i.alt = alt; i.decoding = 'async'; return src(i, n, sizes); };
 const near = (el, f, m = '900px') => { const o = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { o.disconnect(); f(); } }, { rootMargin: m + ' 0px' }); o.observe(el); };
 
 for (const i of $$('img[data-m]')) { i.loading = 'lazy'; src(i, i.dataset.m, i.closest('.pair,.duo,.vr') ? '(max-width:860px) 100vw, 50vw' : '100vw'); }
 
-/* hero: the whole house through four seasons */
+/* hero: the three exterior styles, one season each, on a carousel that moves every 2 seconds */
 {
-  const box = $('[data-hero]'), bar = $('.seasons'), S = [['spring', 'Spring', 'White cherry in bloom beside the front porch'], ['summer', 'Summer', 'Green lawn and full trees around the house'], ['fall', 'Fall', 'Orange and gold leaves around the house'], ['winter', 'Winter', 'Six inches of snow on the roof, shrubs and lawn']];
-  const pics = S.map(([n, , alt], k) => { const p = document.createElement('picture'), o = document.createElement('source'), i = new Image(); o.media = '(max-width:860px)'; i.alt = alt; p.append(o, i); box.append(p); p.go = () => { if (!i.src) { o.srcset = `media/hero_${n}-phone.webp`; src(i, 'hero_' + n); } return i.decode().catch(() => 0); }; if (!k) i.fetchPriority = 'high'; return p; });
+  const box = $('[data-hero]'), bar = $('.seasons'), S = [['spring', 'Beige and green exterior in spring', 'The house in beige siding with green shutters, in spring'], ['summer', 'Slate blue exterior in summer', 'The house in slate blue siding with white trim, in summer'], ['fall', 'White and black exterior in fall', 'The house in white siding with black windows, in fall']];
+  const pics = S.map(([n, , alt], k) => { const p = document.createElement('picture'), o = document.createElement('source'), i = new Image(); o.media = '(max-width:860px)'; i.alt = alt; p.append(o, i); box.append(p); p.go = () => { if (!i.src) { o.srcset = `media/hero_${n}-phone.webp${HERO_V}`; src(i, 'hero_' + n); } return i.decode().catch(() => 0); }; if (!k) i.fetchPriority = 'high'; return p; });
   let now = -1, z = 1, t, run = !calm, seen = true;
-  const btn = S.map(([, l], k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.onclick = () => { run = false; mark(); show(k); }; bar.append(b); return b; });
+  const btn = S.map(([, l], k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'dot'; b.setAttribute('aria-label', l); b.onclick = () => pick(k); bar.append(b); return b; });
   const stop = document.createElement('button'); stop.type = 'button'; stop.className = 'stop'; stop.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg>'; stop.onclick = () => { run = !run; mark(); next(); }; bar.append(stop);
-  const mark = () => { bar.classList.toggle('run', run); $('path', stop).setAttribute('d', run ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4l13 8-13 8z'); stop.setAttribute('aria-label', run ? 'Pause the seasons' : 'Play the seasons'); };
-  const next = () => { clearTimeout(t); if (run) t = setTimeout(() => seen && !document.hidden ? show((now + 1) % 4) : next(), 4200); };
+  const pick = k => { run = false; mark(); show(k); };
+  const mark = () => { bar.classList.toggle('run', run); $('path', stop).setAttribute('d', run ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4l13 8-13 8z'); stop.setAttribute('aria-label', run ? 'Pause the pictures' : 'Play the pictures'); };
+  const next = () => { clearTimeout(t); if (run) t = setTimeout(() => seen && !document.hidden ? show((now + 1) % S.length) : next(), 2000); };
   let want = 0;
   const show = k => { want = k; pics[k].go().then(() => { if (want !== k) return; if (now !== k) { const p = pics[k]; p.classList.remove('on'); p.style.zIndex = ++z; void p.offsetWidth; p.classList.add('on'); now = k; } btn.forEach((b, j) => b.setAttribute('aria-pressed', j === k)); next(); }); };
+  // swipe on a phone
+  let x0 = null;
+  box.addEventListener('touchstart', e => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+  box.addEventListener('touchend', e => { if (x0 === null) return; const d = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(d) > 40) pick((want + (d < 0 ? 1 : S.length - 1)) % S.length); }, { passive: true });
   mark(); show(0); addEventListener('load', () => pics.forEach(p => p.go()));
   new IntersectionObserver(e => seen = e[0].isIntersecting).observe(box);
 }
@@ -70,20 +77,25 @@ box.onclick = () => box.close();
 
 /* pick an option, the picture changes */
 const SETS = {
+  // the web tour's styles (model/exterior-styles.js); the last entry opens the tour in that style
+  ext: { alt: 'Front of the house in ', start: 1, list: [
+    ['ext_current', 'Beige & green', 'Beige siding, green shutters and a teal door, as the house is today.', ['#d5ccc2', '#32524f', '#2f5c5e'], 'current'],
+    ['ext_mid', 'Slate blue', 'Mid-range: slate blue siding, white trim, charcoal shutters and a stained wood door.', ['#66737f', '#f0eee7', '#7a4527'], 'mid'],
+    ['ext_high', 'White & black', 'High-end: white siding, black windows and garage door, a charcoal roof and a natural wood door. No shutters.', ['#efeeea', '#1c1d1f', '#946a44'], 'high']] },
   cab: { alt: 'Kitchen with cabinets in ', start: 1, list: [['cab_white', 'White', 'White, as the kitchen is today', '#F2F0E8'], ['cab_navy', 'Navy', 'Navy, #2B3F59', '#2B3F59'], ['cab_sage', 'Sage', 'Sage, #949B8B', '#949B8B'], ['cab_charcoal', 'Charcoal', 'Charcoal, #3A3D40', '#3A3D40'], ['cab_forest', 'Forest', 'Forest green, #36493F', '#36493F'], ['cab_clay', 'Clay', 'Clay, #8F6552', '#8F6552']] },
   shop: { alt: 'Bedroom with a product card for the ', start: 0, list: [['card_quilt', 'Quilt', ''], ['card_dresser', 'Dresser', ''], ['card_mirror', 'Mirror', ''], ['card_desk', 'Desk', ''], ['card_chair', 'Chair', ''], ['card_rug', 'Rug', '']] },
-  pool: { alt: 'Back yard from above: ', start: 3, list: [['yard_lawn', 'Lawn today', 'The yard as it is, at 1 PM in June.'], ['yard_sun', 'Sun map', 'Average hours of direct sun from June to September, worked out for every square foot of lawn.'], ['yard_cove', 'Garden cove', '26 x 13 ft, tucked behind the patio with a sun terrace.'], ['yard_a', 'Free-form', '30 x 15 ft, with three loungers on a curved deck.'], ['yard_b', 'Lengthwise', '32 x 16 ft, turned to run along the house.'], ['yard_e', 'Classic', '30 x 16 ft, steps at one end and four loungers in the sun.']] },
+  pool: { alt: 'Back yard from above: ', start: 2, list: [['yard_lawn', 'Lawn today', 'The yard as it is, at 1 PM in June.'], ['yard_sun', 'Sun map', 'Average hours of direct sun from June to September, worked out for every square foot of lawn.'], ['yard_a', 'Free-form', '30 x 15 ft, with three loungers on a curved deck.'], ['yard_b', 'Lengthwise', '32 x 16 ft, turned to run along the house.'], ['yard_e', 'Classic', '30 x 16 ft, steps at one end and four loungers in the sun.']] },
   sun: { alt: 'Front room in January at ', start: 2, list: [['sun_08', '8 AM', 'Low light, early.'], ['sun_10', '10 AM', ''], ['sun_12', 'Noon', ''], ['sun_14', '2 PM', ''], ['sun_16', '4 PM', '']] },
   sea: { alt: 'Front of the house in ', start: 1, list: [['sea_spring', 'April', 'The weeping cherry in bloom.'], ['sea_summer', 'July', 'Full leaf and a green lawn.'], ['sea_winter', 'Six inches of snow', 'Snow settles on the roof, shrubs and steps.'], ['sea_holiday', 'Holiday evening', 'White lights along every gutter, on at dusk.']] }
 };
 for (const sec of $$('[data-swap]')) {
-  const S = SETS[sec.dataset.swap], stage = $('.stage', sec), opts = $('.opts', sec), note = $('.note', sec), scale = $('.scale', sec), im = {};
+  const S = SETS[sec.dataset.swap], stage = $('.stage', sec), opts = $('.opts', sec), note = $('.note', sec), scale = $('.scale', sec), more = $('.more', sec), im = {};
   const get = k => im[k] ??= (() => { const [n, l] = S.list[k], i = make(n, S.alt + l.toLowerCase(), '(max-width:860px) 100vw, 66vw'); stage.append(i); return i; })();
   let now = -1;
-  const pick = k => { now = k; [...opts.children].forEach((b, j) => b.setAttribute('aria-pressed', j === k)); note.textContent = S.list[k][2]; note.hidden = !S.list.some(x => x[2]); if (scale) scale.hidden = S.list[k][0] !== 'yard_sun';
+  const pick = k => { now = k; [...opts.children].forEach((b, j) => b.setAttribute('aria-pressed', j === k)); note.textContent = S.list[k][2]; note.hidden = !S.list.some(x => x[2]); if (scale) scale.hidden = S.list[k][0] !== 'yard_sun'; if (more) more.href = '../?style=' + S.list[k][4];
     const i = get(k); const t = setTimeout(() => stage.classList.add('load'), 250);
     i.decode().catch(() => 0).then(() => { clearTimeout(t); if (now !== k) return; stage.classList.remove('load'); for (const j in im) im[j].classList.toggle('on', +j === k); }); };
-  S.list.forEach(([, l, , c], k) => { const b = document.createElement('button'); b.type = 'button'; if (c) { b.style.setProperty('--c', c); b.setAttribute('aria-label', l); b.title = l; } else b.textContent = l; b.onclick = () => pick(k); opts.append(b); });
+  S.list.forEach(([, l, , c], k) => { const b = document.createElement('button'); b.type = 'button'; if (Array.isArray(c)) { const d = document.createElement('span'); d.className = 'dots'; d.setAttribute('aria-hidden', 'true'); c.forEach(x => { const i = document.createElement('i'); i.style.background = x; d.append(i); }); b.append(d, l); } else if (c) { b.style.setProperty('--c', c); b.setAttribute('aria-label', l); b.title = l; } else b.textContent = l; b.onclick = () => pick(k); opts.append(b); });
   near(sec, () => pick(S.start)); near(sec, () => S.list.forEach((_, k) => get(k)), '100px');
 }
 
