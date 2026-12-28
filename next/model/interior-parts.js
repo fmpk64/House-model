@@ -190,6 +190,7 @@ function label(parent, name, title, sub, x, y, z, s = 1) {
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 4;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ name: 'label_' + name, map, transparent: true, depthWrite: false }));
+  sp.userData.noAO = true;               // the shading pass drew a dark band across the labels
   sp.name = 'label_' + name;
   sp.scale.set(7.6 * s, 2.5 * s, 1);
   sp.position.set(x, y, z);
