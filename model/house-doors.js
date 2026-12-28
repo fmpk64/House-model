@@ -2,11 +2,10 @@
 import * as THREE from 'three';
 import { addNormal } from '../normals.js';
 import { canvasTex } from './textures.js';
-import { M, box, int1, int2, root } from './core.js';
-import { plane } from './exterior-parts.js';
-import { entry, fd } from './exterior.js';
-import { F1, F2 } from './interior-parts.js';
-import { BF, int0 } from './basement.js';
+import { M, int1, int2, root } from './core.js';
+import { ENTRY_X, entry, run } from './exterior.js';
+import { int0 } from './basement.js';
+import { DOORS } from './shell.js';
 
 /* ---- interior doors: two-panel white doors with black knobs and hinges (Mike's photo). The
  * panels are a painted texture with a normal map, not geometry. Each leaf hangs on a pivot at its
@@ -43,114 +42,73 @@ function interiorDoorTex(knobOnLeft) {
   }, { h: 640, name: knobOnLeft ? 'interior_door_knob_left' : 'interior_door_knob_right' });
   return tex;
 }
-const idoorTexL = interiorDoorTex(true), idoorTexR = interiorDoorTex(false);
-M.idoorL = new THREE.MeshStandardMaterial({ name: 'interiordoor', color: 0xffffff, map: idoorTexL, roughness: 0.45 });
-M.idoorR = new THREE.MeshStandardMaterial({ name: 'interiordoor', color: 0xffffff, map: idoorTexR, roughness: 0.45 });
-addNormal(M.idoorL, idoorTexL, 2.5);
-addNormal(M.idoorR, idoorTexR, 2.5);
-M.idoorEdge = new THREE.MeshStandardMaterial({ name: 'interiordoor', color: 0xf1f1ee, roughness: 0.5 });
+const idoorTex = interiorDoorTex(false);
+M.idoor = new THREE.MeshStandardMaterial({ name: 'interiordoor', color: 0xffffff, map: idoorTex, roughness: 0.45 });
+addNormal(M.idoor, idoorTex, 2.5);
 const interiorDoors = [];
-/**
- * parent, name; axis/c0/c1 as in wall(); the opening runs a..b along the wall from lo to hi;
- * swing: +1 opens toward the c1 side, -1 toward c0; hinge: 'a' or 'b' end.
- */
-function interiorDoor(parent, name, axis, c0, c1, a, b, lo, hi, swing, hinge) {
-  const w = b - a - 0.06, h = hi - lo - 0.04, t = 0.12, m = (c0 + c1) / 2;
-  // leaf extends along the pivot's +x; its +z face shows the knob on its right (the latch edge)
-  const geo = new THREE.BoxGeometry(w, h, t);
-  geo.translate(w / 2, h / 2, 0);
-  const leaf = new THREE.Mesh(geo, [M.idoorEdge, M.idoorEdge, M.idoorEdge, M.idoorEdge, M.idoorR, M.idoorL]);
+// One mesh and one material per leaf: the knob side is painted on both faces, the edges sample a
+// plain white spot of the same texture.
+function leafGeometry(w, h, t) {
+  const g = new THREE.BoxGeometry(w, h, t);
+  g.translate(w / 2, h / 2, 0);
+  const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) {
+    if (Math.abs(n.getZ(i)) > 0.5) uv.setXY(i, p.getX(i) / w, p.getY(i) / h);
+    else uv.setXY(i, 0.5, 0.39);
+  }
+  return g;
+}
+/* Every leaf as built (shell.json): name, floor, wall axis, hinge x / floor y / hinge z, which way the
+ * leaf runs along the wall, its width, which side it opens to, and how far. */
+const FLOORS = [int0, int1, int2];
+const LEAF_H = 6.76;
+const byName = new Map();
+for (const [label, floor, axis, x, y, z, along, width, swing, deg] of DOORS) {
+  const pair = / [AB]$/.test(label) && DOORS.find((d) => d[0] !== label && d[0].slice(0, -1) === label.slice(0, -1));
+  const w = pair ? Math.abs((axis === 'x' ? pair[3] - x : pair[5] - z)) / 2 - 0.01 : label === 'F1 Door Garage' ? 2.6 : width;
+  const name = label.toLowerCase().replace(/ /g, '_');
+  const leaf = new THREE.Mesh(leafGeometry(w, LEAF_H, 0.12), M.idoor);
   leaf.name = name + '_leaf';
-  leaf.castShadow = true; leaf.receiveShadow = true;
+  leaf.userData.fixed = true;
+  leaf.castShadow = leaf.receiveShadow = true;
   const pivot = new THREE.Group();
   pivot.name = name + '_pivot';
-  const s = hinge === 'a' ? a + 0.03 : b - 0.03;
-  const yaw = axis === 'x' ? (hinge === 'a' ? 0 : Math.PI) : (hinge === 'a' ? -Math.PI / 2 : Math.PI / 2);
-  if (axis === 'x') pivot.position.set(s, lo + 0.02, m); else pivot.position.set(m, lo + 0.02, s);
+  pivot.position.set(x, y, z);
+  const yaw = axis === 'x' ? (along > 0 ? 0 : Math.PI) : (along > 0 ? -Math.PI / 2 : Math.PI / 2);
   pivot.rotation.y = yaw;
   pivot.add(leaf);
-  parent.add(pivot);
-  // which way is "open": the sign of the extra turn that moves the leaf toward the swing side
-  const test = (sign) => {
-    const ang = yaw + sign * Math.PI / 2;
-    const dx = Math.cos(ang), dz = -Math.sin(ang);
-    return (axis === 'x' ? dz : dx) * swing > 0;
-  };
-  const openSign = test(1) ? 1 : -1;
-  const door = { name, pivot, leaf, closedYaw: yaw, openYaw: yaw + openSign * THREE.MathUtils.degToRad(95), t: 0, target: 0 };
-  pivot.userData.door = door;
-  leaf.userData.door = door;
+  FLOORS[floor].add(pivot);
+  // the sign of the turn that takes the leaf toward the side it opens to
+  const ang = yaw + Math.PI / 2, toward = (axis === 'x' ? -Math.sin(ang) : Math.cos(ang)) * swing > 0;
+  const door = { name, pivot, leaf, closedYaw: yaw, openYaw: yaw + (toward ? 1 : -1) * THREE.MathUtils.degToRad(deg), t: 0, target: 0 };
+  pivot.userData.door = leaf.userData.door = door;
   interiorDoors.push(door);
-  return door;
+  byName.set(label, door);
+  if (pair && byName.has(pair[0])) { door.partner = byName.get(pair[0]); door.partner.partner = door; }   // double doors open together
 }
-// first floor (cased doorways in wall(): garage_side, laundry_foyer, powder_rear)
-interiorDoor(int1, 'f1_door_garage', 'z', 20.2, 20.6, 18.8, 21.4, F1, 9.0, 1, 'a');
-interiorDoor(int1, 'f1_door_laundry', 'z', 26.3, 26.7, 19.0, 21.8, F1, 9.0, -1, 'a');
-interiorDoor(int1, 'f1_door_powder', 'x', 29.4, 29.8, 23.4, 25.6, F1, 9.0, -1, 'a');
-interiorDoor(int1, 'f1_door_basement', 'x', 14.2, 14.6, 31.5, 34.3, F1, 9.0, 1, 'a');   // opens into the hall, not over the stair
-// second floor (from the plan's arcs)
-interiorDoor(int2, 'f2_door_rear_bedroom_w', 'z', 26.0, 26.45, 12.6, 14.9, F2, 18.0, -1, 'a');
-interiorDoor(int2, 'f2_door_master', 'z', 26.0, 26.45, 16.8, 19.2, F2, 18.0, -1, 'b');
-interiorDoor(int2, 'f2_door_hall_bath', 'x', 11.0, 11.4, 28.6, 31.0, F2, 18.0, -1, 'b');
-interiorDoor(int2, 'f2_door_rear_bedroom_e', 'x', 11.7, 12.1, 35.4, 37.8, F2, 18.0, -1, 'a');
-interiorDoor(int2, 'f2_door_front_bedroom', 'x', 16.3, 16.7, 35.4, 37.9, F2, 18.0, 1, 'a');
-interiorDoor(int2, 'f2_door_master_closet', 'z', 12.0, 12.4, 17.8, 20.2, F2, 18.0, -1, 'a');
-interiorDoor(int2, 'f2_door_master_bath', 'z', 12.0, 12.4, 23.5, 26.0, F2, 18.0, -1, 'a');
-interiorDoor(int2, 'f2_door_toilet', 'x', 18.0, 18.4, 2.4, 4.6, F2, 18.0, -1, 'b');
-// basement
-interiorDoor(int0, 'b_door_utility', 'z', 9.3, 9.7, 10.2, 12.8, BF, BF + 6.8, -1, 'a');
-interiorDoor(int0, 'b_door_storage', 'x', 14.3, 14.7, 27.6, 30.2, BF, BF + 6.8, -1, 'b');
-interiorDoor(int0, 'b_door_storage_stair', 'z', 30.7, 31.1, 26.4, 29.0, BF, BF + 6.8, -1, 'b');   // swings into the storage room
 
-// front door: hinged on the west (knob on the east), swings in. The outside (in the shell) and the
+// front door: hinged on the east (knob on the west), swings in. The outside (in the shell) and the
 // inside face (in the first-floor rooms) turn together about the same hinge line.
 {
   root.updateMatrixWorld(true);
   const outer = root.getObjectByName('front_door'), inner = int1.getObjectByName('f1_entry_door');
-  if (outer && inner) {
-    const pOut = new THREE.Group(); pOut.name = 'front_door_pivot';
-    pOut.position.set(-1.5, 0, 0);
-    entry.add(pOut); pOut.updateMatrixWorld(true); pOut.attach(outer);
-    const pIn = new THREE.Group(); pIn.name = 'f1_entry_door_pivot';
-    pIn.position.set(28.5, 0, 31.0);
-    int1.add(pIn); pIn.updateMatrixWorld(true); pIn.attach(inner);
-    const d = { name: 'front_door', pivot: pOut, pivots: [pOut, pIn], leaf: outer, leaves: [outer, inner], closedYaw: 0, openYaw: THREE.MathUtils.degToRad(95), t: 0, target: 0 };
-    outer.userData.door = inner.userData.door = d;
-    interiorDoors.push(d);
-  }
-}
-// rear patio door: a two-panel slider (Mike). The east panel is fixed on the outer track; the west
-// panel runs on the inner track and slides open behind it.
-{
-  ['rear_french_door_glass', 'rear_french_door_sash'].forEach((n) => { const o = fd.getObjectByName(n); if (o) fd.remove(o); });
-  const sliderTex = (handle) => canvasTex(256, (ctx, w, h) => {
-    ctx.fillStyle = '#f7f6f2';
-    ctx.fillRect(0, 0, w, h);
-    const f = 18;
-    ctx.clearRect(f, f, w - 2 * f, h - 2 * f - 10);
-    ctx.fillStyle = 'rgba(0,0,0,0.12)';
-    ctx.fillRect(f - 3, f - 3, w - 2 * f + 6, 3); ctx.fillRect(f - 3, f - 3, 3, h - 2 * f - 4);
-    if (handle) { ctx.fillStyle = '#2a2826'; ctx.fillRect(5, h * 0.47, 8, h * 0.11); }
-  }, { h: 640, name: 'slider_door_' + (handle ? 'handle' : 'plain') });
-  const mat = (handle) => new THREE.MeshStandardMaterial({ name: 'frenchdoor', color: 0xffffff, map: sliderTex(handle), alphaTest: 0.5, roughness: 0.45, side: THREE.DoubleSide });
-  const panel = (name, x, z, m) => {
-    const g = new THREE.Group();
-    g.name = name;
-    g.position.set(x, 0, z);
-    fd.add(g);
-    plane(name + '_glass', M.glass, 2.95, 7.0, 0, 0, 0, g).userData.noAO = true;
-    plane(name + '_frame', m, 3.05, 7.0, 0, 0, 0.02, g);
-    return g;
-  };
-  // fd faces north: its local +x is west, local -z is indoors
-  panel('rear_slider_fixed', -1.5, 0.075, mat(false));
-  const run = panel('rear_slider_panel', 1.5, -0.06, mat(true));
-  const glass = run.getObjectByName('rear_slider_panel_glass'), frame = run.getObjectByName('rear_slider_panel_frame');
-  const d = { name: 'rear_slider', slide: true, pivot: run, leaf: frame, leaves: [frame, glass], closedX: 1.5, openX: -1.3, t: 0, target: 0 };
-  frame.userData.door = glass.userData.door = d;
+  const uv = outer.geometry.attributes.uv, n = outer.geometry.attributes.normal;
+  for (let i = 0; i < uv.count; i++) if (n.getZ(i) > 0.5) uv.setX(i, 1 - uv.getX(i));
+  const pOut = new THREE.Group(); pOut.name = 'front_door_pivot';
+  pOut.position.set(1.5, 0, -0.2);
+  entry.add(pOut); pOut.updateMatrixWorld(true); pOut.attach(outer);
+  const pIn = new THREE.Group(); pIn.name = 'f1_entry_door_pivot';
+  pIn.position.set(ENTRY_X + 1.5, 0, 30.8);
+  int1.add(pIn); pIn.updateMatrixWorld(true); pIn.attach(inner);
+  const d = { name: 'front_door', pivot: pOut, pivots: [pOut, pIn], leaf: outer, leaves: [outer, inner], closedYaw: 0, openYaw: -THREE.MathUtils.degToRad(95), t: 0, target: 0 };
+  outer.userData.door = inner.userData.door = d;
   interiorDoors.push(d);
-  box('rear_slider_track', M.trim, 6.0, 0.08, 0.32, 0, -3.5, 0.0, fd);
 }
-
+// rear slider: the east sash runs west behind the fixed one
+{
+  const d = { name: 'rear_slider', slide: true, pivot: run.g, leaf: run.frame, leaves: [run.frame, run.gl], closedX: 0, openX: -2.9, t: 0, target: 0 };
+  run.frame.userData.door = run.gl.userData.door = d;
+  interiorDoors.push(d);
+}
 
 export { interiorDoors };

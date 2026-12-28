@@ -46,8 +46,8 @@ function raisedPanel(ctx, x, y, w, h, face, dark = 'rgba(0,0,0,0.28)', light = '
   ctx.fillRect(x + w - 3, y, 3, h);
 }
 
-// beige vinyl lap siding, 8 courses per tile (~7" exposure)
-const SIDING_TILE = 4.72;
+// beige vinyl lap siding, 8 courses per tile (6" exposure, as built)
+const SIDING_TILE = 4;
 const sidingMap = canvasTex(512, (ctx, w, h) => {
   ctx.fillStyle = '#d7ccb0';
   ctx.fillRect(0, 0, w, h);

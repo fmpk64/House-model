@@ -18,11 +18,12 @@ import * as THREE from 'three';
 import { BAKE_MODE, textureSwitcher } from './texstore.js';
 import { makeGrass } from './foliage.js';
 import { setupAtmosphere } from './atmosphere.js';
-import { FT, LOT, M, PLATE2, TILE, block, grade, house, int1, int2, plan, root, stage, tiled } from './model/core.js';
+import { FT, LOT, M, TILE, grade, house, int1, int2, plan, root, stage, tiled } from './model/core.js';
 import { overBasement, shedY } from './model/exterior.js';
-import { F1TOP, F2TOP } from './model/interior-parts.js';
+import { addShell, insideOnly } from './model/shell.js';
 import { int0 } from './model/basement.js';
 import { interiorDoors } from './model/house-doors.js';
+import { mergeStatic } from './merge.js';
 import { S, lawn, site } from './model/site.js';
 import { FOL } from './model/planting.js';
 
@@ -58,6 +59,10 @@ house.traverse((m) => {
   if (m.material === M.roomBack) m.receiveShadow = false;
   if (m.userData.noCast) m.castShadow = false;
 });
+/* ---- join what never moves (merge.js) ------------------------------ *
+ * Windows and lanterns stay separate (they're lit and reflect one by one), as does the ground. */
+[root, int0, int1, int2, site].forEach((g) => mergeStatic(g, (m) => m.material === M.glass || m.material === M.lampGlass || insideOnly.includes(m)
+  || /^(site_lawn|site_base|site_cut_edge|label)/.test(m.name)));
 const atmosphere = await setupAtmosphere({ stage, house, plan, root, site, lawn, grade, LOT, FT, M, S, FOL, makeGrass, interiorDoors });
 window.houseScene = { stage, atmosphere, plan, THREE, interiorDoors };
 
@@ -68,27 +73,8 @@ window.houseScene = { stage, atmosphere, plan, THREE, interiorDoors };
 const extCeil = new THREE.Group();
 extCeil.name = 'ceilings_seen_from_outside';
 root.add(extCeil);
-// (none over the foyer and the stair: they rise two storeys to the upstairs ceiling, as built)
-// Each slab stops 0.1' short of an outside wall, but runs right up to a neighbouring slab: a gap
-// at the seam showed as a dark line (and the siding above it) from inside the rooms.
-function ceilingSlabs(prefix, rects, y0, y1) {
-  const touches = (k, side) => rects.some((r, j) => {
-    if (j === k) return false;
-    const q = rects[k];
-    if (side < 2) {   // x edges
-      const x = q[side];
-      return (r[0] === x || r[1] === x) && r[2] < q[3] && r[3] > q[2];
-    }
-    const z = q[side];
-    return (r[2] === z || r[3] === z) && r[0] < q[1] && r[1] > q[0];
-  });
-  rects.forEach(([x0, x1, z0, z1], i) => {
-    const d = (side) => (touches(i, side) ? 0 : 0.1);
-    block(prefix + i, M.ceiling, x0 + d(0), x1 - d(1), y0, y1, z0 + d(2), z1 - d(3), extCeil);
-  });
-}
-ceilingSlabs('ext_ceiling_1f_', [[0, 26.5, 0, 35], [26.5, 35.1, 0, 14.6], [26.5, 30.9, 14.6, 19.3], [35.1, 47.7, 2, 31]], F1TOP, F1TOP + 0.08);
-ceilingSlabs('ext_ceiling_2f_', [[15, 47.7, 0, 15.1], [0, 15, 15.1, 29], [15, 26, 15.1, 32.4], [26, 33.6, 15.1, 31], [33.6, 47.7, 15.1, 29]], F2TOP - 0.06, F2TOP + 0.02);
+addShell('ceil1', extCeil);
+addShell('ceil2', extCeil);
 const dimCopies = new Map();
 const interiorGlow = [];
 function dimmed(mat) {
@@ -141,12 +127,25 @@ function setView(v) {
   overBasement.forEach((m) => { m.visible = !(ext && walking()); });
   int1.visible = f1;
   int2.visible = f2;
+  insideOnly.forEach((m) => { m.visible = !ext; });   // outside, the shell has its own sashes
   seenThroughWindows(ext);
   viewButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
 }
 viewButtons.forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
 setView('exterior');
-if (atmosphere.walk && atmosphere.walk.onToggle) atmosphere.walk.onToggle(() => setView(curView));
+// walking tests rays against the walls every frame: big merged meshes get a search tree the first time
+let treesBuilt = false;
+async function buildRayTrees() {
+  if (treesBuilt) return;
+  treesBuilt = true;
+  const { MeshBVH, acceleratedRaycast } = await import('three-mesh-bvh');
+  house.traverse((m) => {
+    if (!m.isMesh || m.isInstancedMesh || !(m.userData.shell || m.userData.merged)) return;
+    m.geometry.boundsTree = new MeshBVH(m.geometry);
+    m.raycast = acceleratedRaycast;
+  });
+}
+if (atmosphere.walk && atmosphere.walk.onToggle) atmosphere.walk.onToggle(() => { setView(curView); buildRayTrees(); });
 atmosphere.setInteriorGlow(interiorGlow);
 
 // Register after the first view has built both the original and dimmed interiors.
@@ -185,19 +184,18 @@ if (BAKE_MODE) {
  * round the porch columns, and outlining the front door and garage door casings ------------ */
 {
   const lip = (zEdge) => zEdge + 0.085 + 0.43;                 // K-gutter front bead
-  const pentLow = PLATE2 - 0.25 + 0.35 - 0.25 - 0.03, pentUp = PLATE2 + 0.35 - 0.25 - 0.03;
-  const mainEave = PLATE2 + 0.35 - 8 / 12;
+  const eave = 19.38;                                          // every upstairs front gutter sits at one height
   const gut = (x0, x1, zEdge, yEdge) => ({ pts: [[x0 + 0.1, yEdge - 0.06, lip(zEdge)], [x1 - 0.1, yEdge - 0.06, lip(zEdge)]], sag: 0.07 });
   atmosphere.addHolidayLights([
     gut(-0.7, 48.4, 36, shedY(36)),                  // porch + garage roof
-    gut(-0.7, 15.0, 30, mainEave),                   // upper front eave, west
-    gut(33.85, 48.4, 30, mainEave),                  // upper front eave, east
-    gut(14.75, 26.0, 33.45, pentLow),                // small gable's pent
-    gut(26.06, 33.85, 32.05, pentUp),                // tall gable's pent
+    gut(-0.7, 13.8, 30, eave),                       // upper front eave, west
+    gut(36.3, 48.4, 30, eave),                       // upper front eave, east
+    gut(13.8, 27.7, 33.4, eave),                     // small gable's pent
+    gut(27.7, 36.3, 32.0, eave),                     // tall gable's pent
     { spiral: { x: 34.0, z: 34.37, r: 0.47, y0: 2.55, y1: 9.0, turns: 7 } },
     { spiral: { x: 47.0, z: 34.37, r: 0.47, y0: 2.55, y1: 9.0, turns: 7 } },
-    { pts: [[26.75, 2.1, 31.22], [26.75, 9.5, 31.22], [33.25, 9.5, 31.22], [33.25, 2.1, 31.22]] },   // front door
-    { pts: [[2.1, 0.4, 35.25], [2.1, 8.65, 35.25], [19.1, 8.65, 35.25], [19.1, 0.4, 35.25]] },       // garage door
+    { pts: [[27.5, 2.1, 31.22], [27.5, 9.5, 31.22], [34.0, 9.5, 31.22], [34.0, 2.1, 31.22]] },   // front door
+    { pts: [[2.1, -0.4, 35.25], [2.1, 8.65, 35.25], [19.1, 8.65, 35.25], [19.1, -0.4, 35.25]] },       // garage door
   ]);
 }
 
