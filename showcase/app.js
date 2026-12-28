@@ -13,17 +13,22 @@ const near = (el, f, m = '900px') => { const o = new IntersectionObserver(e => {
 
 for (const i of $$('img[data-m]')) { i.loading = 'lazy'; src(i, i.dataset.m, i.closest('.pair,.duo,.vr') ? '(max-width:860px) 100vw, 50vw' : '100vw'); }
 
-/* hero: the whole house through four seasons */
+/* hero: the three exterior styles, one season each, on a carousel that moves every 2 seconds */
 {
-  const box = $('[data-hero]'), bar = $('.seasons'), S = [['spring', 'Spring', 'White cherry in bloom beside the front porch'], ['summer', 'Summer', 'Green lawn and full trees around the house'], ['fall', 'Fall', 'Orange and gold leaves around the house'], ['winter', 'Winter', 'Six inches of snow on the roof, shrubs and lawn']];
+  const box = $('[data-hero]'), bar = $('.seasons'), S = [['spring', 'Classic exterior in spring', 'The house in beige siding with green shutters, in spring'], ['summer', 'Slate blue exterior in summer', 'The house in slate blue siding with white trim, in summer'], ['fall', 'White and black exterior in fall', 'The house in white siding with black windows, in fall']];
   const pics = S.map(([n, , alt], k) => { const p = document.createElement('picture'), o = document.createElement('source'), i = new Image(); o.media = '(max-width:860px)'; i.alt = alt; p.append(o, i); box.append(p); p.go = () => { if (!i.src) { o.srcset = `media/hero_${n}-phone.webp`; src(i, 'hero_' + n); } return i.decode().catch(() => 0); }; if (!k) i.fetchPriority = 'high'; return p; });
   let now = -1, z = 1, t, run = !calm, seen = true;
-  const btn = S.map(([, l], k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.onclick = () => { run = false; mark(); show(k); }; bar.append(b); return b; });
+  const btn = S.map(([, l], k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'dot'; b.setAttribute('aria-label', l); b.onclick = () => pick(k); bar.append(b); return b; });
   const stop = document.createElement('button'); stop.type = 'button'; stop.className = 'stop'; stop.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg>'; stop.onclick = () => { run = !run; mark(); next(); }; bar.append(stop);
-  const mark = () => { bar.classList.toggle('run', run); $('path', stop).setAttribute('d', run ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4l13 8-13 8z'); stop.setAttribute('aria-label', run ? 'Pause the seasons' : 'Play the seasons'); };
-  const next = () => { clearTimeout(t); if (run) t = setTimeout(() => seen && !document.hidden ? show((now + 1) % 4) : next(), 4200); };
+  const pick = k => { run = false; mark(); show(k); };
+  const mark = () => { bar.classList.toggle('run', run); $('path', stop).setAttribute('d', run ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4l13 8-13 8z'); stop.setAttribute('aria-label', run ? 'Pause the pictures' : 'Play the pictures'); };
+  const next = () => { clearTimeout(t); if (run) t = setTimeout(() => seen && !document.hidden ? show((now + 1) % S.length) : next(), 2000); };
   let want = 0;
   const show = k => { want = k; pics[k].go().then(() => { if (want !== k) return; if (now !== k) { const p = pics[k]; p.classList.remove('on'); p.style.zIndex = ++z; void p.offsetWidth; p.classList.add('on'); now = k; } btn.forEach((b, j) => b.setAttribute('aria-pressed', j === k)); next(); }); };
+  // swipe on a phone
+  let x0 = null;
+  box.addEventListener('touchstart', e => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+  box.addEventListener('touchend', e => { if (x0 === null) return; const d = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(d) > 40) pick((want + (d < 0 ? 1 : S.length - 1)) % S.length); }, { passive: true });
   mark(); show(0); addEventListener('load', () => pics.forEach(p => p.go()));
   new IntersectionObserver(e => seen = e[0].isIntersecting).observe(box);
 }

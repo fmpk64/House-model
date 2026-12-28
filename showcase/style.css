@@ -30,11 +30,13 @@ header nav a[aria-current]{text-decoration:underline;text-decoration-color:var(-
 .stack img,.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero{background:var(--door);color:#fff;padding-top:64px;height:100svh;min-height:640px;max-height:1200px;display:flex;flex-direction:column;position:relative}
 .hero .stack{flex:1;min-height:0}
-.hero picture{position:absolute;inset:0;opacity:0}.hero picture.on{opacity:1;transition:opacity 1.6s}
+.hero picture{position:absolute;inset:0;opacity:0}.hero picture.on{opacity:1;transition:opacity .7s}
 .hero .stack img{object-position:50% 48%}
 .seasons{display:flex;align-items:center;gap:4px;align-self:center;margin-top:-28px;padding:5px;border-radius:99px;background:var(--deep);position:relative;z-index:2}
 .seasons button{min-height:46px;padding:0 20px;border:0;border-radius:99px;background:none;color:#fff;font-family:inherit;font-weight:600;font-size:16px;line-height:1;cursor:pointer;transition:background .4s,color .4s}
 .seasons button:hover{background:rgba(255,255,255,.12)}.seasons button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.seasons .dot{width:40px;padding:0;display:grid;place-items:center}.seasons .dot::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid #fff;transition:background .3s,transform .3s}
+.seasons .dot[aria-pressed=true]{background:none}.seasons .dot[aria-pressed=true]::before{background:#fff;transform:scale(1.25)}
 .seasons .stop{padding:0;width:46px;display:grid;place-items:center}.seasons svg{width:18px;fill:#fff}
 .hero-copy{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,80px);align-items:center;padding:26px var(--gut) max(34px,env(safe-area-inset-bottom))}
 .hero-copy h1{font-size:clamp(38px,4.7vw,72px)}.hero-copy p{max-width:56ch;font-size:clamp(17px,1.4vw,20px)}.hero-copy .row{margin-top:20px}
@@ -117,11 +119,10 @@ dialog{border:0;padding:0;background:none;max-width:none;max-height:none;width:1
  .strip button{width:86vw}.strip img{aspect-ratio:4/3}.arrows{display:none}
  .day{grid-template-columns:auto 1fr auto;gap:12px}.day label{display:none}.day output{font-size:18px;min-width:4.7em}
  .hero{height:auto;min-height:0;max-height:none}.hero .stack{flex:none;aspect-ratio:1200/1012}.hero .stack img{object-position:50% 50%}
- .hero-copy{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:24px}.seasons button{padding:0 14px}.seasons .stop{padding:0}
+ .hero-copy{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:24px}
  .daylight .stack{aspect-ratio:1;max-height:none}.daylight .stack img{object-position:62% 60%}
  .vr img{min-height:0;aspect-ratio:4/3}.duo .wide img{aspect-ratio:4/3}.tourbox{min-height:520px;height:80svh}
 }
 @media(max-width:860px) and (orientation:landscape){.hero .stack{aspect-ratio:auto;height:calc(100svh - 64px);min-height:240px}.hero .stack img{object-position:50% 52%}}
-@media(max-width:400px){.seasons{gap:0}.seasons button{padding:0 12px}}
 @media(max-width:480px){.btn.small .lg{display:none}form{grid-template-columns:1fr}ol{grid-template-columns:1fr}.hero-copy .btn{flex:1 1 100%}.opts button{padding:0 14px}.swatches button{padding:0;width:50px;height:50px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::after{transition:none!important;animation:none!important}.js .rise{opacity:1;transform:none}}
