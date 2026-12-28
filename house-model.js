@@ -172,8 +172,6 @@ styleGroups.forEach((g) => STYLES.forEach((s) => {
   b.addEventListener('click', () => setStyle(s.id));
   g.append(b);
 }));
-// ?style=mid or ?style=high opens the tour in that style
-setStyle(new URLSearchParams(location.search).get('style'));
 
 // Register after the first view has built both the original and dimmed interiors.
 const procedural = document.getElementById('textures-a');
@@ -207,6 +205,10 @@ if (BAKE_MODE) {
   procedural.disabled = diffusion.disabled = false;
   try { if (localStorage.getItem('houseTextures') === 'B') chooseTextures(true); } catch (e) { /* private mode */ }
 }
+
+// ?style=mid or ?style=high opens the tour in that style. After the texture switcher above, which
+// has to see the painted front door, not a style's wood one.
+setStyle(new URLSearchParams(location.search).get('style'));
 
 /* ---- Christmas lights (December nights): strings clipped to the front gutter lips, wrapped
  * round the porch columns, and outlining the front door and garage door casings ------------ */
