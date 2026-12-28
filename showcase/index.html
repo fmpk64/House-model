@@ -3,41 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Foreroom: walk through it before you build it</title>
+<title>Before the Build: walk through a house while you can still change it</title>
 <meta name="description" content="An AI architecture kit that turns photos, a floor plan and a tape measure into a house you can walk through, repaint, refurnish and relight.">
+<meta name="application-name" content="Before the Build">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0d3b31">
-<meta property="og:title" content="Foreroom: walk through it before you build it">
+<meta property="og:title" content="Before the Build: walk through a house while you can still change it">
 <meta property="og:description" content="Turn photos, a floor plan and a tape measure into a house you can walk through, repaint, refurnish and relight.">
-<meta property="og:image" content="https://fmpk64.github.io/House-model/showcase/media/tod_1945-1280.webp">
+<meta property="og:image" content="https://fmpk64.github.io/House-model/showcase/media/hero_spring-1280.webp">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d3b31'/%3E%3Cpath d='M9 26V6h14v20M9 6l9 4v20l-9-4' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="preload" as="image" href="media/tod_1945-1280.webp" imagesrcset="media/tod_1945-1280.webp 1280w, media/tod_1945-2560.webp 2560w" imagesizes="100vw">
+<link rel="preload" as="image" media="(min-width:861px)" href="media/hero_spring-1280.webp" imagesrcset="media/hero_spring-1280.webp 1280w, media/hero_spring-2560.webp 2560w" imagesizes="100vw">
+<link rel="preload" as="image" media="(max-width:860px)" href="media/hero_spring-phone.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600;800&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header id="top">
-  <a class="logo" href="#top" aria-label="Foreroom, back to top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 27V5h16v22M8 5l10 4.5V31L8 27" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>Foreroom</a>
-  <nav aria-label="Sections"><a href="#rooms">Rooms</a><a href="#finishes">Finishes</a><a href="#yard">Yard</a><a href="#light">Light</a><a href="#film">Film</a><a href="#tour">Tour</a></nav>
-  <a class="btn small" href="#contact">Discuss your project</a>
+<header id="top" class="on">
+  <a class="logo" href="#top" aria-label="Before the Build, back to top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 27V5h16v22M8 5l10 4.5V31L8 27" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>Before the Build</a>
+  <nav aria-label="Sections"><a href="#rooms">Rooms</a><a href="#finishes">Finishes</a><a href="#yard">Yard</a><a href="#day">Light</a><a href="#film">Film</a><a href="#tour">Tour</a></nav>
+  <a class="btn small" href="#contact" aria-label="Discuss your project">Discuss<span class="lg">&nbsp;your project</span></a>
   <i id="bar" aria-hidden="true"></i>
 </header>
 
 <main id="main">
-<section class="hero" id="hero" aria-label="A back patio through one day">
+<section class="hero" id="hero" aria-label="The house through four seasons">
   <div class="stack" data-hero></div>
+  <div class="seasons" role="group" aria-label="Season"></div>
   <div class="hero-copy">
-    <h1>Walk through it before you build it</h1>
-    <p>Foreroom is an AI architecture kit. It turns photos, a floor plan and a tape measure into a house you can walk through, repaint, refurnish and relight.</p>
-    <p class="row"><a class="btn" href="#tour">Take the example tour</a><a class="btn ghost" href="#contact">Discuss your project</a></p>
-  </div>
-  <div class="day">
-    <button id="play" type="button" aria-label="Pause the day"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
-    <label for="sun">Drag the sun</label>
-    <input id="sun" type="range" min="0" max="9" step="0.01" value="7" aria-label="Time of day">
-    <output id="clock" for="sun">7:45 PM</output>
+    <h1>Walk through it while you can still change it</h1>
+    <div><p>Before the Build is an AI architecture kit. It turns photos, a floor plan and a tape measure into a house you can explore, repaint, refurnish and relight.</p>
+    <p class="row"><a class="btn" href="#tour">Take the example tour</a><a class="btn ghost" href="#contact">Discuss your project</a></p></div>
   </div>
 </section>
 
@@ -84,6 +81,17 @@
 <section class="pair" aria-label="The pool from the deck">
   <figure><img data-m="pool_eye2" alt="Rectangular pool with loungers in afternoon sun, seen from the far corner"><figcaption>4:30 in the afternoon</figcaption></figure>
   <figure><img data-m="pool_dusk" alt="The same pool after sunset with its underwater lights on"><figcaption>8:40 that evening, pool lights on</figcaption></figure>
+</section>
+
+<section class="daylight" id="day">
+  <div class="band"><h2>One patio, sunrise to night</h2><p class="lead">Drag the sun and watch the light cross the stone, until the lanterns and the fire pit take over.</p></div>
+  <div class="stack" data-day></div>
+  <div class="day">
+    <button id="play" type="button" aria-label="Pause the day"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+    <label for="sun">Drag the sun</label>
+    <input id="sun" type="range" min="0" max="9" step="0.01" value="7" aria-label="Time of day">
+    <output id="clock" for="sun">7:45 PM</output>
+  </div>
 </section>
 
 <section class="swap navy" id="light" data-swap="sun">
@@ -145,8 +153,8 @@
   </div>
 </section>
 </main>
-<footer class="band"><span class="logo">Foreroom</span><p>Images are visualizations of one real house, not construction documents. Sun figures assume clear skies. Product names belong to their owners.</p><a href="#top">Back to top</a></footer>
+<footer class="band"><span class="logo">Before the Build</span><p>Images are visualizations of one real house, not construction documents. Sun figures assume clear skies. Product names belong to their owners.</p><a href="#top">Back to top</a></footer>
 <dialog id="box" aria-label="Enlarged picture"><img alt=""><button type="button" aria-label="Close">&times;</button></dialog>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

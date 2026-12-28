@@ -13,26 +13,41 @@ const near = (el, f, m = '900px') => { const o = new IntersectionObserver(e => {
 
 for (const i of $$('img[data-m]')) { i.loading = 'lazy'; src(i, i.dataset.m, i.closest('.pair,.duo,.vr') ? '(max-width:860px) 100vw, 50vw' : '100vw'); }
 
-/* hero: one day on the patio */
+/* hero: the whole house through four seasons */
+{
+  const box = $('[data-hero]'), bar = $('.seasons'), S = [['spring', 'Spring', 'White cherry in bloom beside the front porch'], ['summer', 'Summer', 'Green lawn and full trees around the house'], ['fall', 'Fall', 'Orange and gold leaves around the house'], ['winter', 'Winter', 'Six inches of snow on the roof, shrubs and lawn']];
+  const pics = S.map(([n, , alt], k) => { const p = document.createElement('picture'), o = document.createElement('source'), i = new Image(); o.media = '(max-width:860px)'; i.alt = alt; p.append(o, i); box.append(p); p.go = () => { if (!i.src) { o.srcset = `media/hero_${n}-phone.webp`; src(i, 'hero_' + n); } return i.decode().catch(() => 0); }; if (!k) i.fetchPriority = 'high'; return p; });
+  let now = -1, z = 1, t, run = !calm, seen = true;
+  const btn = S.map(([, l], k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.onclick = () => { run = false; mark(); show(k); }; bar.append(b); return b; });
+  const stop = document.createElement('button'); stop.type = 'button'; stop.className = 'stop'; stop.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg>'; stop.onclick = () => { run = !run; mark(); next(); }; bar.append(stop);
+  const mark = () => { bar.classList.toggle('run', run); $('path', stop).setAttribute('d', run ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4l13 8-13 8z'); stop.setAttribute('aria-label', run ? 'Pause the seasons' : 'Play the seasons'); };
+  const next = () => { clearTimeout(t); if (run) t = setTimeout(() => seen && !document.hidden ? show((now + 1) % 4) : next(), 4200); };
+  let want = 0;
+  const show = k => { want = k; pics[k].go().then(() => { if (want !== k) return; if (now !== k) { const p = pics[k]; p.classList.remove('on'); p.style.zIndex = ++z; void p.offsetWidth; p.classList.add('on'); now = k; } btn.forEach((b, j) => b.setAttribute('aria-pressed', j === k)); next(); }); };
+  mark(); show(0); addEventListener('load', () => pics.forEach(p => p.go()));
+  new IntersectionObserver(e => seen = e[0].isIntersecting).observe(box);
+}
+
+/* one day on the patio */
 const DAY = [['0540', 340], ['0640', 400], ['0830', 510], ['1100', 660], ['1330', 810], ['1600', 960], ['1815', 1095], ['1945', 1185], ['2025', 1225], ['2130', 1290]];
-const stack = $('[data-hero]'), sun = $('#sun'), clock = $('#clock'), play = $('#play');
+const stack = $('[data-day]'), sun = $('#sun'), clock = $('#clock'), play = $('#play');
 const frames = DAY.map(([n], k) => { const i = new Image(); i.alt = k === 7 ? 'Back patio with dining set, stone wall and fire pit at sunset' : ''; i.style.zIndex = k; i.style.opacity = k === 7 ? 1 : 0; stack.append(i); return i; });
-src(frames[7], 'tod_1945'); frames[7].fetchPriority = 'high';
-let ready = false, playing = !calm, seen = true, hold = 2.2;
+near($('#day'), () => src(frames[7], 'tod_1945'));
+let ready = false, playing = !calm, seen = false, hold = 2.2;
 const label = v => { const a = Math.floor(v), t = DAY[a][1] + (DAY[Math.min(a + 1, 9)][1] - DAY[a][1]) * (v - a), m = Math.round(t / 5) * 5, h = Math.floor(m / 60); return `${(h + 11) % 12 + 1}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
 const show = v => { const a = Math.floor(v), f = v - a; frames.forEach((i, k) => i.style.opacity = k === a ? 1 : k === a + 1 ? f : 0); clock.value = label(v); sun.setAttribute('aria-valuetext', label(v)); };
 const icon = () => { $('path', play).setAttribute('d', playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4l13 8-13 8z'); play.setAttribute('aria-label', playing ? 'Pause the day' : 'Play the day'); };
 const loadDay = () => Promise.all(frames.map((i, k) => k === 7 ? 0 : (src(i, 'tod_' + DAY[k][0]), i.decode().catch(() => 0)))).then(() => { ready = true; show(+sun.value); });
-addEventListener('load', () => setTimeout(loadDay, 200));
+near($('#day'), loadDay);
 sun.addEventListener('input', () => { playing = false; icon(); if (ready) show(+sun.value); });
 play.addEventListener('click', () => { playing = !playing; hold = 0; icon(); });
-new IntersectionObserver(e => seen = e[0].isIntersecting).observe($('#hero'));
+new IntersectionObserver(e => seen = e[0].isIntersecting).observe(stack);
 let last = 0; const tick = t => { const dt = Math.min(.1, (t - last) / 1000); last = t; if (playing && ready && seen) { if (hold > 0) hold -= dt; else { let v = +sun.value + dt * .55; if (v >= 9) { v = 9; hold = 1.6; sun.value = 9; show(9); requestAnimationFrame(tick); setTimeout(() => { if (playing) { sun.value = 0; show(0); } }, 1500); return; } sun.value = v; show(v); } } requestAnimationFrame(tick); };
 icon(); requestAnimationFrame(tick);
 
 /* header */
 const head = $('header'), bar = $('#bar'), links = $$('header nav a');
-const onScroll = () => { head.classList.toggle('on', scrollY > innerHeight * .75); bar.style.transform = `scaleX(${scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)})`; };
+const onScroll = () => { bar.style.transform = `scaleX(${scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)})`; };
 addEventListener('scroll', onScroll, { passive: true }); onScroll();
 const spy = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) for (const a of links) a.hash === '#' + e.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }, { rootMargin: '-45% 0px -50% 0px' });
 links.forEach(a => spy.observe($(a.hash)));
