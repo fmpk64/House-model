@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Foreroom: walk through it before you build it</title>
+<meta name="description" content="An AI architecture kit that turns photos, a floor plan and a tape measure into a house you can walk through, repaint, refurnish and relight.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d3b31">
+<meta property="og:title" content="Foreroom: walk through it before you build it">
+<meta property="og:description" content="Turn photos, a floor plan and a tape measure into a house you can walk through, repaint, refurnish and relight.">
+<meta property="og:image" content="https://fmpk64.github.io/House-model/showcase/media/tod_1945-1280.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d3b31'/%3E%3Cpath d='M9 26V6h14v20M9 6l9 4v20l-9-4' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="media/tod_1945-1280.webp" imagesrcset="media/tod_1945-1280.webp 1280w, media/tod_1945-2560.webp 2560w" imagesizes="100vw">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header id="top">
+  <a class="logo" href="#top" aria-label="Foreroom, back to top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 27V5h16v22M8 5l10 4.5V31L8 27" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>Foreroom</a>
+  <nav aria-label="Sections"><a href="#rooms">Rooms</a><a href="#finishes">Finishes</a><a href="#yard">Yard</a><a href="#light">Light</a><a href="#film">Film</a><a href="#tour">Tour</a></nav>
+  <a class="btn small" href="#contact">Discuss your project</a>
+  <i id="bar" aria-hidden="true"></i>
+</header>
+
+<main id="main">
+<section class="hero" id="hero" aria-label="A back patio through one day">
+  <div class="stack" data-hero></div>
+  <div class="hero-copy">
+    <h1>Walk through it before you build it</h1>
+    <p>Foreroom is an AI architecture kit. It turns photos, a floor plan and a tape measure into a house you can walk through, repaint, refurnish and relight.</p>
+    <p class="row"><a class="btn" href="#tour">Take the example tour</a><a class="btn ghost" href="#contact">Discuss your project</a></p>
+  </div>
+  <div class="day">
+    <button id="play" type="button" aria-label="Pause the day"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+    <label for="sun">Drag the sun</label>
+    <input id="sun" type="range" min="0" max="9" step="0.01" value="7" aria-label="Time of day">
+    <output id="clock" for="sun">7:45 PM</output>
+  </div>
+</section>
+
+<section class="who band">
+  <h2>One real house, rebuilt from photos and tape measurements</h2>
+  <p class="lead">Every picture and the film on this page come from the same model. Here is what it does for the people who sell, build and design homes.</p>
+  <div class="cols">
+    <article><h3>Realtors</h3><p>Show an empty or dated room as it could look. Let buyers walk the house from another city, at any hour and in any season.</p><a href="#furnish">See a furnished bedroom</a></article>
+    <article><h3>Contractors</h3><p>Settle cabinet colors, pool shapes and paving before anyone orders material. Clients sign off on something they have already stood in.</p><a href="#yard">See four pools in one yard</a></article>
+    <article><h3>Architects</h3><p>Check sun, sight lines and proportion at eye level, then hand the client a film of the house going up.</p><a href="#film">See the build film</a></article>
+  </div>
+</section>
+
+<section class="scrolly" id="rooms" aria-label="Kitchen detail">
+  <div class="stage" data-scrolly></div>
+  <div class="steps">
+    <div class="step"><h2>A kitchen measured to the inch</h2><p>The window, the cabinets and the island sit where the homeowner's tape measure put them. Everything around them was read from photos.</p></div>
+    <div class="step"><h2>Appliances you recognize</h2><p>The range, microwave and toaster oven were modeled from pictures of the real ones, so clients see their own kitchen and not a catalog.</p></div>
+    <div class="step"><h2>Detail that holds up close</h2><p>Tile joints, faucet, blind cords and a hanging ivy. You can walk right up to the sink.</p></div>
+    <div class="step"><h2>Sight lines, not just rooms</h2><p>Stand by the range and look past the island to the fireplace. This is the view a floor plan can't give you.</p></div>
+  </div>
+</section>
+
+<section class="gallery" aria-label="More rooms">
+  <div class="head band"><h2>Every room, ready to stand in</h2><div class="arrows"><button type="button" data-dir="-1" aria-label="Previous rooms">&#8592;</button><button type="button" data-dir="1" aria-label="More rooms">&#8594;</button></div></div>
+  <div class="strip" id="strip" tabindex="0" aria-label="Room pictures, scroll sideways"></div>
+</section>
+
+<section class="swap green" id="finishes" data-swap="cab">
+  <div class="stage"></div>
+  <div class="panel"><h2>Paint the cabinets in a second</h2><p>Pick a color and the whole kitchen changes, with the same light and the same counters. In the walkthrough you can mix any color you like.</p><div class="opts swatches" role="group" aria-label="Cabinet color"></div><p class="note" aria-live="polite"></p></div>
+</section>
+
+<section class="swap pink" id="furnish" data-swap="shop">
+  <div class="stage"></div>
+  <div class="panel"><h2>Furnish a room with things you can buy</h2><p>This child's bedroom was planned from an online store. Walk up to any piece and a card gives its size, details and the price on the day it was added.</p><div class="opts pills" role="group" aria-label="Piece of furniture"></div><p class="note" aria-live="polite"></p></div>
+</section>
+
+<section class="swap" id="yard" data-swap="pool">
+  <div class="stage"></div>
+  <div class="panel"><h2>Try four pools in the same yard</h2><p>Start with the lawn, map where the sun falls, then compare layouts. The planner flags any pool that breaks the setback or crowds the tree.</p><div class="opts pills" role="group" aria-label="Yard option"></div><p class="note" aria-live="polite"></p><div class="scale" hidden><span>Less sun</span><i></i><span>More sun</span></div></div>
+</section>
+
+<section class="pair" aria-label="The pool from the deck">
+  <figure><img data-m="pool_eye2" alt="Rectangular pool with loungers in afternoon sun, seen from the far corner"><figcaption>4:30 in the afternoon</figcaption></figure>
+  <figure><img data-m="pool_dusk" alt="The same pool after sunset with its underwater lights on"><figcaption>8:40 that evening, pool lights on</figcaption></figure>
+</section>
+
+<section class="swap navy" id="light" data-swap="sun">
+  <div class="stage"></div>
+  <div class="panel"><h2>See where January light lands</h2><p>The sun is placed for the real address, date and hour. Follow it across the front room floor on a winter day before you choose glass, shades or a floor color.</p><div class="opts pills" role="group" aria-label="Hour"></div><p class="note" aria-live="polite"></p></div>
+</section>
+
+<section class="swap" id="seasons" data-swap="sea">
+  <div class="stage"></div>
+  <div class="panel"><h2>List it in June, show it in snow</h2><p>One front elevation in any season and weather, so curb appeal never waits for the calendar.</p><div class="opts pills" role="group" aria-label="Season"></div><p class="note" aria-live="polite"></p></div>
+</section>
+
+<section class="film" id="film">
+  <div class="band"><h2>Bare lot to front porch in 105 seconds</h2><p class="lead">A build film shows clients the order of work: clearing, foundation, framing, roof, siding and the finished rooms. Tap a stage to jump to it.</p></div>
+  <div class="frame"><video id="vid" muted playsinline preload="none" poster="media/film-poster-1280.webp" controls></video></div>
+  <div class="chapters" id="chapters" role="group" aria-label="Film stages"></div>
+</section>
+
+<section class="tools band">
+  <h2>Tools that answer client questions on the spot</h2>
+  <div class="duo">
+    <figure class="wide"><img data-m="tablet_cab" alt="A gloved hand holding a tablet in the kitchen, with sliders for the cabinet color"><figcaption><b>One tablet runs the house.</b> Change the cabinets, the hour, the weather or the pool from inside the room you are standing in.</figcaption></figure>
+    <figure><img data-m="tape" alt="On-screen tape measure across the kitchen island"><figcaption><b>Tape measure.</b> Click two points anywhere in the house and read the distance in feet and inches.</figcaption></figure>
+    <figure><img data-m="place" alt="A planned pool outlined in red because it crosses the lot line and sits on a tree"><figcaption><b>Setback check.</b> Move a pool around the lawn. It turns red the moment it crosses the lot line or lands on a tree.</figcaption></figure>
+  </div>
+</section>
+
+<section class="tour" id="tour">
+  <div class="tourbox" id="tourbox"><img data-m="tour" alt="The browser version of the house model"><div class="over"><h2>Take the example tour</h2><p>This earlier, lighter version of the same house runs in your browser, with nothing to install. Orbit it, cut it open by floor, or walk in.</p><p class="row"><button class="btn" id="opentour" type="button">Start here</button><a class="btn ghost" href="../" target="_blank" rel="noopener">Open full screen</a></p></div></div>
+</section>
+
+<section class="vr" id="vr">
+  <img data-m="kitchen_through" alt="Kitchen seen at eye level from beside the range">
+  <div><h2>Or put on a headset and stand in it</h2><p>The model is built in Unreal Engine, which supports VR. It can be set up for a Meta Quest or similar headset connected to a PC, so a client can stand at the island, look up at the ceiling height and judge a room at full size.</p></div>
+</section>
+
+<section class="how band">
+  <h2>How a project runs</h2>
+  <ol>
+    <li><h3>You send what you have</h3><p>Phone photos, a floor plan or survey, and a few tape measurements.</p></li>
+    <li><h3>We build the model</h3><p>AI does the heavy modeling, checked against your photos and numbers.</p></li>
+    <li><h3>You ask for changes</h3><p>In plain words: move the window, try navy cabinets, make it dusk.</p></li>
+    <li><h3>You get the pieces you need</h3><p>High resolution stills, a build film, a walkthrough or a VR setup.</p></li>
+  </ol>
+</section>
+
+<section class="contact" id="contact">
+  <div class="band inner">
+    <div><h2>Discuss your project</h2><p>Tell us what you are selling, building or designing, and which part of this page you would want for it.</p></div>
+    <form id="form" novalidate>
+      <label>Name<input name="name" autocomplete="name" required></label>
+      <label>Email<input name="email" type="email" autocomplete="email" required></label>
+      <label>I am a<select name="role"><option>Realtor</option><option>Contractor</option><option>Architect or designer</option><option>Homeowner</option><option>Something else</option></select></label>
+      <label>Project type<select name="type"><option>Kitchen or bath remodel</option><option>Whole house</option><option>Pool or landscape</option><option>Listing or sale</option><option>New construction</option></select></label>
+      <label class="wide">About the project<textarea name="about" rows="4" required></textarea></label>
+      <button class="btn wide" type="submit">Write the email</button>
+      <p class="wide status" role="status"></p>
+    </form>
+  </div>
+</section>
+</main>
+<footer class="band"><span class="logo">Foreroom</span><p>Images are visualizations of one real house, not construction documents. Sun figures assume clear skies. Product names belong to their owners.</p><a href="#top">Back to top</a></footer>
+<dialog id="box" aria-label="Enlarged picture"><img alt=""><button type="button" aria-label="Close">&times;</button></dialog>
+<script src="app.js"></script>
+</body>
+</html>
