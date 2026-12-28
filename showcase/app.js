@@ -7,7 +7,9 @@ const FILM = matchMedia('(max-width:860px)').matches ? 'media/build-720.mp4' : '
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 document.documentElement.classList.add('js');
-const src = (i, n, sizes = '100vw') => { i.sizes = sizes; i.srcset = `media/${n}-1280.webp 1280w, media/${n}-2560.webp 2560w`; i.src = `media/${n}-1280.webp`; return i; };
+// raise this (and the links in index.html) when the intro pictures change under the same names
+const HERO_V = '?v=2';
+const src = (i, n, sizes = '100vw') => { i.sizes = sizes; const v = n.startsWith('hero_') ? HERO_V : ''; i.srcset = `media/${n}-1280.webp${v} 1280w, media/${n}-2560.webp${v} 2560w`; i.src = `media/${n}-1280.webp${v}`; return i; };
 const make = (n, alt, sizes) => { const i = new Image(); i.alt = alt; i.decoding = 'async'; return src(i, n, sizes); };
 const near = (el, f, m = '900px') => { const o = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { o.disconnect(); f(); } }, { rootMargin: m + ' 0px' }); o.observe(el); };
 
@@ -16,7 +18,7 @@ for (const i of $$('img[data-m]')) { i.loading = 'lazy'; src(i, i.dataset.m, i.c
 /* hero: the three exterior styles, one season each, on a carousel that moves every 2 seconds */
 {
   const box = $('[data-hero]'), bar = $('.seasons'), S = [['spring', 'Classic exterior in spring', 'The house in beige siding with green shutters, in spring'], ['summer', 'Slate blue exterior in summer', 'The house in slate blue siding with white trim, in summer'], ['fall', 'White and black exterior in fall', 'The house in white siding with black windows, in fall']];
-  const pics = S.map(([n, , alt], k) => { const p = document.createElement('picture'), o = document.createElement('source'), i = new Image(); o.media = '(max-width:860px)'; i.alt = alt; p.append(o, i); box.append(p); p.go = () => { if (!i.src) { o.srcset = `media/hero_${n}-phone.webp`; src(i, 'hero_' + n); } return i.decode().catch(() => 0); }; if (!k) i.fetchPriority = 'high'; return p; });
+  const pics = S.map(([n, , alt], k) => { const p = document.createElement('picture'), o = document.createElement('source'), i = new Image(); o.media = '(max-width:860px)'; i.alt = alt; p.append(o, i); box.append(p); p.go = () => { if (!i.src) { o.srcset = `media/hero_${n}-phone.webp${HERO_V}`; src(i, 'hero_' + n); } return i.decode().catch(() => 0); }; if (!k) i.fetchPriority = 'high'; return p; });
   let now = -1, z = 1, t, run = !calm, seen = true;
   const btn = S.map(([, l], k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'dot'; b.setAttribute('aria-label', l); b.onclick = () => pick(k); bar.append(b); return b; });
   const stop = document.createElement('button'); stop.type = 'button'; stop.className = 'stop'; stop.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg>'; stop.onclick = () => { run = !run; mark(); next(); }; bar.append(stop);
