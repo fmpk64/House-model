@@ -105,6 +105,13 @@ MATS.update({'marblec': MATS['marble'], 'marblew': MATS['marble'], 'granitew': M
 HIM.update({'marblec': dict(tex='marble', m=5.0, n=.7, t='f6f1e6', grime=_G), 'marblew': dict(tex='marble', m=6.5, n=.6, t='f6f1e6', blocks=(1.9, .78, .012), grime=_G), 'granitew': dict(tex='marble', m=2.4, n=1.1, t='cfc9be', rb=.08, blocks=(1.5, .62, .030), grime={**_G, 'amt': .72}), 'granitec': dict(tex='marble', m=2.4, n=1.1, t='d3cdc2', rb=.08, grime={**_G, 'amt': .72}),
  'winglass': dict(tex='none', t='0c1215', r=.025, warp=1), 'castblack': dict(tex='powder', m=.3, n=.5, t='15171a'), 'leadcoat': dict(tex='paper', m=.6, n=.8, t='c9c8c1', rb=-.25, grime={**_G, 'amt': .85, 's': 9., 'z': (-9, -8)})})
 HIM['lampblack'].update(t='0b0c0d', grime=dict(c='57524a', amt=.38, z=(.0, .7), run=.35, top=.25))
+MATS.update({'crackle': MATS['blackmatte'], 'blacksatin': dict(c='141416', r=.3), 'lampface': dict(c='fff1dc', glow=(10, 'main')), 'leaflt': dict(c='d9f0b8', r=.42, map='leaf', uv='own', double=1), 'weave': dict(c='4a5057', r=.95, map='fabric', n='fabric_n', m=.16), 'brassworn': MATS['brass'], 'bronzeflute': MATS['bronze'], 'globe': dict(c='fff4e2', r=.06, glass=.20), 'webbing': dict(c='4b3a2b', r=.9)})
+HIM.update({'crackle': dict(tex='crackle', m=.11, n=2.2, t='1d1d20'), 'blacksatin': dict(tex='plastic', m=.06, n=.12, t='17171a', rb=-.24), 'leaflt': dict(tex='leaf', n=.8, sss=.15, rb=.06, t='d4ecae'), 'weave': dict(tex='fabric', m=.26, n=2.4, t='7b848d', sheen=.06), 'brassworn': dict(tex='brushed', m=.16, n=.45, t='c6a472', metal=1, aniso=.4, rb=.02, grime=dict(c='4a3318', amt=.62, z=(-9, -8), run=.55, top=.45, s=.28, ao=.05)),
+ 'bronzeflute': dict(tex='brushed', m=.2, n=.45, t='94816a', metal=1, aniso=.5, rb=.05, grime=dict(c='3a2c1f', amt=.50, z=(.06, .30), run=.9, top=.1, s=5.)), 'webbing': dict(tex='fabric', m=.05, n=1, t='6b523a')})
+W_ = lambda c: dict(c=c, amt=0., z=(-9, -8), run=0, top=0, wear=c, wm=0)
+MATS.update({'bookcloth': MATS['fabricdark'], 'bookpaper': MATS['tissue'], 'bookleather': MATS['leather'], 'darkstone2': MATS['darkstone']})
+HIM.update({'bookcloth': {**HIM['fabricdark'], 'grime': W_('8d8f8e')}, 'bookpaper': {**HIM['tissue'], 'grime': W_('b9ab92')}, 'bookleather': {**HIM['leather'], 'grime': W_('b98a62')}, 'darkstone2': {**HIM['darkstone'], 'm': 1.15}})
+HIM['walnut'].update(tex='walnutfine', m=.36, n=.16, coat=.14, rb=.06)
 def lin(h): a = np.array([int(h[i:i+2], 16) for i in (0, 2, 4)])/255; return tuple(np.where(a <= .04045, a/12.92, ((a+.055)/1.055)**2.4))
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -129,6 +136,7 @@ def mat(name):
     if 'n' in d: x = t(d['n'], True); n = nt.nodes.new('ShaderNodeNormalMap'); L(x.outputs[0], n.inputs['Color']); L(n.outputs[0], b.inputs['Normal'])
     if name in GFX:
         x = nt.nodes.new('ShaderNodeTexImage'); x.image = himg(GFX[name], False); L(x.outputs[0], b.inputs['Emission Color' if 'glow' in d else 'Base Color'])
+    if HI and name in ('pos', 'deskscreen'): b.inputs['Roughness'].default_value = .04; b.inputs['Coat Weight'].default_value = .8; b.inputs['Coat Roughness'].default_value = .03
     if 'glow' in d: b.inputs['Base Color'].default_value = (0, 0, 0, 1); b.inputs['Emission Color'].default_value = (1, 1, 1, 1) if name in GFX else col; b.inputs['Emission Strength'].default_value = d['glow'][0]
     if HI and name == 'nightwin':      # rooms of differing brightness behind the glass
         g = nt.nodes.new('ShaderNodeNewGeometry'); nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = .75; rg = nt.nodes.new('ShaderNodeMapRange'); rg.inputs[1].default_value = .35; rg.inputs[2].default_value = .65; rg.inputs[3].default_value = .08; rg.inputs[4].default_value = 1.1; L(g.outputs['Position'], nz.inputs['Vector']); L(nz.outputs[0], rg.inputs[0]); L(rg.outputs[0], b.inputs['Emission Strength'])
@@ -167,7 +175,7 @@ def grime(nt, b, g):
         else: m.inputs[i[0]].default_value = s.default_value
         m.inputs[i[1]].default_value = val; L(m.outputs[o], s)
     if g.get('wear'):      # rubbed through on edges and a few scuffs
-        bv = N('ShaderNodeBevel'); bv.samples = 4; bv.inputs['Radius'].default_value = .0025; dt = N('ShaderNodeVectorMath'); dt.operation = 'DOT_PRODUCT'; L(bv.outputs[0], dt.inputs[0]); L(geo.outputs['Normal'], dt.inputs[1]); edge = rng(dt.outputs['Value'], .90, .99, 1, 0); sc = mth('MULTIPLY', rng(nz(38, (.25, .25, 3.2), 3), .66, .70), rng(nz(6), .50, .62)); w = mth('MULTIPLY', mth('MAXIMUM', edge, sc), rng(fine, .3, .5), True); over('Base Color', (*lin(g['wear']), 1), w, True); over('Metallic', 1, w); over('Roughness', .32, w)
+        bv = N('ShaderNodeBevel'); bv.samples = 4; bv.inputs['Radius'].default_value = .0025; dt = N('ShaderNodeVectorMath'); dt.operation = 'DOT_PRODUCT'; L(bv.outputs[0], dt.inputs[0]); L(geo.outputs['Normal'], dt.inputs[1]); edge = rng(dt.outputs['Value'], .90, .99, 1, 0); sc = mth('MULTIPLY', rng(nz(38, (.25, .25, 3.2), 3), .66, .70), rng(nz(6), .50, .62)); w = mth('MULTIPLY', mth('MAXIMUM', edge, sc), rng(fine, .3, .5), True); over('Base Color', (*lin(g['wear']), 1), w, True); over('Metallic', g.get('wm', 1), w); over('Roughness', .32 if g.get('wm', 1) else .85, w)
     over('Base Color', (*lin(g['c']), 1), f, True); over('Metallic', 0, f); over('Roughness', .93, f)
 def mat_hi(name):
     d = HIM[name]; base = MATS.get(name, {}); m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N = nt.nodes.new; L = nt.links.new; b = nt.nodes['Principled BSDF']; t = d['tex']; I = b.inputs; ex = lambda s: os.path.exists(f'{TEXHI}/{t}{s}.png')

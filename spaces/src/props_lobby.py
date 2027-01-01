@@ -112,7 +112,7 @@ def bollard(name='bollard'):
 def exchange(name='exchange'):
     """New York Stock Exchange front, 18 Broad Street, from published dimensions: 42 m wide, 48 m high, two-storey podium,
     six 16 m fluted columns 1.7 m across between flat pilasters, 33.5 m pediment about 30 m up. Local: front faces -Y, x is along the street."""
-    p = Prop(name); W = 42; hi = __import__('kit').HI; m, g, mw, dg, db = ('marblec', 'granitew', 'marblew', 'winglass', 'castblack') if hi else ('marble', 'granite', 'marble', dg, 'darkbronze'); zp = 9.0; zc = zp+16; B = dict(bevel=.05)
+    p = Prop(name); W = 42; hi = __import__('kit').HI; m, g, mw, dg, db = ('marblec', 'granitew', 'marblew', 'winglass', 'castblack') if hi else ('marble', 'granite', 'marble', 'darkglass', 'darkbronze'); zp = 9.0; zc = zp+16; B = dict(bevel=.05)
     p.b2(g, (-W/2, .6, 0), (W/2, 2, zp), bevel=0, sub=1.6); p.b2(g, (-W/2-.15, -.35, 0), (W/2+.15, .8, 1.1), sub=2, **B); p.b2(g, (-W/2-.2, -.55, zp-.55), (W/2+.2, .9, zp), sub=2, **B); p.b2(g, (-W/2-.05, -.15, 4.15), (W/2+.05, .7, 4.55), sub=2, **B)
     n = 7; bw = 33.0/n
     for i in range(n+1): x = -16.5+i*bw; p.b2(g, (x-1.05, -.05, 1.1), (x+1.05, .7, zp-.55), bevel=.05, sub=1.3)

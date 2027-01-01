@@ -25,8 +25,8 @@ def voro(nc, seed, jit=.85, sy=1.):
         for b in (-1, 0, 1):
             i, j = (cy+a) % ny, (cx+b) % nc; d = np.hypot(cx+b+P[i, j, 0]-gx, cy+a+P[i, j, 1]-gy); m = d < d1; d2 = np.where(m, d1, np.minimum(d2, d)); idd = np.where(m, I[i, j], idd); d1 = np.where(m, d, d1)
     return d2-d1, idd
-def wood(n, cols, seed, dark, rings):
-    big = noise(3.4, 1, 9, seed=seed); w2 = noise(2.4, 1, 12, seed=seed+1); u = X*rings+big*.9+w2*.12; ph = u % 1; late = sm(ph, .15, .92)*(1-sm(ph, .95, 1)); fine = noise(.9, 1, 60, lo=20, seed=seed+2); fib = noise(.4, 1, 120, lo=120, seed=seed+3)
+def wood(n, cols, seed, dark, rings, warp=.9):
+    big = noise(3.4, 1, 9, seed=seed); w2 = noise(2.4, 1, 12, seed=seed+1); u = X*rings+big*warp+w2*.12; ph = u % 1; late = sm(ph, .15, .92)*(1-sm(ph, .95, 1)); fine = noise(.9, 1, 60, lo=20, seed=seed+2); fib = noise(.4, 1, 120, lo=120, seed=seed+3)
     poreN = noise(.35, 1, 34, lo=90, seed=seed+4); pore = sm(poreN, 1.5-.5*late, 2.4-.5*late); fleck = sm(noise(1.2, 9, 1, lo=14, seed=seed+5), 1.6, 2.6)*.5
     t = .62-.34*late+.07*fine+.10*noise(2.6, 1, 4, seed=seed+6)+.05*fleck; c = ramp(t, cols)*(1-.06*np.clip(fib, -2, 2)[..., None])*(1-dark*pore[..., None]); h = fib*.10+fine*.10-pore*1.5-late*.15
     put(n, c, h, .55, np.clip(.36+.05*noise(2, seed=seed+7)+.16*pore+.03*fib-.03*late, .05, 1))
@@ -37,6 +37,9 @@ def streaks(seed, cnt, ang=None):
     return np.asarray(im)/255.
 J = {}
 J['walnut'] = lambda: wood('walnut', ['2a160c', '4a2a19', '6e4529', '8d5f3c', 'a47650'], 100, .5, 8)
+J['walnutfine'] = lambda: wood('walnutfine', ['4d3120', '633f28', '785034', '8a6041', '986d4b'], 140, .26, 15, .42)      # quieter grain: Mike asked for finer wood with less relief
+def crackle(): e, i = voro(44, 430, .95); e2, i2 = voro(17, 431); h = sm(e+.06*noise(1, lo=40, seed=432), .02, .30)*(.8+.3*i)+.3*sm(e2, 0, .2); put('crackle', None, h, 1.6, np.clip(.46+.22*(1-sm(e, .02, .25)), 0, 1))
+J['crackle'] = crackle
 J['oak'] = lambda: wood('oak', ['8a5a35', 'ab7748', 'c79660', 'd9ad78', 'e6c294'], 200, .38, 10)
 def brushed(): h = noise(.2, 1, 700, lo=30, seed=301)+.6*noise(.1, 1, 900, lo=200, seed=302); s = streaks(3, 30, np.pi/2); put('brushed', None, h-s*.4, .020, np.clip(.32+.030*h+.02*s, .05, 1))
 J['brushed'] = brushed
@@ -58,6 +61,7 @@ def fabric():      # heathered plain weave, 44 x 44 yarns, twisted plies
 J['fabric'] = fabric
 def stone():
     a = noise(2.5, seed=360); w = noise(2.2, seed=361)*.35; v1 = 1-sm(np.abs(noise(3.7, 1.7, 1, seed=362)+w*.16+noise(1.9, lo=12, seed=368)*.02), 0, .030); v2 = 1-sm(np.abs(noise(3.3, 1, 1.8, seed=363)+w*.14+noise(1.9, lo=12, seed=367)*.02), 0, .014); cl = sm(noise(2.2, seed=364), .2, 2.2); mic = noise(.7, lo=60, seed=365)
+    n1 = np.abs(noise(3.7, 1.7, 1, seed=362)+w*.16+noise(1.9, lo=12, seed=368)*.02); v3 = (1-sm(np.abs(noise(2.7, 1.3, 1.1, lo=2, seed=369)+w*.3), 0, .020))*(1-sm(n1, .05, .75)); v4 = (1-sm(np.abs(noise(2.4, lo=5, seed=375)+w*.2), 0, .022))*(1-sm(n1, .02, .40)); v2 = np.clip(v2+v3*.9+v4*.7, 0, 1)
     c = ramp(.20+.10*a+.05*mic+.22*cl, ['08090a', '15171a', '26292d', '3a3d41', '5a5d60']); vv = np.clip(v1*(.35+.65*sm(a, -1, 1))+v2*.45*sm(a, -.5, 1.4), 0, 1)[..., None]; c = c*(1-vv*.85)+hx('cfc4b2')*vv*.85; gold = (v1*sm(w*3, .8, 1.6))[..., None]; c = c*(1-gold*.5)+hx('9a7440')*gold*.5; put('darkstone', c, -v1*.5-v2*.3+mic*.05, .05, np.clip(.13+.05*sm(noise(2, seed=366), .3, 2)+.06*vv[..., 0], 0, 1))
 J['darkstone'] = stone
 def ceramic(): sp = sm(noise(.7, lo=70, hi=500, seed=370), 2.5, 3.1); a = noise(2.2, 1.0, 3, seed=371); rg = np.sin(Y*2*np.pi*46+noise(2, 1, 1, lo=2, seed=372)*.7); put('ceramic', (np.dstack([.90+.02*a, .88+.02*a, .84+.02*a]))*(1-.55*sp)[..., None], rg*.5+noise(1.8, lo=6, seed=373)*.35-sp*.4, .05, np.clip(.30+.05*a+.25*sp, 0, 1))
@@ -102,9 +106,17 @@ def rlabel():
     S = 1400; im = Image.new('RGB', (S, S), '#c9502f'); d = ImageDraw.Draw(im); d.ellipse([20, 20, S-20, S-20], outline='#f3e3c4', width=8); d.rectangle([0, S*.5, S, S], fill='#f1dfbd'); d.ellipse([20, 20, S-20, S-20], outline='#8d3a22', width=6); d.text((S/2, S*.24), 'SIDE B', font=F(150, 'SemiBold'), fill='#f8ecd2', anchor='mm'); d.text((S/2, S*.345), 'STEREO   33 1/3 RPM', font=F(44), fill='#f8ecd2', anchor='mm'); d.text((S*.13, S*.5+50), 'SB-1184', font=F(40), fill='#5b2717', anchor='lm'); d.text((S*.87, S*.5+50), 'SIDE TWO', font=F(40), fill='#5b2717', anchor='rm')
     for i, t in enumerate(('1. Slow Tide  4:12', '2. North Room  3:47', '3. Copper Wire  5:03', '4. Even Keel  4:31')): d.text((S/2, S*.66+i*62), t, font=F(46), fill='#3c1a10', anchor='mm')
     im.save(f'{out}/record_label.png')
+def wear(im):      # ring wear from the disc, rubbed edges and corners, a few creases: different on each of the 36 covers
+    a = np.asarray(im.convert('RGB')).astype(float); S = a.shape[0]//6; yy, xx = np.mgrid[0:S, 0:S]/S-.5; R = np.random.default_rng(77); rr = np.hypot(xx, yy)
+    def nz(n, sd): g = np.random.default_rng(sd).random((n, n)); return np.asarray(Image.fromarray((g*255).astype('uint8')).resize((S, S), Image.BICUBIC)).astype(float)/255
+    for j in range(6):
+        for i in range(6):
+            sd = j*6+i; k = R.uniform(.25, 1); f = nz(90, sd)*.55+nz(260, sd+50)*.45; big = nz(5, sd+90); ring = np.exp(-((rr-.462-.004*R.random())/.0045)**2)*sm(f*.6+big*.6, .55, .85)*.55; ed = .5-np.maximum(np.abs(xx), np.abs(yy)); cor = np.hypot(.5-np.abs(xx), .5-np.abs(yy)); w = np.maximum(ring, sm(f, .30, .55)*np.exp(-ed/.0045)*.8); w = np.maximum(w, sm(f, .25, .5)*np.exp(-cor/.016)); w = np.clip(w*k, 0, 1)[..., None]
+            q = a[j*S:(j+1)*S, i*S:(i+1)*S]; q[:] = q*(1-w)+np.array([222, 212, 194])*w*.9+q*w*.1
+    return Image.fromarray(np.clip(a, 0, 255).astype('uint8'))
 def sleeves():
     src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'textures.py')).read(); a = src.index("S = 1536//6"); b = src.index("at.save(f'{out}/sleeves.webp'"); c = src[a:b].replace('1536//6', '768').replace('j*8', 'j*W/64').replace('j*6,', 'j*W*.0117,').replace('j*6]', 'j*W*.0117]').replace('width=5', 'width=int(W*.01)')
-    c = c.replace("    at.paste(", "    d.text((W*.06, W*.135), 'SIDE B RECORDS', font=F(int(W*.024)), fill=p[1] if kind != 8 else p[3], anchor='lm'); d.text((W*.94, W*.135), f'SB-{1100+i*7}   STEREO', font=F(int(W*.024)), fill=p[1] if kind != 8 else p[3], anchor='rm')\n    at.paste("); g = dict(Image=Image, ImageDraw=ImageDraw, ImageFont=ImageFont, np=np); exec(c, g); g['at'].save(f'{out}/sleeves.png', compress_level=2)
+    c = c.replace("    at.paste(", "    d.text((W*.06, W*.135), 'SIDE B RECORDS', font=F(int(W*.024)), fill=p[1] if kind != 8 else p[3], anchor='lm'); d.text((W*.94, W*.135), f'SB-{1100+i*7}   STEREO', font=F(int(W*.024)), fill=p[1] if kind != 8 else p[3], anchor='rm')\n    at.paste("); g = dict(Image=Image, ImageDraw=ImageDraw, ImageFont=ImageFont, np=np); exec(c, g); wear(g['at']).save(f'{out}/sleeves.png', compress_level=2)
 J['sleeves'] = sleeves; J['meter'] = meter; J['screens'] = screens; J['label'] = rlabel
 if only: [J[n]() for n in only]
 else:

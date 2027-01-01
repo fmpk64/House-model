@@ -11,6 +11,9 @@ out, res, spp = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); only = sys.argv
 def things(n):
     def f(): s.small_things(); [k.Prop.all.pop(x) for x in ('bag', 'books', 'mug') if x != n]
     return f
+def track():
+    s.track_head(); k.Prop.all['track_head'].b2('blackmatte', (-.018, -.13, -.004), (.018, .13, .030), bevel=.002)
+    for x in (-.007, .007): k.Prop.all['track_head'].b2('seam', (x-.0022, -.13, -.0046), (x+.0022, .13, -.0036), bevel=0)
 def string(): l.bulb_string([(.9*math.sin(t*2.2), t*.55-1, 2.2) for t in [i*.08 for i in range(50)]], top=2.4)
 def bowl():
     if HI: return h.bowl()
@@ -20,7 +23,7 @@ P = dict(
  turntable=(s.turntable, (-.5, -1, .75), (.80, .45, .85), .55, (-.7, -1, .8)), tube_amp=(s.tube_amp, (-.45, -1, .55), (.25, .2, .6), .6, (-.5, -1, .5)), amp=(s.integrated_amp, (-.5, -1, .5), (.75, 0, .5), .5, (-.6, -1, .35)),
  headphones=(s.headphones, (-.55, -1, .35), (.85, .4, .55), .6, (.9, -1, .2)), bookshelf_speaker=(lambda: s.bookshelf_speaker('bookshelf_speaker', 'walnut', 'conetan'), (-.6, -1, .35), (.5, 0, .35), .6, (-.5, -1, .25)), tower_speaker=(s.tower_speaker, (-.6, -1, .25), (.5, 0, .72), .35, (-.5, -1, .2)),
  reel_deck=(s.reel_deck, (-.5, -1, .3), (.6, 0, .35), .5, (-.4, -1, .2)), record_sleeve=(lambda: [s.sleeve(i).put for i in (1,)], (-.4, -1, .25), (.2, 0, .85), .4, (-.6, -1, .3)), lounge_chair=(s.lounge_chair, (-.7, -1, .45), (.2, .2, .55), .5, (-.9, -1, .5)), side_table=(s.side_table, (-.5, -1, .5), (.5, 0, .95), .5, (-.4, -1, .5)),
- track_head=(s.track_head, (-.8, -.8, -.25), (.5, .5, .4), .6, (-.9, -.7, .1)), plant=(lambda: s.plant(h=1.6), (-.4, -1, .25), (.5, .4, .7), .35, (-.3, -1, .2)), terminal=(s.terminal, (-.45, -1, .55), (.85, .2, .15), .5, (-.2, -1, .9)), bag=(things('bag'), (-.5, -1, .3), (.5, 0, .85), .5, (-.5, -1, .4)), books=(things('books'), (-.5, -1, .5), (.2, 0, .5), .5, (-.6, -1, .35)), mug=(things('mug'), (-.5, -1, .5), (.5, .3, .8), .7, (-.3, -1, .8)),
+ track_head=(track, (-.55, -1, -.42), (.5, .5, .25), .6, (-.5, -1, -.35)), plant=(lambda: s.plant(h=1.6), (-.4, -1, .25), (.5, .4, .7), .35, (-.3, -1, .2)), terminal=(s.terminal, (-.45, -1, .55), (.85, .2, .15), .5, (-.2, -1, .9)), bag=(things('bag'), (-.5, -1, .3), (.5, 0, .85), .5, (-.5, -1, .4)), books=(things('books'), (-.5, -1, .5), (.2, 0, .5), .5, (-.6, -1, .35)), mug=(things('mug'), (-.5, -1, .5), (.5, .3, .8), .7, (-.3, -1, .8)),
  desk=(l.reception_desk, (-.5, -1, .3), (.08, 0, .75), .16, (-.5, -1, .35)), monitor=(l.monitor, (-.5, -1, .38), (.60, .25, .08), .46, (-.35, -1, .75)), flowers=(l.flowers, (-.3, -1, .3), (.5, .4, .8), .4, (-.3, -1, .2)), swivel_chair=(l.swivel_chair, (-.7, -1, .4), (.3, .2, .5), .5, (-.7, -1, .5)), sofa=(l.sofa, (.5, -1, .45), (.3, .4, .6), .3, (.3, -1, .6)),
  coffee_table=(l.coffee_table, (-.4, -1, .5), (.3, 0, .9), .45, (-.4, -1, .5)), revolving_door=(l.revolving_door, (-.9, -.7, .15), (.5, .3, .42), .35, (-.9, -.6, .2)), elevator=(l.elevator, (-.30, -1, .04), (.74, 0, .435), .20, (-.42, -1, .12)), planter_tree=(lambda: l.planter_tree(h=3.2), (-.4, -1, .15), (.5, .4, .72), .3, (-.3, -1, .1)), bowl=(bowl, (-.5, -1, .6), (.2, .2, .8), .6, (-.6, -1, .5)),
  bulb_string=(string, (-.5, -1, -.25), (.5, .5, .4), .22, (-.5, -1, -.1)), street_lamp=(l.street_lamp, (-.45, -1, .0), (.62, .5, .925), .20, (-.35, -1, -.12)), bollard=(l.bollard, (-.5, -1, .35), (.5, .3, .14), .5, (-.5, -1, .4)), exchange=(l.exchange, (-.35, -1, .05), (.5, 0, .58), .28, (-.4, -1, -.25)))
@@ -54,6 +57,7 @@ for n, (fn, hd, ct, cd, cdir) in P.items():
     if HI:      # product-photo set: long strips each side for clean metal reflections, big overhead card, rim behind
         q((-3.0, -1.0, 1.5), 74, 4300, .9, 4.2); q((3.0, -.5, 1.5), 50, 4300, .6, 4.2); q((-.3, -.7, 3.6), 88, 4300, 4.0, 2.2); q((.8, 2.8, 2.2), 64, 4300, 3.4, .7); q((-1.2, -3.6, 1.0), 26, 4300, 2.6, 1.6)
     else: q((-2.6, -1.8, 2.6), 62, 4600, 2.4, 2.4); q((3.2, -1.0, 1.4), 20, 5200, .9, 3.2); q((.6, 2.4, 2.8), 44, 4300, 3.0, .8)
+    if HI and n == 'revolving_door': [k.light('m', 'SPOT', (.62*math.cos(a_), .62*math.sin(a_), 2.48), 130, 3600, aim=(.62*math.cos(a_), .62*math.sin(a_), 0), size=.04, angle=120, blend=.8) for a_ in [math.pi/4+i_*math.pi/2 for i_ in range(4)]]
     w = S.world.node_tree.nodes['Background']; w.inputs[0].default_value = (.5, .55, .62, 1); w.inputs[1].default_value = .22; S.view_settings.exposure = .55 if HI else 0
     S.render.resolution_x, S.render.resolution_y = res, int(res*.8); S.cycles.samples = spp; S.cycles.use_denoising = True; S.cycles.max_bounces = 10; S.view_settings.look = 'AgX - Medium High Contrast' if HI else 'None'; S.render.image_settings.file_format = 'PNG'
     cam = k.camera((0, 0, 0), (0, 1, 0), 70); cam.data.clip_start = .001; fov = cam.data.angle; f2 = math.atan(math.tan(fov/2)*.8)
