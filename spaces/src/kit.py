@@ -1,0 +1,256 @@
+"""Shared kit for the demo spaces: modelling helpers, materials, lights, light baking and web export.
+Units are metres, Z up. Every prop is a Prop: parts are added in local space, then placed any number of times."""
+import bpy, bmesh, math, os, json, ctypes, subprocess, time
+import numpy as np
+from mathutils import Vector as V, Matrix as M, Euler
+PI = math.pi
+HERE = os.path.dirname(os.path.abspath(__file__)); TEX = os.path.join(HERE, '..', 'tex')
+
+# name: colour (sRGB hex), rough, metal, and optionally map / normal / rough map, m = metres per tile, glow = emission strength + light group
+MATS = {
+ 'concrete':   dict(c='ffffff', r=1, map='concrete', rm='concrete_r', m=3.2, floor=1),
+ 'terrazzo':   dict(c='ffffff', r=1, map='terrazzo', rm='terrazzo_r', m=1.5, floor=1),
+ 'plaster':    dict(c='f4efe6', r=.9, map='plaster', n='plaster_n', m=2.4),
+ 'plasterdark':dict(c='4a4743', r=.9, map='plaster', n='plaster_n', m=2.4),
+ 'white':      dict(c='e9e6df', r=.85),
+ 'ceildark':   dict(c='2b2b2d', r=.9),
+ 'felt':       dict(c='0e0d0d', r=1),
+ 'limestone':  dict(c='fffaf2', r=.45, map='limestone', n='limestone_n', m=2.2),
+ 'darkstone':  dict(c='ffffff', r=.16, map='darkstone', m=1.5),
+ 'walnut':     dict(c='ffffff', r=.42, map='walnut', n='walnut_n', m=1.1),
+ 'oak':        dict(c='ffffff', r=.5, map='oak', n='oak_n', m=1.1),
+ 'cedar':      dict(c='e2a27c', r=.55, map='oak', n='oak_n', m=1.1),
+ 'blacksteel': dict(c='17171a', r=.42, metal=.6),
+ 'bronze':     dict(c='5a4637', r=.36, metal=1, n='brushed_n', m=.8),
+ 'darkbronze': dict(c='2c2521', r=.4, metal=.9),
+ 'brass':      dict(c='c99a52', r=.26, metal=1, n='brushed_n', m=.5),
+ 'alu':        dict(c='c9cacc', r=1, metal=1, n='brushed_n', rm='brushed_r', m=.35),
+ 'chrome':     dict(c='e6e6e8', r=.08, metal=1),
+ 'copper':     dict(c='c27a55', r=.25, metal=1),
+ 'blackgloss': dict(c='0b0b0c', r=.07),
+ 'blackmatte': dict(c='141415', r=.6),
+ 'rubber':     dict(c='101010', r=.8),
+ 'cone':       dict(c='1e1f22', r=.55),
+ 'conetan':    dict(c='b08a55', r=.5),
+ 'whitegloss': dict(c='eceae4', r=.14),
+ 'greengloss': dict(c='1f3a30', r=.14),
+ 'perf':       dict(c='3a3a3c', r=.5, metal=.7, map='perf', m=.08),
+ 'vinyl':      dict(c='0c0c0d', r=.22),
+ 'fabric':     dict(c='8b8f92', r=.95, map='fabric', n='fabric_n', m=.22),
+ 'fabricdark': dict(c='3c4146', r=.95, map='fabric', n='fabric_n', m=.22),
+ 'grille':     dict(c='2a2b2d', r=.95, map='fabric', n='fabric_n', m=.12),
+ 'leather':    dict(c='7a4526', r=.42, map='leather', n='leather_n', m=.7),
+ 'leatherblk': dict(c='1b1a1a', r=.4, map='leather', n='leather_n', m=.5),
+ 'rug':        dict(c='c9ccd2', r=1, map='rug', n='rug_n', m=2.6),
+ 'rugwarm':    dict(c='b98f76', r=1, map='rug', n='rug_n', m=2.2),
+ 'sleeves':    dict(c='ffffff', r=.38, map='sleeves', uv='own'),
+ 'paper':      dict(c='d8d2c4', r=.8),
+ 'leaf':       dict(c='ffffff', r=.42, map='leaf', uv='own', double=1),
+ 'bark':       dict(c='5b4a3b', r=.9),
+ 'soil':       dict(c='2a211b', r=1),
+ 'ceramic':    dict(c='cfc7ba', r=.35),
+ 'glass':      dict(c='dfe9e6', r=.03, glass=.06),
+ 'glassedge':  dict(c='4f8a78', r=.1, glass=.55),
+ 'tube':       dict(c='fff3e4', r=.03, glass=.10),
+ 'meshpanel':  dict(c='8a6a4c', r=.4, metal=.8, glass=.35),
+ 'bulb':       dict(c='ffe3b8', glow=(9, 'main')),
+ 'led':        dict(c='ffd9a6', glow=(7, 'accent')),
+ 'ledcool':    dict(c='fff1dc', glow=(8, 'main')),
+ 'filament':   dict(c='ff8a33', glow=(14, 'accent')),
+ 'halo':       dict(c='ffcf96', glow=(5, 'accent')),
+ 'screen':     dict(c='bcd4e6', glow=(1.2, 'main')),
+ 'indicator':  dict(c='8fd0ff', glow=(4, 'accent')),
+ 'street':     dict(c='ffffff', day='street_day', night='street_night', uv='own'),
+ 'tower':      dict(c='ffffff', day='tower_day', night='tower_night', uv='own'),
+ 'asphalt':    dict(c='4b4c4e', r=.9),
+ 'paving':     dict(c='8f8c86', r=.9),
+}
+def lin(h): a = np.array([int(h[i:i+2], 16) for i in (0, 2, 4)])/255; return tuple(np.where(a <= .04045, a/12.92, ((a+.055)/1.055)**2.4))
+def reset():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.view_settings.view_transform = 'AgX'
+    s.world = bpy.data.worlds.new('w'); s.world.use_nodes = True; s.world.node_tree.nodes['Background'].inputs[1].default_value = 0
+    Prop.all.clear(); LIGHTS.clear(); SOLID.clear()
+def img(name, data=False):
+    i = bpy.data.images.load(os.path.abspath(f'{TEX}/{name}.webp'), check_existing=True)
+    if data: i.colorspace_settings.name = 'Non-Color'
+    return i
+def mat(name):
+    m = bpy.data.materials.get(name)
+    if m: return m
+    d = MATS[name]; m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; L = nt.links.new
+    col = (*lin(d['c']), 1); b.inputs['Base Color'].default_value = col; b.inputs['Roughness'].default_value = d.get('r', .5); b.inputs['Metallic'].default_value = d.get('metal', 0)
+    def t(n, data=False): x = nt.nodes.new('ShaderNodeTexImage'); x.image = img(n, data); return x
+    if 'map' in d:
+        x = t(d['map']); mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1
+        L(x.outputs[0], mx.inputs[6]); mx.inputs[7].default_value = col; L(mx.outputs[2], b.inputs['Base Color'])
+    if 'rm' in d: x = t(d['rm'], True); s = nt.nodes.new('ShaderNodeSeparateColor'); L(x.outputs[0], s.inputs[0]); L(s.outputs[1], b.inputs['Roughness'])
+    if 'n' in d: x = t(d['n'], True); n = nt.nodes.new('ShaderNodeNormalMap'); L(x.outputs[0], n.inputs['Color']); L(n.outputs[0], b.inputs['Normal'])
+    if 'glow' in d: b.inputs['Base Color'].default_value = (0, 0, 0, 1); b.inputs['Emission Color'].default_value = col; b.inputs['Emission Strength'].default_value = d['glow'][0]
+    if 'day' in d: b.inputs['Base Color'].default_value = (0, 0, 0, 1); x = t(d['day']); L(x.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 1
+    if 'glass' in d:       # thin glass: mostly passes straight through, so light bakes stay clean
+        tr = nt.nodes.new('ShaderNodeBsdfTransparent'); mx = nt.nodes.new('ShaderNodeMixShader'); mx.inputs[0].default_value = d['glass']; c = np.array(lin(d['c'])); tr.inputs[0].default_value = (*(c**.15), 1)
+        L(tr.outputs[0], mx.inputs[1]); L(b.outputs[0], mx.inputs[2]); L(mx.outputs[0], nt.nodes['Material Output'].inputs[0])
+    return m
+
+LIGHTS = []; SOLID = []
+class Prop:
+    all = {}
+    def __init__(s, name, bake='vertex'): s.name = name; s.bm = bmesh.new(); s.uv = s.bm.loops.layers.uv.new('UV0'); s.slots = []; s.bake = bake; s.mesh = None; s.places = []; Prop.all[name] = s
+    def _slot(s, m):
+        if m not in s.slots: s.slots.append(m)
+        return s.slots.index(m)
+    def add(s, bm, m, at=(0, 0, 0), rot=(0, 0, 0), grain='z', uvs=None, smooth=True, fix=True):
+        """merge a temp bmesh in. Box-projects UVs in metres with the grain (V axis) along the given local axis"""
+        if fix: bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        k = MATS[m].get('m', 1); i = s._slot(m); T = M.Translation(V(at)) @ Euler(rot).to_matrix().to_4x4()
+        off = V((math.sin(len(s.bm.faces)*1.7)*3.1, math.cos(len(s.bm.faces)*2.3)*2.7)) if grain != 'fix' else V((0, 0))
+        src = bm.loops.layers.uv.get('own'); vm = {v: s.bm.verts.new(T @ v.co) for v in bm.verts}
+        ax = {'x': 0, 'y': 1, 'z': 2, 'fix': 1}[grain]
+        for f in bm.faces:
+            try: nf = s.bm.faces.new([vm[v] for v in f.verts])
+            except ValueError: continue
+            nf.material_index = i; nf.smooth = smooth; n = f.normal; a = max(range(3), key=lambda q: abs(n[q]))
+            o = [q for q in range(3) if q != a]; v_ = ax if ax in o else o[1]; u_ = o[0] if o[1] == v_ else o[1]
+            for l, nl in zip(f.loops, nf.loops): nl[s.uv].uv = l[src].uv if src else V((l.vert.co[u_]/k, l.vert.co[v_]/k))+off
+        bm.free(); return s
+    def box(s, m, size, at, bevel=.003, seg=1, rot=(0, 0, 0), grain='z', taper=None, sub=0):
+        """size x,y,z centred on at"""
+        bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
+        for v in bm.verts:
+            v.co = V((v.co.x*size[0], v.co.y*size[1], v.co.z*size[2]))
+            if taper and v.co.z < 0: v.co.x *= taper; v.co.y *= taper
+        if sub:
+            for a in range(3):
+                n = int(size[a]/sub)
+                for j in range(1, n): bmesh.ops.bisect_plane(bm, geom=bm.verts[:]+bm.edges[:]+bm.faces[:], plane_co=V([(-size[a]/2+size[a]*j/n) if q == a else 0 for q in range(3)]), plane_no=V([1 if q == a else 0 for q in range(3)]))
+        if bevel: bmesh.ops.bevel(bm, geom=[e for e in bm.edges if e.calc_face_angle(0) > .5], offset=min(bevel, min(size)*.45), segments=seg, affect='EDGES', profile=.5)
+        return s.add(bm, m, at, rot, grain)
+    def b2(s, m, lo, hi, **k): return s.box(m, [hi[i]-lo[i] for i in range(3)], [(hi[i]+lo[i])/2 for i in range(3)], **k)
+    def lathe(s, m, prof, at=(0, 0, 0), rot=(0, 0, 0), n=24, grain='z', cap=True):
+        """prof: list of (radius, z)"""
+        bm = bmesh.new(); rings = []
+        for r, z in prof: rings.append([bm.verts.new((0, 0, z))] if r < 1e-6 else [bm.verts.new((r*math.cos(2*PI*i/n), r*math.sin(2*PI*i/n), z)) for i in range(n)])
+        for a, b in zip(rings, rings[1:]):
+            for i in range(n):
+                j = (i+1) % n
+                q = [a[0], b[i], b[j]] if len(a) == 1 else [a[i], a[j], b[0]] if len(b) == 1 else [a[i], a[j], b[j], b[i]]
+                if len(a)+len(b) > 2: bm.faces.new(q)
+        if cap:
+            for r in (rings[0], rings[-1]):
+                if len(r) > 2: bm.faces.new(r)
+        return s.add(bm, m, at, rot, grain)
+    def cyl(s, m, r, h, at, rot=(0, 0, 0), n=24, bevel=.0015, r2=None, grain='z'):
+        """base at `at`, going up h"""
+        r2 = r if r2 is None else r2; b = min(bevel, r*.4, h*.4) if bevel else 0
+        return s.lathe(m, [(r-b, 0), (r, b), (r2, h-b), (r2-b, h)] if b else [(r, 0), (r2, h)], at, rot, n, grain)
+    def tube(s, m, pts, r, n=10, at=(0, 0, 0), rot=(0, 0, 0), closed=False, cap=True):
+        bm = bmesh.new(); pts = [V(p) for p in pts]; rings = []; N = len(pts); up = None
+        for i, p in enumerate(pts):
+            t = ((pts[(i+1) % N] if closed or i < N-1 else p)-(pts[i-1] if closed or i > 0 else p)).normalized()
+            if up is None: up = t.orthogonal().normalized()
+            up = (up-t*up.dot(t)).normalized(); sd = t.cross(up); rr = r[i] if isinstance(r, (list, tuple)) else r
+            rings.append([bm.verts.new(p+(up*math.cos(2*PI*j/n)+sd*math.sin(2*PI*j/n))*rr) for j in range(n)])
+        for a, b in list(zip(rings, rings[1:]))+([(rings[-1], rings[0])] if closed else []):
+            for j in range(n): bm.faces.new([a[j], a[(j+1) % n], b[(j+1) % n], b[j]])
+        if cap and not closed: bm.faces.new(rings[0]); bm.faces.new(rings[-1])
+        return s.add(bm, m, at, rot)
+    def torus(s, m, R, r, at, rot=(0, 0, 0), n=28, k=8, sq=1): return s.tube(m, [(R*math.cos(2*PI*i/n), R*sq*math.sin(2*PI*i/n), 0) for i in range(n)], r, k, at, rot, closed=True)
+    def cushion(s, m, size, at, rot=(0, 0, 0), puff=.03, edge=.045, n=10, piping=None):
+        """soft box: rounded edges with crowned faces"""
+        bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=n, use_grid_fill=True); h = V(size)/2; e = min(edge, min(h)*.98)
+        for v in bm.verts:
+            u = v.co*2; w = V([math.copysign(abs(q)**.8, q) for q in u]); p = V((w.x*h.x, w.y*h.y, w.z*h.z)); c = V([max(-(h[i]-e), min(h[i]-e, p[i])) for i in range(3)]); d = p-c
+            if d.length > 1e-9: p = c+d.normalized()*min(e, max(abs(d.x), abs(d.y), abs(d.z)))
+            a = max(range(3), key=lambda q: abs(u[q])); o = [q for q in range(3) if q != a]; p[a] += math.copysign(puff*(1-u[o[0]]**2)*(1-u[o[1]]**2), u[a]); v.co = p
+        s.add(bm, m, at, rot)
+        if piping:
+            r = .005; z = h.z-e*.35; q = []; 
+            for cx, cy, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
+                for j in range(5): a = math.radians(a0+j*22.5); q.append((cx*(h.x-e)+math.cos(a)*e*.96, cy*(h.y-e)+math.sin(a)*e*.96, z))
+            s.tube(piping, q, r, 6, at, rot, closed=True)
+        return s
+    def quad(s, m, p, uv=((0, 0), (1, 0), (1, 1), (0, 1))):
+        """4 corners counter-clockwise seen from the front, own UVs"""
+        bm = bmesh.new(); l = bm.loops.layers.uv.new('own'); f = bm.faces.new([bm.verts.new(q) for q in p])
+        for a, b in zip(f.loops, uv): a[l].uv = b
+        return s.add(bm, m, smooth=False, fix=False)
+    def put(s, at=(0, 0, 0), rz=0, scale=1, rot=None): s.places.append((tuple(at), rot or (0, 0, rz), scale)); return s
+    def build(s):
+        if s.mesh: return s.mesh
+        me = bpy.data.meshes.new(s.name); s.bm.to_mesh(me); s.bm.free()
+        for m in s.slots: me.materials.append(mat(m))
+        o = bpy.data.objects.new(s.name+'_src', me); bpy.context.scene.collection.objects.link(o)
+        me.set_sharp_from_angle(angle=math.radians(50)); w = o.modifiers.new('w', 'WEIGHTED_NORMAL'); w.keep_sharp = True; w.weight = 60
+        dg = bpy.context.evaluated_depsgraph_get(); s.mesh = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); s.mesh.name = s.name
+        bpy.data.objects.remove(o); return s.mesh
+def solid(x0, y0, x1, y1): SOLID.append([round(v, 3) for v in (min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1))])
+def kelvin(t):
+    t = t*1.25/100; r = 1   # x1.25: the camera is white-balanced for warm interiors
+    r = 1 if t <= 66 else 1.29294*(t-60)**-.1332; g = (.39008*math.log(t)-.63184) if t <= 66 else 1.12989*(t-60)**-.0755; b = 1 if t >= 66 else 0 if t <= 19 else .54321*math.log(t-10)-1.19625
+    return tuple(max(0, min(1, v))**2.2 for v in (r, g, b))
+def light(group, kind, at, power, k=3000, aim=None, size=.05, size2=None, angle=40, blend=.5, rot=None):
+    d = bpy.data.lights.new('L', kind); d.energy = power; d.color = kelvin(k); o = bpy.data.objects.new('L', d); o.location = at
+    if kind == 'AREA':
+        d.size = size
+        if size2: d.shape = 'RECTANGLE'; d.size_y = size2
+    elif kind == 'SPOT': d.spot_size = math.radians(angle); d.spot_blend = blend; d.shadow_soft_size = size
+    elif kind == 'POINT': d.shadow_soft_size = size
+    if aim is not None: o.rotation_euler = (V(aim)-V(at)).to_track_quat('-Z', 'Y').to_euler()
+    if rot: o.rotation_euler = rot
+    o.visible_camera = False; o.visible_glossy = kind == 'AREA'
+    bpy.context.scene.collection.objects.link(o); LIGHTS.append((group, o)); return o
+
+# ---------- assemble, bake, export ----------
+def assemble():
+    """returns merged objects: one per (bake kind), placements baked in"""
+    groups = {}
+    for p in Prop.all.values():
+        if not p.places: continue
+        me = p.build()
+        for at, r, sc in p.places:
+            o = bpy.data.objects.new(p.name, me); o.matrix_world = M.Translation(V(at)) @ Euler(r).to_matrix().to_4x4() @ M.Scale(sc, 4); bpy.context.scene.collection.objects.link(o); groups.setdefault(p.bake, []).append(o)
+    out = {}
+    for k, obs in groups.items():
+        for o in obs: o.data = o.data.copy()
+        bpy.ops.object.select_all(action='DESELECT')
+        for o in obs: o.select_set(True)
+        bpy.context.view_layer.objects.active = obs[0]; bpy.ops.object.join(); j = bpy.context.view_layer.objects.active; bpy.ops.object.transform_apply(); j.name = k; out[k] = j
+    return out
+def set_group(g, groups):
+    """light only one group: lamps, glowing materials, sky"""
+    for a, o in LIGHTS: o.hide_render = a != g
+    for n, d in MATS.items():
+        m = bpy.data.materials.get(n)
+        if not m: continue
+        b = m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength']
+        if 'glow' in d: b.default_value = d['glow'][0]*(1 if d['glow'][1] == g else 0)
+        if 'day' in d: b.default_value = groups['sky'][3] if g == 'day' else 0
+    sky = groups['sky']; bg = bpy.context.scene.world.node_tree.nodes['Background']; bg.inputs[0].default_value = (*sky[:3], 1); bg.inputs[1].default_value = sky[3] if g == 'day' else 0
+_oidn = None
+def denoise(a, hdr=True):
+    global _oidn
+    if _oidn is None:
+        import glob, sysconfig; d = sysconfig.get_paths()['platlib']+'/bpy/lib'; _oidn = L = ctypes.CDLL(glob.glob(d+'/libOpenImageDenoise.so*')[0]); P = ctypes.c_void_p; Z = ctypes.c_size_t
+        L.oidnNewDevice.restype = P; L.oidnNewDevice.argtypes = [ctypes.c_int]; L.oidnCommitDevice.argtypes = [P]; L.oidnNewFilter.restype = P; L.oidnNewFilter.argtypes = [P, ctypes.c_char_p]
+        L.oidnSetSharedFilterImage.argtypes = [P, ctypes.c_char_p, P, ctypes.c_int, Z, Z, Z, Z, Z]; L.oidnSetFilterBool.argtypes = [P, ctypes.c_char_p, ctypes.c_bool]; L.oidnCommitFilter.argtypes = L.oidnExecuteFilter.argtypes = [P]; L.oidnGetDeviceError.argtypes = [P, ctypes.POINTER(ctypes.c_char_p)]
+        L.dev = L.oidnNewDevice(1); L.oidnCommitDevice(L.dev)
+    L = _oidn; a = np.ascontiguousarray(a[..., :3], dtype=np.float32); o = np.zeros_like(a); h, w, _ = a.shape; f = L.oidnNewFilter(L.dev, b'RT')
+    L.oidnSetSharedFilterImage(f, b'color', a.ctypes.data, 3, w, h, 0, 0, 0); L.oidnSetSharedFilterImage(f, b'output', o.ctypes.data, 3, w, h, 0, 0, 0); L.oidnSetFilterBool(f, b'hdr', hdr); L.oidnCommitFilter(f); L.oidnExecuteFilter(f)
+    e = ctypes.c_char_p(); 
+    if L.oidnGetDeviceError(L.dev, ctypes.byref(e)): raise RuntimeError(e.value)
+    return o
+def s_enc(x): x = np.clip(x, 0, 1); return np.where(x <= .0031308, x*12.92, 1.055*x**(1/2.4)-.055)
+def unwrap(o, size, margin=3):
+    me = o.data; me.uv_layers.new(name='LM'); me.uv_layers.active = me.uv_layers['LM']; bpy.context.view_layer.objects.active = o
+    bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0, area_weight=0, correct_aspect=False, scale_to_bounds=False)
+    bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(rotate=True, margin_method='FRACTION', margin=margin/size, shape_method='AABB'); bpy.ops.object.mode_set(mode='OBJECT')
+def text(p, m, s, size, at, rot=(0, 0, 0), depth=.02, font='/usr/share/fonts/opentype/inter/InterDisplay-Medium.otf', space=1.0):
+    c = bpy.data.curves.new('t', 'FONT'); c.body = s; c.size = size; c.extrude = depth/2; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.space_character = space; c.resolution_u = 3; c.font = bpy.data.fonts.load(font, check_existing=True)
+    o = bpy.data.objects.new('t', c); bpy.context.scene.collection.objects.link(o); dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); bpy.data.objects.remove(o)
+    bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    for l in list(bm.loops.layers.uv): bm.loops.layers.uv.remove(l)
+    p.add(bm, m, at, rot)
+def camera(at, aim, lens=18):
+    c = bpy.data.cameras.new('c'); c.lens = lens; o = bpy.data.objects.new('c', c); o.location = at; o.rotation_euler = (V(aim)-V(at)).to_track_quat('-Z', 'Y').to_euler(); bpy.context.scene.collection.objects.link(o); bpy.context.scene.camera = o; return o
