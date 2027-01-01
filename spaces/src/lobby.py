@@ -2,8 +2,8 @@
 from props_lobby import *
 W, D, H = 12.0, 16.0, 9.0
 NAME = 'lobby'; PROBE = (6.0, 7.5, 2.6); BOX = ((0, 0, 0), (W, D, H)); SKY = (.62, .76, 1.0, 2.6); SIZE = 2048
-VIEWS = [dict(name='Lobby', at=(5.3, .8, 1.6), aim=(6.1, 16, 3.5)), dict(name='Broad Street', at=(6.2, 6.0, 1.6), aim=(-12, 6.6, 5.2)), dict(name='Reception', at=(3.9, 10.4, 1.6), aim=(6.6, 15.2, 1.7)), dict(name='Seating', at=(3.1, 1.9, 1.5), aim=(8.6, 5.9, .7)),
-         dict(name='Ceiling', at=(7.6, 3.2, 1.6), aim=(5.4, 11.0, 8.6)), dict(name='Elevators', at=(7.6, 8.4, 1.6), aim=(12, 12.2, 1.9)), dict(name='Revolving door', at=(4.3, 7.6, 1.6), aim=(-.2, 10.8, 1.7)), dict(name='From the desk', at=(8.2, 14.3, 1.6), aim=(2.2, 1.5, 2.6))]
+VIEWS = [dict(name='Lobby', at=(5.3, .8, 1.6), aim=(6.1, 16, 3.5)), dict(name='Broad Street', at=(7.9, 7.7, 1.6), aim=(-12, 7.2, 8.6)), dict(name='Reception', at=(3.9, 10.4, 1.6), aim=(6.6, 15.2, 1.7)), dict(name='Seating', at=(3.1, 1.9, 1.5), aim=(8.6, 5.9, .7)),
+         dict(name='Ceiling', at=(7.6, 3.2, 1.6), aim=(5.4, 11.0, 8.6)), dict(name='Elevators', at=(7.6, 8.4, 1.6), aim=(12, 12.2, 1.9)), dict(name='Revolving door', at=(4.3, 7.6, 1.6), aim=(-.2, 10.8, 1.7)), dict(name='From the desk', at=(8.9, 13.4, 1.6), aim=(2.6, 1.5, 2.7))]
 def build():
     r = Prop('room', 'atlas'); g = .002
     r.b2('felt', (-.2, -.1, -.06), (15.2, D+5.2, -.014), bevel=0)

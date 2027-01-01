@@ -45,7 +45,7 @@ export async function start(base, cfg) {
           #endif
           irradiance+=lmv*PI;
           float occ=clamp(pow(lb/max(eb,1e-4),.6)*1.15,.12,1.25);occ=mix(occ,clamp(occ*1.5,.45,1.9),metalnessFactor);
-          vec3 sp=getIBLRadiance(geometryViewDir,geometryNormal,${d.glass ? '.2)*.7' : 'material.roughness)*occ'};
+          vec3 sp=getIBLRadiance(geometryViewDir,geometryNormal,${d.glass ? '.35)*.4' : 'material.roughness)*occ'};
           ${d.floor ? `if(uRf>0.){vec4 rc=uRfM*vec4(vWP,1.);vec2 ru=rc.xy/rc.w;ru+=(geometryNormal-nonPerturbedNormal).xy*.05;float L=material.roughness*material.roughness*26.;L=clamp(L,0.,6.);float o=exp2(L)*.0011;
             vec3 pr=textureLod(tRf,ru,L).rgb*.36+(textureLod(tRf,ru+vec2(o,o*.6),L).rgb+textureLod(tRf,ru+vec2(-o,-o*.6),L).rgb+textureLod(tRf,ru+vec2(o*.6,-o),L).rgb+textureLod(tRf,ru+vec2(-o*.6,o),L).rgb)*.16;sp=mix(sp,pr,uRf);}` : ''}
           radiance+=sp;`);
