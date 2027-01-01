@@ -112,18 +112,18 @@ def bollard(name='bollard'):
 def exchange(name='exchange'):
     """New York Stock Exchange front, 18 Broad Street, from published dimensions: 42 m wide, 48 m high, two-storey podium,
     six 16 m fluted columns 1.7 m across between flat pilasters, 33.5 m pediment about 30 m up. Local: front faces -Y, x is along the street."""
-    p = Prop(name); W = 42; m = 'marble'; g = 'granite'; zp = 9.0; zc = zp+16; B = dict(bevel=.05)
+    p = Prop(name); W = 42; hi = __import__('kit').HI; m, g, mw, dg, db = ('marblec', 'granitew', 'marblew', 'winglass', 'castblack') if hi else ('marble', 'granite', 'marble', dg, 'darkbronze'); zp = 9.0; zc = zp+16; B = dict(bevel=.05)
     p.b2(g, (-W/2, .6, 0), (W/2, 2, zp), bevel=0, sub=1.6); p.b2(g, (-W/2-.15, -.35, 0), (W/2+.15, .8, 1.1), sub=2, **B); p.b2(g, (-W/2-.2, -.55, zp-.55), (W/2+.2, .9, zp), sub=2, **B); p.b2(g, (-W/2-.05, -.15, 4.15), (W/2+.05, .7, 4.55), sub=2, **B)
     n = 7; bw = 33.0/n
     for i in range(n+1): x = -16.5+i*bw; p.b2(g, (x-1.05, -.05, 1.1), (x+1.05, .7, zp-.55), bevel=.05, sub=1.3)
     for s in (-1, 1): p.b2(g, (min(s*17.5, s*21), -.05, 1.1), (max(s*17.5, s*21), .7, zp-.55), bevel=.05, sub=1.3)
     for i in range(n):
-        x = -16.5+(i+.5)*bw; p.b2('darkglass', (x-1.3, .35, .1), (x+1.3, .5, 3.9), bevel=0); p.b2('nightwin', (x-1.15, .33, .3), (x+1.15, .345, 3.6), bevel=0) if i % 2 else 0; [p.b2('darkbronze', (x+o-.05, .22, .1), (x+o+.05, .4, 3.9), bevel=.01) for o in (-1.25, -.42, .42, 1.25)]; p.b2('darkbronze', (x-1.3, .22, 2.9), (x+1.3, .4, 3.05), bevel=.01)
-        p.b2('darkglass', (x-1.25, .38, 4.9), (x+1.25, .5, 7.2), bevel=0); p.cyl('darkglass', 1.25, .12, (x, .5, 7.1), (PI/2, 0, 0), 28, 0); p.tube(g, [(x+1.38*math.cos(a), .12, 7.05+1.38*math.sin(a)) for a in [PI*q/16 for q in range(17)]], .17, 6); [p.b2('darkbronze', (x+o-.04, .25, 4.9), (x+o+.04, .4, 8.1), bevel=.01) for o in (-.45, .45)]; p.b2(g, (x-1.6, -.75, 4.55), (x+1.6, .4, 4.75), **B); [p.cyl(g, .07, .7, (x-1.45+q*.26, -.62, 4.75), n=8, bevel=0) for q in range(12)]; p.b2(g, (x-1.6, -.72, 5.42), (x+1.6, -.5, 5.55), bevel=.02)
+        x = -16.5+(i+.5)*bw; p.b2(dg, (x-1.3, .35, .1), (x+1.3, .5, 3.9), bevel=0); p.b2('nightwin', (x-1.15, .33, .3), (x+1.15, .345, 3.6), bevel=0) if i % 2 else 0; [p.b2(db, (x+o-.05, .22, .1), (x+o+.05, .4, 3.9), bevel=.01) for o in (-1.25, -.42, .42, 1.25)]; p.b2(db, (x-1.3, .22, 2.9), (x+1.3, .4, 3.05), bevel=.01)
+        p.b2(dg, (x-1.25, .38, 4.9), (x+1.25, .5, 7.2), bevel=0); p.cyl(dg, 1.25, .12, (x, .5, 7.1), (PI/2, 0, 0), 28, 0); p.tube(g, [(x+1.38*math.cos(a), .12, 7.05+1.38*math.sin(a)) for a in [PI*q/16 for q in range(17)]], .17, 6); [p.b2(db, (x+o-.04, .25, 4.9), (x+o+.04, .4, 8.1), bevel=.01) for o in (-.45, .45)]; p.b2(g, (x-1.6, -.75, 4.55), (x+1.6, .4, 4.75), **B); [p.cyl(g, .07, .7, (x-1.45+q*.26, -.62, 4.75), n=8, bevel=0) for q in range(12)]; p.b2(g, (x-1.6, -.72, 5.42), (x+1.6, -.5, 5.55), bevel=.02)
     # colonnade: glass wall behind, six fluted columns, pilasters
-    p.b2('darkglass', (-15.6, 2.6, zp), (15.6, 2.8, zc), bevel=0, sub=2.5)
-    for i in range(25): x = -15.6+i*1.3; p.b2('darkbronze', (x-.06, 2.35, zp), (x+.06, 2.6, zc), bevel=.01)
-    for z in (11.2, 13.6, 16, 18.4, 20.8, 23.2): p.b2('darkbronze', (-15.6, 2.38, z-.08), (15.6, 2.6, z+.08), bevel=.01)
+    p.b2(dg, (-15.6, 2.6, zp), (15.6, 2.8, zc), bevel=0, sub=2.5)
+    for i in range(25): x = -15.6+i*1.3; p.b2(db, (x-.06, 2.35, zp), (x+.06, 2.6, zc), bevel=.01)
+    for z in (11.2, 13.6, 16, 18.4, 20.8, 23.2): p.b2(db, (-15.6, 2.38, z-.08), (15.6, 2.6, z+.08), bevel=.01)
     p.b2(g, (-W/2, .6, zp-.02), (W/2, 2.7, zp+.02), bevel=0, sub=2); R = random.Random(3); [p.b2('nightwin', (-15.5+1.3*i, 2.57, z+.1), (-14.4+1.3*i, 2.59, z+2.2), bevel=0) for i in range(24) for z in (9.1, 11.2, 13.6, 16, 18.4, 20.8) if R.random() < .4]
     for i in range(6):
         x = -12.9+i*5.16; bm = bmesh.new(); k = 60; rings = []; prof = [(1.0, 0), (1.0, .2), (.99, 3), (.975, 6), (.94, 9.5), (.89, 12.5), (.86, 13.6)]
@@ -133,9 +133,9 @@ def exchange(name='exchange'):
         p.lathe(m, [(.74, 14.5), (.78, 14.6), (.76, 14.7), (.86, 15.0), (.80, 15.1), (1.0, 15.5), (1.16, 15.72)], (x, .85, zp), n=20, cap=False); p.b2(m, (x-1.15, -.30, zc-.28), (x+1.15, 2.0, zc), **B)
         if __import__('kit').HI: import props_hi; props_hi.capital(p, m, x, .85, zp); continue
         for a in range(8): an = a*PI/4+PI/8; p.box(m, (.34, .16, .62), (x+.98*math.cos(an), .85+.98*math.sin(an), zp+15.2), rot=(0, .25, an), bevel=.05); [p.torus(m, .17, .06, (x+sx*.98, .85+sy*.98, zp+15.5), (PI/2, 0, sx*sy*PI/4), 12, 6) for sx in (-1, 1) for sy in (-1, 1)] if a == 0 else 0
-    for s in (-1, 1): p.b2(m, (min(s*15.7, s*21), .0, zp), (max(s*15.7, s*21), 3, zc), bevel=.06, sub=.75); p.b2(m, (min(s*16.3, s*18.2), -.3, zp), (max(s*16.3, s*18.2), .1, zc), bevel=.05, sub=.8); p.b2('darkglass', (min(s*19, s*20.2), -.03, zp+2), (max(s*19, s*20.2), .02, zp+5), bevel=0); p.b2('darkglass', (min(s*19, s*20.2), -.03, zp+8), (max(s*19, s*20.2), .02, zp+11), bevel=0)
+    for s in (-1, 1): p.b2(mw, (min(s*15.7, s*21), .0, zp), (max(s*15.7, s*21), 3, zc), bevel=.06, sub=.75); p.b2(m, (min(s*16.3, s*18.2), -.3, zp), (max(s*16.3, s*18.2), .1, zc), bevel=.05, sub=.8); p.b2(dg, (min(s*19, s*20.2), -.03, zp+2), (max(s*19, s*20.2), .02, zp+5), bevel=0); p.b2(dg, (min(s*19, s*20.2), -.03, zp+8), (max(s*19, s*20.2), .02, zp+11), bevel=0)
     # entablature, dentils, pediment
-    p.b2(m, (-W/2, -.35, zc), (W/2, 3, zc+1.1), sub=2, **B); p.b2(m, (-W/2, -.25, zc+1.1), (W/2, 3, zc+2.9), sub=2, **B); text(p, 'darkbronze', 'NEW YORK STOCK EXCHANGE', 1.15, (0, -.30, zc+2.0), (PI/2, 0, 0), .1, space=1.15)
+    p.b2(m, (-W/2, -.35, zc), (W/2, 3, zc+1.1), sub=2, **B); p.b2(mw if 0 else m, (-W/2, -.25, zc+1.1), (W/2, 3, zc+2.9), sub=2, **B); text(p, 'darkbronze', 'NEW YORK STOCK EXCHANGE', 1.15, (0, -.30, zc+2.0), (PI/2, 0, 0), .1, space=1.15)
     for i in range(100): x = -20.8+i*.42; p.b2(m, (x-.12, -.75, zc+2.95), (x+.12, -.2, zc+3.3), bevel=0)
     p.b2(m, (-W/2-.3, -1.2, zc+3.3), (W/2+.3, 3, zc+3.95), sub=2, **B); z0 = zc+3.95; hw = 16.75; ph = 6.0; an = math.atan2(ph, hw); Ls = math.hypot(ph, hw)
     bm = bmesh.new(); v = [bm.verts.new(q) for q in ((-hw+1, .7, z0), (hw-1, .7, z0), (0, .7, z0+ph-.3))]; bm.faces.new(v); p.add(bm, m)
@@ -145,6 +145,6 @@ def exchange(name='exchange'):
         for i in range(11):      # pediment figures, simplified
             x = -12.5+i*2.5; H_ = max(.9, (1-abs(x)/hw)*ph*.80-.15); y = -.05; w_ = .26+.10*H_/3; lean = (R.uniform(-.1, .1))
             p.lathe(m, [(w_*1.5, 0), (w_*1.3, H_*.15), (w_*.95, H_*.42), (w_*1.15, H_*.66), (w_*1.05, H_*.78), (w_*.35, H_*.84)], (x, y, z0), (0, lean, 0), 12, cap=False); p.lathe(m, sphere_prof(H_*.085+.03, 6), (x+lean*H_*.9, y, z0+H_*.92), n=10, cap=False); p.tube(m, [(x-w_, y, z0+H_*.74), (x-w_*2.2, y-.1, z0+H_*.5), (x-w_*1.8, y-.3, z0+H_*.34)], w_*.33, 7); p.tube(m, [(x+w_, y, z0+H_*.74), (x+w_*2.3, y-.05, z0+H_*.62), (x+w_*2.7, y-.2, z0+H_*.86)], w_*.33, 7)
-    p.b2(m, (-W/2, 1.2, zc+3.9), (W/2, 4, 46.5), bevel=0, sub=2.5); p.b2(m, (-W/2-.3, .6, 46.5), (W/2+.3, 4, 47.2), sub=3, **B); p.b2(m, (-W/2, 1.0, 47.2), (W/2, 1.5, 48.2), sub=3, **B)
-    for i in range(13): x = -18+i*3; p.b2('darkglass', (x-.8, 1.12, 38.5), (x+.8, 1.22, 41.2), bevel=0); p.b2('darkglass', (x-.8, 1.12, 42.4), (x+.8, 1.22, 45), bevel=0)
+    p.b2(mw, (-W/2, 1.2, zc+3.9), (W/2, 4, 46.5), bevel=0, sub=2.5); p.b2(m, (-W/2-.3, .6, 46.5), (W/2+.3, 4, 47.2), sub=3, **B); p.b2(m, (-W/2, 1.0, 47.2), (W/2, 1.5, 48.2), sub=3, **B) if not hi else [p.b2(m, (-W/2, .95, a), (W/2, 1.5, b), sub=3, **B) for a, b in ((47.2, 47.35), (47.97, 48.2))]
+    for i in range(13): x = -18+i*3; p.b2(dg, (x-.8, 1.12, 38.5), (x+.8, 1.22, 41.2), bevel=0); p.b2(dg, (x-.8, 1.12, 42.4), (x+.8, 1.22, 45), bevel=0)
     return p

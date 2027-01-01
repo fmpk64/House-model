@@ -93,6 +93,18 @@ MATS.update({
 HIM.update({'glaze': dict(tex='micro', m=.10, n=1.2, t='ece7dd', rb=.06, coat=.8), 'kraft': dict(tex='paper', m=.10, n=.9, t='efe9dd'), 'tissue': dict(tex='paper', m=.08, n=.8, t='fbf9f5'), 'pages': dict(tex='paper', m=.10, n=.4, t='efe6d2'), 'rawclay': dict(tex='paper', m=.05, n=1, t='b79a7c'), 'soil': dict(tex='bark', m=.10, n=1.6, t='6a5444')})
 MATS.update({'frost': dict(c='fff1da', r=.07, glass=.42), 'frost2': dict(c='dcdcd8', r=.4), 'plastic_lt': dict(c='d9dadb', r=.5), 'pebA': dict(c='8d877d', r=.45), 'pebB': dict(c='55524e', r=.4)}); HIM.update({'plastic_lt': dict(tex='plastic', m=.055, n=.4, t='dcdddd'), 'petal': dict(tex='paper', m=.05, n=.5, t='fdf9f4', sss=.25)})
 GFX['sleeves'] = 'sleeves'
+MATS.update({'kraftcord': dict(c='d9cfbd', r=.85), 'conecap': dict(c='7d6038', r=.5)}); HIM.update({'kraftcord': dict(tex='paper', m=.04, n=1.3, t='dccfb8'), 'conecap': dict(tex='fabric', m=.05, n=.45, t='8a6637', rb=-.45, coat=.35)})
+MATS.update({'plastic_dk': dict(c='26272a', r=.5), 'sticky': dict(c='f2d65c', r=.9), 'inkblue': dict(c='23366f', r=.6), 'ledblue': dict(c='2f62c9', r=.4), 'cablejk': dict(c='1a1a1c', r=.5), 'cablegr': dict(c='b9bcc0', r=.5), 'keydark': dict(c='55595f', r=.5), 'keyacc': dict(c='d2603a', r=.5), 'deskpad': dict(c='2c2f33', r=.9), 'stitchgr': dict(c='6b7076', r=.9),
+ 'bronzepol': dict(c='a98a63', r=.16, metal=1), 'etched': dict(c='8d7350', r=.55, metal=.8), 'lanternon': dict(c='ffe0b0', glow=(2.6, 'accent')), 'lampblack': dict(c='121314', r=.4), 'signbrown': dict(c='5a3320', r=.4), 'signwhite': dict(c='eef0ee', r=.4), 'galv': dict(c='a9adb0', r=.4, metal=1),
+ 'bronzedirt': dict(c='7d6149', r=.5, metal=1), 'dkbronzedirt': dict(c='2c2521', r=.5, metal=.9), 'steeldirt': dict(c='9a9a98', r=.4, metal=1), 'grit': dict(c='4a443c', r=1), 'stickerA': dict(c='cfc9bb', r=.7), 'stickerB': dict(c='a8432f', r=.7)})
+HIM.update({'plastic_dk': dict(tex='plastic', m=.055, n=.6, t='26272a', rb=.03), 'sticky': dict(tex='paper', m=.1, n=.5, t='ffe169'), 'cablejk': dict(tex='plastic', m=.03, n=.3, t='18181a', rb=-.05), 'keydark': dict(tex='plastic', m=.055, n=.35, t='4d5157'), 'keyacc': dict(tex='plastic', m=.055, n=.35, t='cf5b36'), 'deskpad': dict(tex='fabric', m=.05, n=.5, t='4c5157'),
+ 'bronzepol': dict(tex='brushed', m=.2, n=.16, t='b3946c', metal=1, aniso=.5, rb=-.13), 'lampblack': dict(tex='powder', m=.16, n=.9, t='131415', rb=-.10, grime=dict(c='5d574c', amt=.50, z=(.0, .9), run=.35)), 'signbrown': dict(tex='micro', m=.4, n=.4, t='5b3220', rb=.25, grime=dict(c='6f675a', amt=.25, z=(-9, -8), run=.5)), 'galv': dict(tex='micro', m=.2, n=.6, t='a9adb0', metal=1, rb=.28),
+ 'bronzedirt': dict(tex='brushed', m=.2, n=.45, t='94816a', metal=1, aniso=.4, rb=.10, grime=dict(c='4b4338', amt=.95, z=(.0, .10), run=.5)), 'dkbronzedirt': dict(tex='powder', m=.09, n=.6, t='33291f', metal=.7, rb=-.06, grime=dict(c='8a8070', amt=.85, z=(.0, .42), run=.9, wear='8f6f48')), 'steeldirt': dict(tex='micro', m=.1, n=1, t='a5a4a0', metal=1, rb=.25, grime=dict(c='6b3f22', amt=.8, z=(-9, -8), run=1.))})
+_G = dict(c='5f594f', amt=.62, z=(-.2, 2.6), run=.75, s=20., ao=.030)
+MATS.update({'marblec': MATS['marble'], 'marblew': MATS['marble'], 'granitew': MATS['granite'], 'granitec': MATS['granite'], 'winglass': MATS['darkglass'], 'castblack': dict(c='15171a', r=.5), 'leadcoat': dict(c='b9b8b2', r=.6)})
+HIM.update({'marblec': dict(tex='marble', m=5.0, n=.7, t='f6f1e6', grime=_G), 'marblew': dict(tex='marble', m=6.5, n=.6, t='f6f1e6', blocks=(1.9, .78, .012), grime=_G), 'granitew': dict(tex='marble', m=2.4, n=1.1, t='cfc9be', rb=.08, blocks=(1.5, .62, .030), grime={**_G, 'amt': .72}), 'granitec': dict(tex='marble', m=2.4, n=1.1, t='d3cdc2', rb=.08, grime={**_G, 'amt': .72}),
+ 'winglass': dict(tex='none', t='0c1215', r=.025, warp=1), 'castblack': dict(tex='powder', m=.3, n=.5, t='15171a'), 'leadcoat': dict(tex='paper', m=.6, n=.8, t='c9c8c1', rb=-.25, grime={**_G, 'amt': .85, 's': 9., 'z': (-9, -8)})})
+HIM['lampblack'].update(t='0b0c0d', grime=dict(c='57524a', amt=.38, z=(.0, .7), run=.35, top=.25))
 def lin(h): a = np.array([int(h[i:i+2], 16) for i in (0, 2, 4)])/255; return tuple(np.where(a <= .04045, a/12.92, ((a+.055)/1.055)**2.4))
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -132,6 +144,31 @@ def himg(f, data=True):
     i = bpy.data.images.load(os.path.abspath(f'{TEXHI}/{f}.png'), check_existing=True)
     if data: i.colorspace_settings.name = 'Non-Color'
     return i
+def grime(nt, b, g):
+    """street dirt over a finished material: splash zone near the ground, dust on upward faces, packed corners, rain runs; optional rubbed edges"""
+    N = nt.nodes.new; L = nt.links.new; S = g.get('s', 1.)
+    def mth(op, a, c=None, cl=False):
+        x = N('ShaderNodeMath'); x.operation = op; x.use_clamp = cl
+        for i, q in enumerate((a, c)):
+            if q is None: continue
+            if isinstance(q, (int, float)): x.inputs[i].default_value = q
+            else: L(q, x.inputs[i])
+        return x.outputs[0]
+    def rng(a, lo, hi, o0=0, o1=1): x = N('ShaderNodeMapRange'); x.interpolation_type = 'SMOOTHSTEP'; L(a, x.inputs[0]); [setattr(x.inputs[i+1], 'default_value', q) for i, q in enumerate((lo, hi, o0, o1))]; return x.outputs[0]
+    geo = N('ShaderNodeNewGeometry'); pos = geo.outputs['Position']; sp = N('ShaderNodeSeparateXYZ'); L(pos, sp.inputs[0]); sn = N('ShaderNodeSeparateXYZ'); L(geo.outputs['Normal'], sn.inputs[0])
+    def nz(scale, sc=(1, 1, 1), det=6, ro=.6): mp = N('ShaderNodeMapping'); L(pos, mp.inputs[0]); mp.inputs['Scale'].default_value = tuple(q*scale/S for q in sc); t = N('ShaderNodeTexNoise'); t.inputs['Scale'].default_value = 1; t.inputs['Detail'].default_value = det; t.inputs['Roughness'].default_value = ro; L(mp.outputs[0], t.inputs['Vector']); return t.outputs[0]
+    blot = nz(9); fine = nz(70, det=8, ro=.7); runs = nz(26, (1, 1, .05), 5)
+    low = rng(mth('ADD', sp.outputs[2], mth('MULTIPLY', mth('SUBTRACT', blot, .5), (g['z'][1]-g['z'][0])*1.6)), g['z'][0], g['z'][1], 1, 0); top = mth('MULTIPLY', rng(sn.outputs[2], .55, .95), g.get('top', .55))
+    ao = N('ShaderNodeAmbientOcclusion'); ao.samples = 6; ao.inputs['Distance'].default_value = g.get('ao', .035)*S; cav = rng(ao.outputs['AO'], .45, .85, .9, 0)
+    run = mth('MULTIPLY', rng(runs, .54, .72), mth('MULTIPLY', rng(blot, .35, .62), g.get('run', .5))); f = mth('MAXIMUM', mth('MAXIMUM', low, top), mth('MAXIMUM', cav, run)); f = mth('MULTIPLY', mth('MULTIPLY', f, rng(fine, .30, .62, .35, 1)), g['amt'], True)
+    def over(sock, val, fac, colr=False):
+        m = N('ShaderNodeMix'); m.data_type = 'RGBA' if colr else 'FLOAT'; i, o = ((6, 7), 2) if colr else ((2, 3), 0); L(fac, m.inputs[0]); s = b.inputs[sock]
+        if s.is_linked: l = s.links[0]; L(l.from_socket, m.inputs[i[0]])
+        else: m.inputs[i[0]].default_value = s.default_value
+        m.inputs[i[1]].default_value = val; L(m.outputs[o], s)
+    if g.get('wear'):      # rubbed through on edges and a few scuffs
+        bv = N('ShaderNodeBevel'); bv.samples = 4; bv.inputs['Radius'].default_value = .0025; dt = N('ShaderNodeVectorMath'); dt.operation = 'DOT_PRODUCT'; L(bv.outputs[0], dt.inputs[0]); L(geo.outputs['Normal'], dt.inputs[1]); edge = rng(dt.outputs['Value'], .90, .99, 1, 0); sc = mth('MULTIPLY', rng(nz(38, (.25, .25, 3.2), 3), .66, .70), rng(nz(6), .50, .62)); w = mth('MULTIPLY', mth('MAXIMUM', edge, sc), rng(fine, .3, .5), True); over('Base Color', (*lin(g['wear']), 1), w, True); over('Metallic', 1, w); over('Roughness', .32, w)
+    over('Base Color', (*lin(g['c']), 1), f, True); over('Metallic', 0, f); over('Roughness', .93, f)
 def mat_hi(name):
     d = HIM[name]; base = MATS.get(name, {}); m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N = nt.nodes.new; L = nt.links.new; b = nt.nodes['Principled BSDF']; t = d['tex']; I = b.inputs; ex = lambda s: os.path.exists(f'{TEXHI}/{t}{s}.png')
     def T(s, data=True): x = N('ShaderNodeTexImage'); x.image = himg(t+s, data); x.interpolation = 'Cubic'; return x
@@ -139,13 +176,23 @@ def mat_hi(name):
     if ex(''):
         x = T('', False); mx = N('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1; L(x.outputs[0], mx.inputs[6]); mx.inputs[7].default_value = col; L(mx.outputs[2], I['Base Color'])
     if ex('_r'): x = T('_r'); a = N('ShaderNodeMath'); a.operation = 'ADD'; a.use_clamp = True; a.inputs[1].default_value = d.get('rb', 0); L(x.outputs[0], a.inputs[0]); L(a.outputs[0], I['Roughness'])
-    else: I['Roughness'].default_value = .95
+    else: I['Roughness'].default_value = d.get('r', .95)
     if ex('_n'): x = T('_n'); n = N('ShaderNodeNormalMap'); n.inputs['Strength'].default_value = d.get('n', 1); n.uv_map = 'UV0'; L(x.outputs[0], n.inputs['Color']); L(n.outputs[0], I['Normal'])
     if d.get('aniso'):
         I['Anisotropic'].default_value = d['aniso']; g = N('ShaderNodeTangent')
         if d.get('radial'): g.direction_type = 'RADIAL'; g.axis = 'Z'
         else: g.direction_type = 'UV_MAP'; g.uv_map = 'UV0'
         I['Anisotropic Rotation'].default_value = .25 if t == 'brushed' else 0; L(g.outputs[0], I['Tangent'])
+    if d.get('blocks') or d.get('warp'):      # coursed masonry with tone changes block to block, or slightly wavy old glass
+        geo = N('ShaderNodeNewGeometry'); sp = N('ShaderNodeSeparateXYZ'); L(geo.outputs['Position'], sp.inputs[0]); bu = N('ShaderNodeBump')
+        if d.get('blocks'):
+            ad = N('ShaderNodeMath'); L(sp.outputs[0], ad.inputs[0]); L(sp.outputs[1], ad.inputs[1]); cb = N('ShaderNodeCombineXYZ'); L(ad.outputs[0], cb.inputs[0]); L(sp.outputs[2], cb.inputs[1]); br = N('ShaderNodeTexBrick'); L(cb.outputs[0], br.inputs['Vector']); bw, bh, gp = d['blocks']
+            for a, v in (('Color1', (1, 1, 1, 1)), ('Color2', (.74, .72, .68, 1)), ('Mortar', (.34, .32, .29, 1)), ('Scale', 1), ('Mortar Size', gp), ('Mortar Smooth', .3), ('Brick Width', bw), ('Row Height', bh)): br.inputs[a].default_value = v
+            mu = N('ShaderNodeMix'); mu.data_type = 'RGBA'; mu.blend_type = 'MULTIPLY'; mu.inputs[0].default_value = 1; L(I['Base Color'].links[0].from_socket, mu.inputs[6]); L(br.outputs['Color'], mu.inputs[7]); L(mu.outputs[2], I['Base Color']); bu.invert = True; bu.inputs['Distance'].default_value = .03; bu.inputs['Strength'].default_value = .8; L(br.outputs['Fac'], bu.inputs['Height'])
+        else: nz = N('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = .55; nz.inputs['Detail'].default_value = 2; L(geo.outputs['Position'], nz.inputs['Vector']); L(nz.outputs[0], bu.inputs['Height']); bu.inputs['Distance'].default_value = .10; bu.inputs['Strength'].default_value = .35
+        if I['Normal'].is_linked: L(I['Normal'].links[0].from_socket, bu.inputs['Normal'])
+        L(bu.outputs[0], I['Normal'])
+    if d.get('grime'): grime(nt, b, d['grime'])
     if name == 'leaf': I['Specular IOR Level'].default_value = .22
     if d.get('coat'): I['Coat Weight'].default_value = d['coat']; I['Coat Roughness'].default_value = .12
     if d.get('sheen'): I['Sheen Weight'].default_value = d['sheen']; I['Sheen Roughness'].default_value = .5

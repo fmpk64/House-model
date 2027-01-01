@@ -216,22 +216,30 @@ def integrated_amp(name='amp', face='alu'):
     p.lathe('gold', [(.0060, 0), (.0062, .0010), (.0040, .0016), (.0032, -.0010)], (-.182, y, .033), R90, 24, cap=False); p.cyl('seam', .0032, .0003, (-.182, y, .033), R90, 16, 0); label(p, 'PHONES', (-.182, y-.0001, .0180), .0038, m=ink); label(p, 'SIDE B', (-.140, y-.0001, .1060), .0085, m=ink); label(p, 'INTEGRATED AMPLIFIER  A-60', (-.015, y-.0001, .1060), .0042, m=ink)
     return p
 def headphones(name='headphones', cup='blackmatte', pad='leatherblk', ring='silver', stand='walnut'):
-    p = Prop(name); p.lathe(stand, [(.0560, .0020), (.0600, .0035), (.0600, .0150), (.0570, .0185), (0, .0185)], n=48, grain='x'); p.lathe('sole', [(.0550, 0), (.0550, .0022)], n=40); p.lathe('silver', [(.0110, .0185), (.0110, .0210), (.0075, .0235), (.0062, .0240)], n=28, cap=False); p.cyl('alu', .0060, .222, (0, 0, .020), n=22); q = [(x, 0, .2475-.0035*(x/.032)**2) for x in [-.034+.0068*i for i in range(11)]]; p.tube('silver', q, [.0060]+[.0095]*9+[.0060], 14)
-    Rx, Rz, cz = .0800, .0900, .1700; A = [-1.50+3.0*i/56 for i in range(57)]; P = lambda a, o=0: V(((Rx+o)*math.sin(a), 0, cz+(Rz+o)*math.cos(a)))
+    p = Prop(name); p.lathe(stand, [(.0560, .0020), (.0600, .0035), (.0600, .0150), (.0570, .0185), (0, .0185)], n=48, grain='x'); p.lathe('sole', [(.0550, 0), (.0550, .0022)], n=40); p.lathe('silver', [(.0110, .0185), (.0110, .0210), (.0075, .0235), (.0062, .0240)], n=28, cap=False); p.cyl('alu', .0060, .252, (0, 0, .020), n=22); q = [(x, 0, .2765-.0035*(x/.032)**2) for x in [-.034+.0068*i for i in range(11)]]; p.tube('silver', q, [.0060]+[.0095]*9+[.0060], 14)
+    Rx, Rz, cz, E = .1060, .0770, .2130, 1.92; A = [-1.50+3.0*i/56 for i in range(57)]; P = lambda a, o=0: V(((Rx+o)*math.sin(a), 0, cz+(Rz+o)*math.cos(a)))
     # spring-steel outer band, padded inner band with end caps and stitching
-    def strap(m, o0, o1, w, a0, a1, n=44, crown=0):
+    sec = [-1+2*i/16 for i in range(17)]      # both bands are crowned across their width, and taper toward the ends
+    def strap(m, o0, o1, w, a1, n=72, crown=.0026, pad_=False):
         bm = bmesh.new(); rows = []
         for i in range(n+1):
-            a = a0+(a1-a0)*i/n; ww = w*(1 if crown == 0 else (.62+.38*math.sin(PI*i/n)**.5)); th = 1 if crown == 0 else math.sin(PI*min(1, max(0, .04+.92*i/n)))**.35; prof = [(-1, .15), (-.94, .75), (-.7, 1), (0, 1.0), (.7, 1), (.94, .75), (1, .15), (.9, 0), (0, 0), (-.9, 0)]; rows.append([bm.verts.new(P(a, o0+(o1-o0)*t*th)+V((0, s*ww, 0))) for s, t in prof])
-        for a, b in zip(rows, rows[1:]): [bm.faces.new([a[j], a[(j+1) % 10], b[(j+1) % 10], b[j]]) for j in range(10)]
+            a = -a1+2*a1*i/n; en = max(0, 1-(a/a1)**2); ww = w*(.50+.50*en**.5) if pad_ else w*(.60+.40*max(0, math.cos(a*.62))**1.5); th = max(.03, en)**.42 if pad_ else 1; f = lambda q: crown*(1-q*q)
+            top = [(q, o0+f(q)) for q in sec]; bot = [(q, (o0-(o0-o1)*th*(max(0, 1-abs(q)**2.6))**.5+f(q)*.3) if pad_ else o0+f(q)-o1) for q in reversed(sec)]
+            if pad_: bot = bot[1:-1]
+            rows.append([bm.verts.new(P(a, o)+V((0, q*ww, 0))) for q, o in top+bot])
+        k = len(rows[0])
+        for a, b in zip(rows, rows[1:]): [bm.faces.new([a[j], a[(j+1) % k], b[(j+1) % k], b[j]]) for j in range(k)]
         bm.faces.new(rows[0]); bm.faces.new(rows[-1]); p.add(bm, m)
-    strap(ring, .0010, .0024, .0165, -1.32, 1.32); strap(pad, .0008, -.0110, .0190, -1.05, 1.05, crown=1)
-    for s in (-1, 1): cw = lambda a: .62+.38*max(0, math.sin(PI*(a+1.05)/2.1))**.5; stitches(p, [P(a, -.0105*max(0, math.sin(PI*(.04+.92*(a+1.05)/2.1)))**.35-.0002)+V((0, s*.0190*cw(a)*.80, 0)) for a in [-1.0+2*i/90 for i in range(91)]], L=.0026, gap=.0018, r=.0003, up=(0, 0, 0), lift=0)
-    if H(): text(p, 'blackprint', 'SIDE B', .0085, P(0, .0025), (0, 0, 0), .0002)
+        return lambda a, q: P(a, o0-(o0-o1)*max(.03, 1-(a/a1)**2)**.42*(1-abs(q)**2.6)**.5+crown*(1-q*q)*.3)+V((0, q*w*(.50+.50*max(0, 1-(a/a1)**2)**.5), 0))
+    strap(ring, .0016, .0013, .0170, E); inn = strap(pad, .0004, -.0135, .0200, 1.42, pad_=True)
+    for s in (-1, 1): stitches(p, [inn(a, s*.80) for a in [-1.30+2.6*i/110 for i in range(111)]], L=.0026, gap=.0018, r=.0003, up=(0, 0, 0), lift=0)
+    if H(): text(p, 'blackprint', 'SIDE B', .0080, P(0, .0041), (0, 0, 0), .0003)
     for s in (-1, 1):
-        x = s*.0865; z = .1480; r = (0, s*PI/2, 0); a0 = P(s*1.30, .0017)
-        p.box(cup, (.0070, .0230, .0260), P(s*1.30, .0015), rot=(0, s*1.30, 0), bevel=.0022); [screw(p, P(s*1.30, .0052)+V((0, q*.0070, 0)), (0, s*1.30, 0), .0015) for q in (-1, 1)]; slide = [P(s*1.36, .0016), V((s*.0905, 0, .1700))]; p.box(ring, (.0016, .0120, .0300), V((s*.0845, 0, .1800)), rot=(0, s*.10, 0), bevel=.0004)
-        if H(): [p.box('seam', (.0003, .0060, .0005), V((s*.0856, 0, .1720+i*.0032)), bevel=0) for i in range(6)]
+        x = s*.0865; z = .1270; r = (0, s*PI/2, 0); tan_ = lambda a: math.atan2(Rx*math.cos(a), -Rz*math.sin(a))       # the band ends turn back in toward the ears
+        b0, b1 = P(s*(E-.03), .0014), V((s*.0915, 0, z+.0475)); dv = (b1-b0).normalized(); ro = (0, math.atan2(-dv.x, -dv.z), 0)
+        p.box(cup, (.0078, .0240, .0230), b0-dv*.001, rot=ro, bevel=.0026); sd = V((-dv.z, 0, dv.x)); sd = sd if sd.x*s > 0 else -sd; [screw(p, b0+sd*.0038+V((0, q*.0065, 0)), sd.to_track_quat('Z', 'Y').to_euler(), .0015) for q in (-1, 1)]
+        sweep(p, ring, [b0.lerp(b1, t/8) for t in range(9)], .0062, .0009, (0, 1, 0), 12, 5)
+        if H(): [p.box('seam', (.0021, .0060, .0004), b0.lerp(b1, .78+.035*i), rot=ro, bevel=0) for i in range(5)]
         fk = [V((s*.0905, .0450*math.cos(t), z+.0450*math.sin(t))) for t in [PI*(0+1.0*i/26) for i in range(27)]]; p.tube(ring, fk, .0024, 10); p.box(ring, (.0060, .0130, .0070), (s*.0890, 0, z+.0455), bevel=.0014); [p.cyl(ring, .0038, .0050, (s*.0905, q*.0455, z), rot=(q*PI/2, 0, 0), n=20, bevel=.0007) for q in (-1, 1)]; [screw(p, (s*.0905, q*.0500 if 0 else q*.0505, z), (-q*PI/2, 0, 0), .0019) for q in (-1, 1)]
         wood_ = cup if cup != 'blackmatte' else 'cup'
         p.lathe(wood_, [(.0330, -.0110), (.0398, -.0095), (.0408, -.0060), (.0408, .0015)], (x-s*.0, 0, z), r, 44, cap=False); p.lathe('seam', [(.0402, .0015), (.0396, .0020), (.0402, .0025)], (x, 0, z), r, 44, cap=False); p.lathe(wood_, [(.0408, .0025), (.0408, .0070), (.0385, .0120), (.0340, .0140)], (x, 0, z), r, 44, cap=False); p.lathe(ring, [(.0342, .0135), (.0340, .0150), (.0318, .0156), (.0306, .0148)], (x, 0, z), r, 44, cap=False)
@@ -249,7 +257,7 @@ def headphones(name='headphones', cup='blackmatte', pad='leatherblk', ring='silv
         p.add(bm, pad, (x-s*.0190, 0, z), r); p.torus('seam', .0400, .0007, (x-s*.0115, 0, z), (0, PI/2, 0), 40, 6); stitches(p, [V((x-s*.0175, .0404*math.cos(t), z+.0404*math.sin(t))) for t in [i*2*PI/60 for i in range(61)]], L=.0030, gap=.0016, up=(0, 0, 0), lift=0); p.lathe('grille', [(.0200, 0), (0, .0010)], (x-s*.0130, 0, z), r, 28, cap=False)
         text(p, 'whiteprint', 'L' if s < 0 else 'R', .0060, (s*.0890, -.0070, z+.0455), R90, .0001) if H() else 0
         p.lathe('blackmatte', [(.0032, 0), (.0032, .006), (.0026, .0065), (.0026, .0085), (.0032, .009), (.0032, .0105), (.0024, .0110), (.0022, .0160)], (x, 0, z-.0400), (PI, 0, 0), 16)
-    w = lambda s: [V((s*.0865, 0, .0960)), V((s*.0850, -.006, .0800)), V((s*.0740, -.022, .0420)), V((s*.0480, -.046, .0120)), V((s*.0180, -.066, .0030)), V((0, -.078, .0024))]
+    w = lambda s: [V((s*.0865, 0, .0750)), V((s*.0850, -.006, .0600)), V((s*.0740, -.022, .0330)), V((s*.0480, -.046, .0120)), V((s*.0180, -.066, .0030)), V((0, -.078, .0024))]
     [p.tube('grille', spl(w(s)), .0015, 10) for s in (-1, 1)]; p.lathe('silver', [(.0018, 0), (.0036, .001), (.0036, .016), (.0020, .018)], (0, -.076, .0036), (PI/2, 0, 0), 20); p.tube('grille', spl([V((0, -.092, .0034)), V((.004, -.104, .0024)), V((.030, -.112, .0021)), V((.072, -.100, .0021)), V((.098, -.066, .0021)), V((.090, -.034, .0021)), V((.066, -.040, .0045)), V((.074, -.074, .0062)), V((.112, -.098, .0062))]), .0021, 10)
     a = V((.112, -.098, .0062)); rt = (0, PI/2, math.atan2(-.024, .038)); p.lathe('blackmatte', [(.0024, -.014), (.0034, -.012), (.0034, 0)], a, rt, 20); p.lathe('silver', [(.0044, 0), (.0060, .0012), (.0060, .0290), (.0052, .0300)], a, rt, 32); [p.torus('seam', .00605, .00022, a+Euler(rt).to_matrix() @ V((0, 0, .004+i*.0012)), rt, 28, 5) for i in range(7)] if H() else 0; p.lathe('gold', [(.0032, .030), (.0032, .0420), (.0032, .0544), (.0024, .0560), (.0031, .0585), (.0018, .0635), (0, .0640)], a, rt, 24); [p.lathe('seam', [(.00326, q), (.00326, q+.0009)], a, rt, 24, cap=False) for q in (.0410, .0520)]
     return p
@@ -258,7 +266,8 @@ def driver(p, at, R, cone='cone', plug=True, n=48):
     r = R90; p.lathe('seam', [(R*1.015, -.0002), (R*.99, .0001)], at, r, n, cap=False); p.lathe('blackmatte' if H() else 'alu', [(R, 0), (R, .0034), (R*.985, .0044), (R*.905, .0044), (R*.895, .0030)], at, r, n, cap=False); p.lathe('silver', [(R*.995, .0036), (R*.986, .0047), (R*.972, .0047), (R*.968, .0043)], at, r, n, cap=False)
     g = [(R*.898, .0032)]+[(R*(.825+.072*math.cos(a)), .0026+R*.085*math.sin(a)) for a in [PI*i/10 for i in range(11)]]+[(R*.742, .0016)]; p.lathe('rubber', g, at, r, n, cap=False)
     c = [(R*(.742-.472*t), .0016-(.0016+.30*R)*(t**.85)-(.00035*math.sin(t*44) if H() else 0)) for t in [i/(30 if H() else 5) for i in range((30 if H() else 5)+1)]]; p.lathe(cone, c, at, r, n, cap=False); zc = -.30*R
-    if plug: p.lathe('seam', [(R*.272, zc), (R*.245, zc-.004)], at, r, 32, cap=False); p.lathe('copper', [(R*.245, zc-.004), (R*.242, zc*.55), (R*.215, zc*.26), (R*.155, zc*.07), (R*.07, .0006), (0, .0018)], at, r, 36, cap=False)
+    if plug == 'flat': rc = R*.40; p.lathe('conecap', [(rc*1.06, zc*.72-.0006), (rc*1.05, zc*.72+.0006), (rc, zc*.72+.0010)]+[(rc*(1-t), zc*.72+.0010+R*.050*(1-(1-t)**2)) for t in [i/10 for i in range(1, 11)]], at, r, 48, cap=False)
+    elif plug: p.lathe('seam', [(R*.272, zc), (R*.245, zc-.004)], at, r, 32, cap=False); p.lathe('copper', [(R*.245, zc-.004), (R*.242, zc*.55), (R*.215, zc*.26), (R*.155, zc*.07), (R*.07, .0006), (0, .0018)], at, r, 36, cap=False)
     else: p.lathe('cone', [(R*.345, zc*.93)]+[(R*.34*math.cos(a), zc*.93+R*.13*math.sin(a)) for a in [PI/2*i/7 for i in range(8)]], at, r, 36, cap=False); p.torus('rubber', R*.342, R*.010, (at[0], at[1]-zc*.93, at[2]), r, 36, 6)
     for i in range(6): a = i*PI/3+PI/6; q = (at[0]+R*.945*math.cos(a), at[1]-.0044, at[2]+R*.945*math.sin(a)); screw(p, q, R90, R*.030, 'blacksteel')
 def tweeter(p, at, R=.05):
@@ -282,7 +291,7 @@ def cabinet(p, fin, w, d, h, z0, bf, r=.004, holes=()):
     for x, zz, sx, sz in ((0, z0+h-.004, w-.010, .002), (0, z0+.004, w-.010, .002), (-w/2+.004, zc, .002, h-.010), (w/2-.004, zc, .002, h-.010)): p.box('seam', (sx, .006, sz), (x, y1+.001, zz), bevel=0)
 def bookshelf_speaker(name='bookshelf_speaker', fin='walnut', cone='cone'):
     p = Prop(name); w, d, h = .20, .27, .345; cabinet(p, fin, w, d, h, .004, 'blackgloss' if fin == 'blackgloss' else 'blackmatte', holes=((.118, .0740), (.268, .044))); [p.cyl('rubber', .010, .004, (x*.075, y*.10, 0), n=18) for x in (-1, 1) for y in (-1, 1)]; y = -d/2
-    driver(p, (0, y, .118), .078, cone); tweeter(p, (0, y, .268)); slab(p, 'silver', .034, .0085, .0012, .0011, (0, y, .0215), R90, ch=.0003); label(p, 'SIDE B', (0, y-.0012, .0216), .0054, m='blackprint')
+    driver(p, (0, y, .118), .078, cone, 'flat'); tweeter(p, (0, y, .268)); slab(p, 'silver', .034, .0085, .0012, .0011, (0, y, .0215), R90, ch=.0003); label(p, 'SIDE B', (0, y-.0012, .0216), .0054, m='blackprint')
     if H(): [p.lathe('seam', [(.0024, .0001), (0, .0001)], (x*.088, y, z), R90, 14, cap=False) for x in (-1, 1) for z in (.022, .330)]
     p.lathe('blackmatte', [(.034, 0), (.030, .002), (.024, -.004), (.020, -.03), (0, -.031)], (0, d/2, .245), (-PI/2, 0, 0), 30, cap=False); slab(p, 'blackmatte', .078, .062, .006, .002, (0, d/2, .095), (-PI/2, 0, 0), ch=.0006); posts(p, 0, d/2+.002, .095); return p
 def tower_speaker(name='tower_speaker', fin='walnut'):
@@ -354,8 +363,7 @@ def sleeve(i, name=None):
 def lounge_chair(name='lounge_chair'):
     """Danish easy chair: shaped walnut frame, webbing, buttoned leather cushions"""
     p = Prop(name); r = math.radians; L = 'leather'; W_ = 'walnut'
-    puffbox(p, L, (.575, .60, .135), (0, -.02, .372), (r(-7), 0, 0), .026, .050, .0026, 3, piping=L); puffbox(p, L, (.575, .59, .125), (0, .292, .690), (r(70), 0, 0), .028, .048, .0030, 5, tuft=[(x*.36, z) for x in (-1, 0, 1) for z in (-.30, .36)], piping=L); puffbox(p, L, (.44, .16, .085), (0, .352, .950), (r(70), 0, 0), .020, .038, .0020, 8, piping=L, st=False)
-    for x in (-.13, .13): p.box(L, (.030, .0030, .17), (x, .448, .935), rot=(r(-20), 0, 0), bevel=.001); p.cyl('brass', .006, .004, (x, .436, .870), rot=(r(-110), 0, 0), n=18, bevel=.001)
+    puffbox(p, L, (.575, .60, .135), (0, -.02, .372), (r(-7), 0, 0), .026, .050, .0026, 3, piping=L); puffbox(p, L, (.575, .59, .125), (0, .292, .690), (r(70), 0, 0), .028, .048, .0030, 5, tuft=[(x*.36, z) for x in (-1, 0, 1) for z in (-.30, .36)], piping=L)
     for s in (-1, 1):
         X = s*.335; fl = spl([V((X, -.345, 0)), V((X, -.335, .15)), V((X, -.320, .32)), V((X, -.300, .545))], 8); sweep(p, W_, fl, [.0125+.006*sm01(i/(len(fl)-1), 0, .6) for i in range(len(fl))], [.0120+.009*math.sin(PI*min(1, i/(len(fl)-1)*.9+.1)) for i in range(len(fl))])
         bl = spl([V((X, .445, 0)), V((X, .360, .16)), V((X, .305, .32)), V((X, .318, .56)), V((X, .395, .80)), V((X, .440, .93))], 8); sweep(p, W_, bl, [.0125+.006*math.sin(PI*i/(len(bl)-1)) for i in range(len(bl))], [.0120+.012*math.sin(PI*i/(len(bl)-1))**.8 for i in range(len(bl))])
@@ -440,15 +448,18 @@ def small_things():
     for s in (-1, 1):
         sheet('kraft', lambda u, v, s=s: V(((u*2-1)*W_, s*(D_+.0045*math.sin(PI*u)*math.sin(PI*min(1, v*1.1))*(1 if s < 0 else .7)+.0012*nz.noise(V((u*5, v*7, s*4)))*math.sin(PI*u)), v*H_)), 24, 30)
         sheet('kraft', lambda u, v, s=s: V((s*(W_-(.020*sm01(v, .22, 1)*(1-abs(u*2-1)))), (u*2-1)*D_, v*H_)), 2, 30); sheet('kraft', lambda u, v, s=s: V(((u*2-1)*(W_-.001), s*(D_-.0012+.0036*math.sin(PI*u)*.4), H_-.040+v*.0405)), 20, 4)
-        for x in (-.050, .050): b.lathe('brass', [(.0032, -.0004), (.0052, .0002), (.0052, .0009), (.0034, .0012), (.0030, 0)], (x, s*(D_+.0035), H_-.021), (s*-PI/2, 0, 0), 24, cap=False)
-        y = s*(D_+.004); rope(b, 'cord', spl([V((-.050, y-s*.014, H_-.0215)), V((-.050, y-s*.002, H_-.0210)), V((-.050, y+s*.0030, H_-.0150)), V((-.047, y+s*.002, H_+.030)), V((-.024, y-s*.004, H_+.090)), V((0, y-s*.007, H_+.104)), V((.024, y-s*.004, H_+.090)), V((.047, y+s*.002, H_+.030)), V((.050, y+s*.0030, H_-.0150)), V((.050, y-s*.002, H_-.0210)), V((.050, y-s*.014, H_-.0215))], 34), .0027, .010)
+        y = s*(D_-.0042)       # twisted-paper handles, glued inside under a paper patch
+        q = [V((-.046, y, H_-.055)), V((-.046, y, H_-.020)), V((-.0458, y, H_+.030)), V((-.0445, y-s*.001, H_+.066)), V((-.036, y-s*.003, H_+.084)), V((-.020, y-s*.004, H_+.090)), V((0, y-s*.004, H_+.0915)), V((.020, y-s*.004, H_+.090)), V((.036, y-s*.003, H_+.084)), V((.0445, y-s*.001, H_+.066)), V((.0458, y, H_+.030)), V((.046, y, H_-.020)), V((.046, y, H_-.055))]
+        rope(b, 'kraftcord', spl(q, 30), .0025, .030, 3); b.box('kraft', (.125, .0006, .036), (0, y-s*.0030, H_-.030), bevel=0)
     b.b2('kraft', (-W_+.001, -D_+.001, .0), (W_-.001, D_-.001, .0012), bevel=0); b.tube('seam', [(-W_+.001+u*(2*W_-.002), -D_-.0045*math.sin(PI*u)*math.sin(PI*.05/.3*1.1)-.0008, .050) for u in [i/24 for i in range(25)]], .00030, 4)
     if H():
         text(b, 'blackprint', 'SIDE B', .036, (0, -D_-.0053, .165), R90, .0002, space=1.05); text(b, 'blackprint', 'AUDIO  +  RECORDS', .0085, (0, -D_-.0053, .138), R90, .0002, space=1.15); rr = random.Random(4)
         rd_ = lambda q, f, s_: 1-2*abs(nz.noise(V((q.x*f, q.y*f, s_))))
         for s_ in (1, 2):      # two crumpled tissue sheets
-            def tis(u, v, s_=s_): q = V(((u*2-1)*(W_-.036), (v*2-1)*(D_-.008), 0)); e = min(1, 6*min(u, 1-u), 4*min(v, 1-v)); c = .55*rd_(q, 16, s_*3)+.30*rd_(q+V((.1, .05, 0)), 34, s_*5)+.15*rd_(q, 70, s_*7); return V((q.x*(.96)+.012*nz.noise(V((q.x*30, q.y*30, s_))), q.y*.94+.010*nz.noise(V((q.x*30, q.y*30, s_+9))), H_-.050+.014*s_+e*.062*max(0, c)**1.2))
-            sheet('tissue', tis, 90, 44, .0002)
+            def tis(u, v, s_=s_):      # soft folds: broad lobes with a few sharp creases, edges tucked down into the bag
+                q = V(((u*2-1)*(W_-.030), (v*2-1)*(D_-.010), 0)); e = min(1, 5*min(u, 1-u))*min(1, 4*min(v, 1-v)); e = e*e*(3-2*e); w = V((nz.noise(V((q.x*9, q.y*9, s_*4))), nz.noise(V((q.x*9, q.y*9, s_*4+7))), 0))*.03
+                tr = lambda x: abs(x % 2-1); FR = random.Random(40+s_); c = .15+sum(A_*tr((q.x*math.cos(t_)+q.y*math.sin(t_)+w.x*.35)*f_+o_) for A_, f_, t_, o_ in [(.62, 26, FR.uniform(0, 3.1), FR.random()), (.50, 34, FR.uniform(0, 3.1), FR.random()), (.34, 52, FR.uniform(0, 3.1), FR.random()), (.20, 88, FR.uniform(0, 3.1), FR.random())]); return V((q.x+.10*w.x*e, q.y+.10*w.y*e, H_-.056+.012*s_+e*.040*max(0, c)))
+            sheet('tissue', tis, 120, 60, .0002)
     k = Prop('books'); z = 0; G_ = (('fabricdark', .300, .235, .026, 'MODERN SOUND ROOMS'), ('tissue', .275, .215, .020, 'TUBES AND TRANSISTORS'), ('leather', .245, .180, .024, 'THE LISTENING BOOK'))
     for i, (c, w, d, t, ti) in enumerate(G_):
         a = (0.06, -.05, .16)[i]; T = lambda x, y, q: V((x*math.cos(a)-y*math.sin(a), x*math.sin(a)+y*math.cos(a), q)); rt = (0, 0, a); bt = .0028; b0 = -d/2      # spine faces -Y
@@ -462,7 +473,7 @@ def small_things():
         z += t+2*bt+.0004
     m = Prop('mug'); m.lathe('rawclay', [(.0265, .0016), (.0270, 0), (.0300, 0), (.0306, .0018)], n=60, cap=False); m.lathe('glaze', [(.0306, .0018), (.0350, .0034), (.0382, .0085), (.0395, .0160), (.0402, .0500), (.0404, .0925), (.0400, .0945), (.0390, .0952), (.0379, .0945), (.0374, .0925), (.0368, .0500), (.0362, .0150), (.0330, .0080), (0, .0068)], n=72, cap=False)
     hp = spl([V((.0406, 0, .0785)), V((.0455, 0, .0796)), V((.0560, 0, .0785)), V((.0665, 0, .0660)), V((.0670, 0, .0480)), V((.0590, 0, .0310)), V((.0480, 0, .0245)), V((.0404, 0, .0232))], 16); k_ = len(hp)-1; fl = lambda i: 1+.55*(1-sm01(min(i, k_-i)/k_, 0, .12)); sweep(m, 'glaze', hp, [.0060*fl(i) for i in range(k_+1)], [.0038*fl(i) for i in range(k_+1)], (0, 1, 0), 24, 2.2, .1); m.lathe('coffee', [(.0371, .0792), (.0362, .0782), (.0340, .0779), (0, .0779)], n=60, cap=False)
-    if H(): m.bm.verts.ensure_lookup_table(); n0 = len(m.bm.verts); text(m, 'blackprint', 'B', .030, (0, -.0407, .050), R90, .0002); m.bm.verts.ensure_lookup_table(); [setattr(v, 'co', V((-v.co.y*math.sin(v.co.x/.0402-.42)+0, v.co.y*math.cos(v.co.x/.0402-.42), v.co.z))) for v in m.bm.verts[n0:]]; [m.lathe('seam', [(rr_, .07798), (rr_-.0006, .07802)], (.008, .010, 0), n=24, cap=False) for rr_ in ()]
+    # plain glaze, no logo (Mike, round 1)
 
 # ---------------------------------------------------------------- lobby
 sph = L0.sphere_prof
@@ -494,20 +505,73 @@ def reception_desk(name='desk', w=4.2):
     for i in range(6): x = -w/2+.35+i*.70; p.b2('walnut', (x-.345, .386, .125), (x+.345, .404, .425), bevel=.0015, grain='x'); p.b2('walnut', (x-.345, .386, .430), (x+.345, .404, .725), bevel=.0015, grain='x'); [p.b2('brass', (x-.06, .404, z), (x+.06, .416, z+.006), bevel=.001) for z in (.405, .705)]
     for x in (-1.2, .2, 1.3): p.lathe('blackmatte', [(.030, 0), (.030, .0015), (.0285, .0022), (.0240, .0022), (.0240, .0008), (0, .0008)], (x, .40, .765), n=32, cap=False)
     slab(p, 'brass', .50, .085, .002, .0035, (-w/2+.62, y-.0122, .600), R90, ch=.0006); text(p, 'blackprint', '25 BROAD', .040, (-w/2+.62, y-.0158, .600), R90, .0003, space=1.2); return p
+def cable(p, m, pts, r, boot=None):
+    """a cord through the given points, with a strain relief at the start"""
+    q = spl([V(a) for a in pts], 12); p.tube(m, q, r, 10)
+    if boot: d = (q[3]-q[0]).normalized(); p.tube(boot, [q[0], q[0]+d*.008, q[0]+d*.018, q[0]+d*.024], [r*2.2, r*2.1, r*1.5, r*1.1], 12)
 def monitor(name='monitor'):
-    """thin-bezel display on a stand, keyboard with separate keys, mouse"""
-    p = Prop(name); slab(p, 'alu', .235, .180, .012, .0052, (0, .012, .0010), ch=.0009); slab(p, 'sole', .228, .174, .010, .0012, (0, .012, 0), ch=.0003); sweep(p, 'alu', spl([V((0, .070, .006)), V((0, .072, .12)), V((0, .060, .26)), V((0, .045, .33))], 8), .0220, .0055, (1, 0, 0), 20, 5); p.lathe('seam', [(.012, 0), (.010, .0001)], (0, .0665, .15), (PI/2, 0, 0), 24, cap=False); z = .345
-    slab(p, 'blackmatte', .612, .358, .006, .0130, (0, .0110, z), R90, ch=.0012); slab(p, 'blackmatte', .420, .230, .020, .0160, (0, .0250, z-.02), R90, ch=.0060); slab(p, 'alu', .612, .358, .006, .0018, (0, -.0020, z), R90, ch=.0006); slab(p, 'blackgloss', .6085, .3545, .005, .0010, (0, -.0038, z), R90, ch=.0002); panel(p, 'deskscreen' if H() else 'screen', .594, .334, (0, -.00495, z+.0035)); p.cyl('indicator', .0010, .0003, (.285, -.0048, z-.1735), R90, 10, 0); label(p, 'SIDE B', (0, -.0049, z-.1710), .0042)
-    if H(): [p.box('seam', (.0060, .0020, .0012), (-.15+i*.0100, .0265, z+.1130), bevel=0) for i in range(31)]
-    kx, ky = -.02, -.255; U = Euler((.045, 0, 0)).to_matrix(); g = lambda x, y, zz: V((kx, ky, .0062))+U @ V((x, y, zz)); slab(p, 'alu', .432, .128, .009, .0062, g(0, 0, 0), (.045, 0, 0), ch=.0012); slab(p, 'blackmatte', .419, .119, .004, .0004, g(0, 0, .0061), (.045, 0, 0), ch=.0001); rows = [[1]*14, [1]*13+[1.5], [1.5]+[1]*12+[1], [1.75]+[1]*11+[1.75], [2.25]+[1]*10+[2.25], [1.25, 1.25, 1.25, 5.5, 1.25, 1.25, 1.25, 1.5]]; lt = ['`1234567890-=', '', 'QWERTYUIOP[]', 'ASDFGHJKL;', 'ZXCVBNM,.']; ltr = {1: '`1234567890-=', 2: ' QWERTYUIOP[]', 3: ' ASDFGHJKL;', 4: ' ZXCVBNM,./'}
+    """visitor desk computer: display on a lift stand, small PC, keyboard, mouse, and every cable run to a desk grommet"""
+    p = Prop(name); z = .345; hi = H()
+    # stand: weighted foot, slotted column with a lift carriage, tilt hinge
+    slab(p, 'alu', .245, .190, .014, .0060, (0, .020, .0012), ch=.0010); slab(p, 'sole', .238, .184, .012, .0014, (0, .020, 0), ch=.0003)
+    slab(p, 'alu', .052, .330, .006, .0150, (0, .0830, .1720), R90, ch=.0012); slab(p, 'seam', .0070, .190, .0030, .0012, (0, .0680, .2150), R90, ch=.0002); slab(p, 'alu', .070, .046, .004, .0050, (0, .0830, .0072), ch=.0010)
+    p.lathe('blackmatte', [(.0200, 0), (.0190, .0008), (.0150, .0008), (.0150, -.0100)], (0, .0670, .0950), R90, 32, cap=False); p.box('blackmatte', (.062, .0160, .058), (0, .0570, z-.020), bevel=.004); p.cyl('silver', .0095, .086, (-.043, .0560, z-.020), (0, PI/2, 0), 28, .0012)
+    slab(p, 'blackmatte', .100, .100, .008, .0050, (0, .0480, z-.020), R90, ch=.0010)
+    if hi: [screw(p, (x, .0482, z-.020+q), (-PI/2, 0, 0), .0032) for x in (-.040, .040) for q in (-.040, .040)]
+    # display: aluminium rim, glass front with a printed black border, vented rear shell, port bay, control stick
+    slab(p, 'plastic_dk', .612, .358, .008, .0100, (0, .0100, z), R90, ch=.0030); slab(p, 'plastic_dk', .400, .220, .024, .0200, (0, .0290, z-.020), R90, ch=.0080); slab(p, 'alu', .614, .360, .008, .0070, (0, .0020, z), R90, ch=.0009); slab(p, 'seam', .6095, .3555, .0062, .0002, (0, -.0050, z), R90, ch=.0001); slab(p, 'blackgloss', .6075, .3535, .0055, .0011, (0, -.0050, z), R90, ch=.0003); panel(p, 'deskscreen' if hi else 'screen', .592, .333, (0, -.00625, z+.0040)); p.cyl('indicator', .0009, .0002, (.285, -.0061, z-.1705), R90, 10, 0); label(p, 'SIDE B', (0, -.0062, z-.1700), .0040)
+    if hi:
+        p.lathe('blackmatte', [(.0034, .0001), (.0026, .0003)], (0, -.0061, z+.1730), R90, 28, cap=False); p.lathe('lens', [(.0026, .0003), (.0016, .0009), (0, .0011)], (0, -.0061, z+.1730), R90, 24, cap=False); p.lathe('blackgloss', [(.0014, .0002), (0, .0003)], (0, -.0061, z+.1730), R90, 20, cap=False); p.cyl('seam', .0006, .0002, (.009, -.0061, z+.1730), R90, 8, 0); p.cyl('seam', .0006, .0002, (-.009, -.0061, z+.1730), R90, 8, 0)
+        [p.box('seam', (.0070, .0016, .0016), (-.17+i*.0100, .0290, z+.0720+j*.0055), bevel=0) for i in range(35) for j in range(3)]
+    # small PC: ribbed aluminium case, ports, power light
+    px, py = -.235, .030; slab(p, 'sole', .120, .120, .016, .0030, (px, py, 0), ch=.0004); slab(p, 'alu', .130, .130, .020, .0400, (px, py, .0030), ch=.0016, n=14); slab(p, 'blackgloss', .104, .104, .012, .0004, (px, py, .0429), ch=.0001)
+    if hi:
+        text(p, 'silver', 'SIDE B', .0090, (px, py, .0434), (0, 0, 0), .0002); fy = py-.0650; p.lathe('silver', [(.0042, 0), (.0042, .0006), (.0034, .0010), (0, .0008)], (px+.043, fy, .0240), R90, 28, cap=False); p.cyl('indicator', .0007, .0003, (px+.034, fy, .0240), R90, 8, 0)
+        for dx, w_ in ((-.040, .0125), (-.022, .0125)): p.box('silver', (w_+.0012, .0012, .0060), (px+dx, fy, .0240), bevel=.0006); p.box('seam', (w_, .0016, .0048), (px+dx, fy, .0240), bevel=.0003); p.box('ledblue', (w_-.0020, .0019, .0016), (px+dx, fy, .0249), bevel=0)
+        for dx in (-.004, .010): p.box('silver', (.0092, .0012, .0036), (px+dx, fy, .0240), bevel=.0014); p.box('seam', (.0080, .0016, .0024), (px+dx, fy, .0240), bevel=.0010)
+        [p.box('seam', (.0012, .0012, .0200), (px-.0650, py-.040+i*.0050, .0230), bevel=0) for i in range(17)]; [p.box('seam', (.0012, .0012, .0200), (px+.0650, py-.040+i*.0050, .0230), bevel=0) for i in range(17)]
+    # cables: all end in a grommet behind the stand
+    gx, gy = .105, .165; p.lathe('blackmatte', [(.0400, 0), (.0400, .0016), (.0385, .0026), (.0320, .0026), (.0310, .0010), (.0310, -.0010)], (gx, gy, 0), n=56, cap=False); p.lathe('seam', [(.0315, .0006), (0, .0006)], (gx, gy, 0), n=40, cap=False)
+    e = lambda dx, dy: [V((gx+dx*1.3, gy+dy*1.3-.004, .018)), V((gx+dx, gy+dy, .006)), V((gx+dx*.9, gy+dy, -.0008))]; K_ = 'cablejk'
+    cable(p, K_, [(.050, .0420, z-.136), (.050, .0480, z-.170), (.046, .0700, z-.215), (.020, .1010, .080), (.010, .1030, .050), (.050, .120, .012)]+e(-.012, -.006), .0030, 'blackmatte')      # display power
+    cable(p, K_, [(-.030, .0420, z-.136), (-.030, .0480, z-.172), (-.028, .0760, z-.225), (-.014, .1010, .085), (-.040, .1060, .030), (-.120, .1260, .0100), (-.200, .1300, .0180), (px+.020, .1180, .0240), (px+.020, .0960, .0240)][::-1], .0027, 'blackmatte')      # display cable to the PC
+    cable(p, K_, [(px-.024, .0960, .0200), (px-.024, .1200, .0180), (-.220, .1500, .0032), (-.100, .1640, .0030), (.000, .1560, .0030), (.060, .1600, .0060)]+e(.004, .010), .0027, 'blackmatte')      # PC power
+    cable(p, 'cablegr', [(px-.002, .0960, .0140), (px-.002, .1150, .0120), (-.190, .1380, .0025), (-.090, .1450, .0025), (.010, .1420, .0025), (.064, .1480, .0050)]+e(.014, .004), .0024, 'plastic_lt')      # network
+    p.tube('blackmatte', [V((0, .1005, .0780))+V((.030*math.cos(a), .0100*math.sin(a), 0)) for a in [2*PI*i/28 for i in range(28)]], .0016, 8, closed=True)      # cable tie round the column
+    # keyboard: dished caps in clusters, two-colour legends, cable
+    kx, ky = -.010, -.240; rx = .050; U = Euler((rx, 0, 0)).to_matrix(); g = lambda x, y, zz: V((kx, ky, .0075))+U @ V((x, y, zz)); kw_ = .302; slab(p, 'alu', kw_, .142, .010, .0074, g(0, 0, 0), (rx, 0, 0), ch=.0016); slab(p, 'blackmatte', kw_-.012, .130, .005, .0004, g(0, 0, .0074), (rx, 0, 0), ch=.0001)
+    for x in (-.12, .12): p.box('rubber', (.030, .008, .0060), g(x, .055, -.0030), rot=(rx, 0, 0), bevel=.0012)
+    def key(x, y, w, d, lab='', m='plastic_lt', up='', c='blackprint'):
+        bm = bmesh.new(); nx, ny = 8, 6; r_ = .0018; G = []; h_ = .0066
+        def ring(w_, d_, z_, rr): return [bm.verts.new((a, b, z_)) for a, b in rpath(w_, d_, rr, 4)]
+        A = ring(w, d, 0, r_); B = ring(w-.0016, d-.0016, h_*.62, r_); C = ring(w-.0030, d-.0030, h_, r_); D_ = ring(w-.0046, d-.0046, h_*1.01, r_); E_ = ring((w-.0046)*.55, (d-.0046)*.55, h_*.93, r_*.6)
+        for a, b in ((A, B), (B, C), (C, D_), (D_, E_)): n_ = len(a); [bm.faces.new([a[j], a[(j+1) % n_], b[(j+1) % n_], b[j]]) for j in range(n_)]
+        bm.faces.new(E_); p.add(bm, m, g(x, y, .0076), (rx, 0, 0))
+        if hi and lab: text(p, c, lab, .0062 if len(lab) == 1 else .0034, g(x-(w*.5-.0052 if len(lab) == 1 else 0), y+(.0016 if len(lab) == 1 else 0), .0076+h_*.985), (rx, 0, 0), .0002)
+    uw = .0188; X0 = -.1410; Y0 = .0450
+    for i in range(14): key(X0+uw*(i+.5)*(15/14)+.0, Y0+.0120, uw*(15/14)-.0024, .0110, ('esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', 'del')[i], 'keydark' if i in (0, 13) else 'plastic_lt', c='whiteprint' if i in (0, 13) else 'blackprint')
+    rows = [[(1, c) for c in '`1234567890-=']+[(2, 'delete')], [(1.5, 'tab')]+[(1, c) for c in 'QWERTYUIOP[]']+[(1.5, '\\')], [(1.75, 'caps')]+[(1, c) for c in "ASDFGHJKL;'"]+[(2.25, 'return')], [(2.25, 'shift')]+[(1, c) for c in 'ZXCVBNM,./']+[(2.75, 'shift')], [(1.25, 'ctrl'), (1.25, 'alt'), (1.5, 'cmd'), (6, ''), (1, 'alt'), (1, 'fn')]]
     for j, row in enumerate(rows):
-        tot = sum(row); x = -.207; u = .414/tot; y = .052-j*.0195+(.003 if j == 0 else 0); hh = .0125 if j == 0 else .0168
-        for i, kw in enumerate(row):
-            xx = x+u*kw/2; slab(p, 'plastic_lt', u*kw-.0028, hh, .0020, .0022, g(xx, y, .0062), (.045, 0, 0), ch=.0006, n=3); x += u*kw
-            if H() and j in ltr and i < len(ltr[j]) and ltr[j][i] != ' ': text(p, 'blackprint', ltr[j][i], .0078, g(xx, y, .00860), (.045, 0, 0), .00008)
-    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=20, radius=1)
-    for v in bm.verts: v.co = V((v.co.x*.031*(1-.08*v.co.y), v.co.y*.056, max(-.15, v.co.z)*(.030-.006*v.co.y)))
-    p.add(bm, 'plastic_lt', (.27, ky, .0055)); mz = lambda y: math.sqrt(max(0, 1-(y/.056)**2))*(.030-.006*y/.056)+.0055; p.tube('seam', [(.27, ky+y, mz(y)) for y in [.006+.0485*i/24 for i in range(25)]], .0005, 6); p.tube('seam', [(.27+x, ky+.006-.10*x*x/.03, math.sqrt(max(0, 1-(x/.031)**2))*mz(.006-.10*x*x/.03)) for x in [-.0285+.057*i/24 for i in range(25)]], .0004, 6); p.cyl('rubber', .0052, .0044, (.2678, ky+.0300, mz(.030)-.0026), (0, PI/2, 0), 24); return p
+        x = X0
+        for w_, lab in row: dk = len(lab) > 1; key(x+uw*w_/2, Y0-.0070-j*.0188, uw*w_-.0024, .0164, lab, 'keyacc' if lab == 'return' else 'keydark' if dk else 'plastic_lt', c='whiteprint' if dk else 'blackprint'); x += uw*w_
+    for i, lab in enumerate(('<', 'v', '>')): key(X0+uw*(12.5+i), Y0-.0070-4*.0188, uw-.0024, .0164, lab, 'keydark', c='whiteprint')
+    if hi: label(p, 'SIDE B', g(.125, -.0712, .0040), .0038, m='blackprint', rot=(PI/2+rx, 0, 0)); [p.cyl('indicator', .0006, .0002, g(.128+i*.005, .0668, .0074), (rx, 0, 0), 8, 0) for i in range(2)]
+    cable(p, K_, [g(.06, .0700, .0040), g(.06, .0900, .0010), (.040, -.130, .0026), (.100, -.090, .0026), (.165, -.030, .0026), (.165, .060, .0026), (.150, .120, .0030)]+e(.018, -.014), .0019, 'blackmatte')
+    # mouse: shell with split buttons, side grip, wheel, cable, on a stitched pad
+    mx, my = .262, ky+.004; pad = .0024; slab(p, 'deskpad', .190, .215, .010, .0022, (mx, my+.004, 0), ch=.0005); ring_ = [V((mx+a, my+.004+b, .0023)) for a, b in rpath(.184, .209, .008, 6)]; stitches(p, ring_+ring_[:1], 'stitchgr', L=.0030, gap=.0012, r=.0004, lift=.0001)
+    def shell(x, y): u = y/.0600; w = .0315*(1-.10*math.exp(-((u+.05)/.42)**2)-.05*u); q = 1-(abs(x)/w)**2.6; l = 1-abs(u)**2.8; return max(0, q)**.42*max(0, l)**.40*(.0350-.0045*u-.0050*u*u)
+    bm = bmesh.new(); nu, nv = 72, 84; G = []
+    for j in range(nv+1):
+        v_ = math.sin((j/nv-.5)*PI)*.0600; u_ = v_/.0600; w = .0315*(1-.10*math.exp(-((u_+.05)/.42)**2)-.05*u_)*max(0, 1-abs(u_)**3.0)**.36+1e-5; row = []
+        for i in range(nu+1): sx = math.sin((i/nu-.5)*PI); row.append(bm.verts.new((sx*w, v_, max(0, 1-abs(sx)**2.6)**.42*max(0, 1-abs(u_)**2.8)**.40*(.0350-.0045*u_-.0050*u_*u_))))
+        G.append(row)
+    for a, b in zip(G, G[1:]): [bm.faces.new([a[i], a[i+1], b[i+1], b[i]]) for i in range(nu)]
+    p.add(bm, 'plastic_lt', (mx, my, .0042+pad)); top = lambda x, y: V((mx+x, my+y, shell(x, y)+.0042+pad)); slab(p, 'seam', .050, .104, .022, .0022, (mx, my, pad), ch=.0004, n=10)
+    p.tube('seam', [top(0, .0080+.0480*i/30) for i in range(31)], .00042, 6); p.tube('seam', [top(x, .0080-.0035*(x/.028)**2) for x in [-.0284+.0568*i/40 for i in range(41)]], .00036, 6); p.box('seam', (.0078, .0230, .012), top(0, .0330)-V((0, 0, .0052)), bevel=.0030)
+    p.lathe('rubber', [(.0078, -.0028), (.0092, -.0022), (.0092, .0022), (.0078, .0028)], top(0, .0330)-V((0, 0, .0058)), (0, PI/2, 0), 40); [p.box('seam', (.0046, .0004, .0004), top(0, .0330)-V((0, 0, .0058))+V((0, .0093*math.cos(a), .0093*math.sin(a))), rot=(a, 0, 0), bevel=0) for a in [PI*i/14 for i in range(15)]]
+    cable(p, K_, [(mx, my+.0570, .0085), (mx-.002, my+.085, .0060), (.255, -.110, .0045), (.250, -.060, .0026), (.215, .020, .0026), (.190, .100, .0026), (.160, .140, .0040)]+e(.022, -.004), .0017, 'blackmatte')
+    return p
+
 def flowers(name='flowers', seed=2):
     """phalaenopsis orchid stems in a stoneware vase"""
     if not H(): return L0.flowers(name, seed)
@@ -552,7 +616,7 @@ def swivel_chair(name='swivel_chair', m='fabricdark'):
     p.lathe('blackmatte', [(.095, .206), (.095, .222)], n=40); p.lathe('chrome', [(.0215, .060), (.0215, .190), (.060, .200), (.062, .206)], n=40, cap=False); p.lathe('seam', [(.0222, .125), (.0222, .1262)], n=40, cap=False); p.lathe('chrome', [(.030, .040), (.034, .043), (.034, .066), (.030, .070), (.0215, .071)], n=40, cap=True)
     for i in range(4): a = PI/4+i*PI/2; e = V((math.cos(a), math.sin(a), 0)); pa = spl([e*.02+V((0, 0, .055)), e*.13+V((0, 0, .052)), e*.25+V((0, 0, .032)), e*.345+V((0, 0, .016))], 8); q = len(pa)-1; sweep(p, 'chrome', pa, [.0200-.0070*j/q for j in range(q+1)], [.0120-.0055*j/q for j in range(q+1)], (-e.y, e.x, 0), 20, 3); p.lathe('blackmatte', [(.014, 0), (.0155, .001), (.0155, .008), (.012, .010)], e*.334, n=24)
     return p
-def sofa(name='sofa', L=2.9, chaise=True, m='fabric'):
+def sofa(name='sofa', L=2.9, chaise=False, m='fabric'):
     if not H(): return L0.sofa(name, L, chaise, m)
     p = Prop(name); n = 3; D = .95; w = (L-.36)/n; pb = lambda *a, **q: puffbox(p, *a, **q); ca = -L/2+.18+w/2
     pb(m, (L-.01, D-.01, .165), (0, 0, .2375), puff=.004, edge=.022, wr=.0008, seed=1, st=False); pb(m, (L-.02, .44, .19), (0, D/2-.10, .540), (PI/2, 0, 0), .010, .050, .0018, 2, st=False)
@@ -608,10 +672,23 @@ def elevator(name='elevator', w=1.15, h=2.45):
     for s in (-1, 1):
         X = s*(w/2+jw/2); p.box(F, (jw-.010, .075, T_), (X+s*.003, -.0095, T_/2), bevel=.0020); p.box(F, (.012, .11, T_), (s*(w/2+.006), .003, T_/2), bevel=.0012); p.box('seam', (.004, .07, T_), (s*(w/2+.0130), -.008, T_/2), bevel=0); p.box('darkbronze', (.012, .060, T_+.004), (s*(w/2+jw+.0045), -.008, T_/2), bevel=.002)
     p.box(F, (w+.002, .075, jw-.006), (0, -.0095, h+jw/2+.003), bevel=.0020, grain='x'); p.box(F, (w, .11, .012), (0, .003, h+.006), bevel=.0012, grain='x'); p.box('darkbronze', (w+2*jw+.018, .060, .012), (0, -.008, T_+.006), bevel=.002, grain='x')
-    for s in (-1, 1):      # two-speed leaves with a raised field and bronze inlays
-        x0, x1 = (s*.0016, s*(w/2+.01)); a, b = min(x0, x1), max(x0, x1); p.b2('alu', (a, .034, .008), (b, .062, h-.002), bevel=.0012); p.b2('alu', (a+.055, .0315, .30), (b-.055, .036, h-.28), bevel=.0012); [p.b2('bronze', (q, .0328, .30), (q+.006, .036, h-.28), bevel=.0006) for q in (a+.046, b-.052)]; [p.b2('bronze', (a+.046, .0328, z), (b-.046, .036, z+.006), bevel=.0006, grain='x') for z in (.291, h-.277)]
-        if H(): [p.b2('bronze', (a+.055+i*(b-a-.110)/6-.0012, .0309, .302), (a+.055+i*(b-a-.110)/6+.0012, .034, h-.282), bevel=0) for i in range(1, 6)]
-    p.b2('seam', (-.0016, .040, .008), (.0016, .050, h), bevel=0); p.b2('rubber', (-.0045, .0395, .010), (.0045, .0420, h-.004), bevel=.001); p.b2('silver', (-w/2, -.050, 0), (w/2, .075, .0060), bevel=.0010, grain='x'); [p.b2('seam', (-w/2+.003, y, .0052), (w/2-.003, y+.0055, .0063), bevel=0, grain='x') for y in (.0345, .0455, .0565)]; [p.b2('seam', (-w/2+.02, -.045+i*.0085, .0055), (w/2-.02, -.0425+i*.0085, .0062), bevel=0) for i in range(8)]
+    for s in (-1, 1):      # bronze leaves: polished frame round a field of half-round reeds, with an etched push plate at hand height
+        x0, x1 = (s*.0016, s*(w/2+.01)); a, b = min(x0, x1), max(x0, x1); p.b2('bronzepol', (a, .034, .008), (b, .062, h-.002), bevel=.0014); fa, fb = (a+.050, b-.062) if s > 0 else (a+.062, b-.050); p.b2('seam', (fa-.006, .0336, .250), (fb+.006, .0352, h-.150), bevel=0); p.b2('bronzepol', (fa-.016, .0300, .240), (fa-.004, .0352, h-.140), bevel=.0020); p.b2('bronzepol', (fb+.004, .0300, .240), (fb+.016, .0352, h-.140), bevel=.0020); [p.b2('bronzepol', (fa-.016, .0300, q), (fb+.016, .0352, q+.012), bevel=.0020, grain='x') for q in (.240, h-.152)]
+        N_ = 20; rw = (fb-fa)/N_
+        for i in range(N_): cx = fa+rw*(i+.5); [p.tube('bronze', [(cx, .0352, z0_), (cx, .0352, z1_)], rw*.47, 9) for z0_, z1_ in ((.256, .985), (1.135, h-.156))]
+        p.b2('bronzepol', (fa-.004, .0285, .990), (fb+.004, .0352, 1.130), bevel=.0020, grain='x'); [p.b2('seam', (fa+.004, .0281, q), (fb-.004, .0290, q+.0012), bevel=0) for q in (.998, 1.1208)]
+        for i in range(9): cx = fa+(fb-fa)*(i+.5)/9; bm = bmesh.new(); bm.faces.new([bm.verts.new(q) for q in ((-.020, 0, 0), (0, -.050, 0), (.020, 0, 0), (0, .050, 0))]); p.add(bm, 'etched', (cx, .0283, 1.060), R90, smooth=False, fix=False)
+        p.b2('silver', (a, .0322, .012), (b, .0352, .205), bevel=.0008, grain='x'); [screw(p, (q, .0322, zz), R90, .0030) for q in (a+.022, b-.034) for zz in (.030, .187)]
+        # floor plate with braille on each jamb
+        jx = s*(w/2-.0005); slab(p, 'silver', .060, .100, .004, .0020, (jx, -.022 if 0 else -.020, 1.50), (PI/2, 0, -s*PI/2), ch=.0005); text(p, 'blackprint', 'L', .050, (jx-s*.0024, -.020, 1.512), (PI/2, 0, -s*PI/2), .0012); [p.lathe('silver', [(.0014, 0), (.0010, .0007), (0, .0009)], (jx-s*.0020, -.020+(q % 2)*.0046*s, 1.470-(q//2)*.0046), (0, -s*PI/2, 0), 10, cap=False) for q in (0, 2, 4)]
+    p.b2('seam', (-.0016, .040, .008), (.0016, .050, h), bevel=0); p.b2('rubber', (-.0045, .0345, .010), (.0045, .0420, h-.004), bevel=.001); p.b2('silver', (-w/2, -.050, 0), (w/2, .075, .0060), bevel=.0010, grain='x'); [p.b2('seam', (-w/2+.003, y, .0052), (w/2-.003, y+.0055, .0063), bevel=0, grain='x') for y in (.0345, .0455, .0565)]; [p.b2('seam', (-w/2+.02, -.045+i*.0085, .0055), (w/2-.02, -.0425+i*.0085, .0062), bevel=0) for i in range(8)]
+    for s in (-1, 1):      # stepped portal: a polished inner reveal and a thin outer fillet
+        p.b2('bronzepol', (min(s*(w/2+.012), s*(w/2+.030)), -.0560, .0), (max(s*(w/2+.012), s*(w/2+.030)), -.040, h+.030), bevel=.0025); p.b2('bronzepol', (min(s*(w/2+jw-.020), s*(w/2+jw-.004)), -.0540, 0), (max(s*(w/2+jw-.020), s*(w/2+jw-.004)), -.040, T_-.004), bevel=.0025)
+    p.b2('bronzepol', (-w/2-.030, -.0560, h+.012), (w/2+.030, -.040, h+.030), bevel=.0025, grain='x'); p.b2('bronzepol', (-w/2-jw+.004, -.0540, T_-.020), (w/2+jw-.004, -.040, T_-.004), bevel=.0025, grain='x')
+    # hall lantern beside the portal: ribbed glass up and down lights in a bronze body
+    lx = -(w/2+jw+.16); p.b2('darkbronze', (lx-.052, -.012, 1.98), (lx+.052, 0, 2.36), bevel=.003)
+    for q, lit in ((2.255, 1), (2.085, 0)):
+        p.lathe('bronzepol', [(.046, -.072), (.050, -.068), (.050, -.060), (.046, -.056)], (lx, -.046, q), n=48, cap=True); p.lathe('bronzepol', [(.046, .056), (.050, .060), (.050, .068), (.046, .072)], (lx, -.046, q), n=48, cap=True); bm = bmesh.new(); k_ = 96; R_ = [[bm.verts.new(((.0415+.0022*(i % 4 in (1, 2)))*math.cos(2*PI*i/k_), (.0415+.0022*(i % 4 in (1, 2)))*math.sin(2*PI*i/k_), zz)) for i in range(k_)] for zz in (-.057, .057)]; [bm.faces.new([R_[0][i], R_[0][(i+1) % k_], R_[1][(i+1) % k_], R_[1][i]]) for i in range(k_)]; p.add(bm, 'lanternon' if lit else 'frost2', (lx, -.046, q))
     px = w/2+.36; slab(p, 'seam', .1040, .2640, .0030, .0010, (px, 0, 1.10), R90, ch=.0001); slab(p, 'alu', .100, .260, .0025, .0055, (px, -.0010, 1.10), R90, ch=.0008)
     for i, z in enumerate((1.055, 1.120)):
         p.lathe('seam', [(.0190, .0002), (.0170, .0002)], (px, -.0065, z), R90, 40, cap=False); p.lathe('silver', [(.0182, 0), (.0182, .0030), (.0172, .0038), (.0152, .0038)], (px, -.0065, z), R90, 40, cap=False); p.lathe('halo' if i else 'frost2', [(.0152, .0030), (.0140, .0034), (.0140, .0030)], (px, -.0065, z), R90, 40, cap=False); p.lathe('silver', [(.0140, .0026), (.0138, .0034), (0, .0031)], (px, -.0065, z), R90, 40, cap=False); u = 1 if i else -1; bm = bmesh.new(); bm.faces.new([bm.verts.new((x, y, 0)) for x, y in ((-.0050, -.0038*u), (.0050, -.0038*u), (0, .0048*u))]); p.add(bm, 'blackprint', (px, -.0101, z), R90, smooth=False, fix=False)
@@ -642,7 +719,7 @@ def bowl(name='bowl'):
 def street_lamp(name='street_lamp'):
     """cast-iron bishop's crook: fluted shaft, acanthus-style base rings, access door, scrolled crook, glass luminaire"""
     if not H(): return L0.street_lamp(name)
-    p = Prop(name); m = 'greenpaint'; p.lathe(m, [(.275, 0), (.275, .045), (.262, .058), (.262, .085), (.232, .105), (.226, .135), (.240, .155), (.236, .180), (.205, .200), (.192, .250), (.186, .480), (.196, .505), (.196, .535), (.172, .555), (.150, .600), (.128, .680), (.118, .740), (.132, .760), (.132, .785), (.108, .800), (.096, .900), (.108, .925), (.108, .950), (.084, .965)], n=48, cap=False)
+    p = Prop(name); m = 'lampblack'; p.lathe(m, [(.275, 0), (.275, .045), (.262, .058), (.262, .085), (.232, .105), (.226, .135), (.240, .155), (.236, .180), (.205, .200), (.192, .250), (.186, .480), (.196, .505), (.196, .535), (.172, .555), (.150, .600), (.128, .680), (.118, .740), (.132, .760), (.132, .785), (.108, .800), (.096, .900), (.108, .925), (.108, .950), (.084, .965)], n=48, cap=False)
     def flut(r0, r1, z0, z1, nf, dp):
         bm = bmesh.new(); k = nf*6; rows = []
         for z, r, f in ((z0, r0, 0), (z0+.02, r0, 0), (z0+.05, r0, 1), *[(z0+.05+(z1-z0-.10)*i/10, r0+(r1-r0)*i/10, 1) for i in range(1, 11)], (z1-.02, r1, 0), (z1, r1, 0)): rows.append([bm.verts.new(((r-dp*f*max(0, math.sin(PI*(j % 6)/6))**.7)*math.cos(2*PI*j/k), (r-dp*f*max(0, math.sin(PI*(j % 6)/6))**.7)*math.sin(2*PI*j/k), z)) for j in range(k)])
@@ -650,15 +727,39 @@ def street_lamp(name='street_lamp'):
         p.add(bm, m)
     flut(.080, .056, .960, 3.10, 16, .008); p.lathe(m, [(.056, 3.10), (.072, 3.115), (.078, 3.14), (.072, 3.165), (.056, 3.18)], n=40, cap=False); flut(.055, .046, 3.18, 5.10, 12, .006); p.lathe(m, [(.046, 5.10), (.060, 5.11), (.070, 5.14), (.060, 5.17), (.064, 5.20), (.050, 5.24), (.044, 5.30)], n=40, cap=False)
     slab(p, m, .105, .190, .030, .012, (0, -.184, .360), R90, ch=.003); [screw(p, (0, -.196, z), R90, .006, 'bronze') for z in (.285, .435)]
-    for i in range(8): a = i*PI/4+PI/8; p.cyl('bronze', .013, .026, (.249*math.cos(a), .249*math.sin(a), .056), n=6, bevel=.002); leaf_ = spl([V((.200*math.cos(a), .200*math.sin(a), .20)), V((.212*math.cos(a), .212*math.sin(a), .33)), V((.205*math.cos(a), .205*math.sin(a), .44)), V((.222*math.cos(a), .222*math.sin(a), .48))], 6); sweep(p, m, leaf_, [.030*math.sin(PI*(.16+.80*i_/(len(leaf_)-1))) for i_ in range(len(leaf_))], .006, (-math.sin(a), math.cos(a), 0), 12, 2)
+    for zz in range(26):      # cast garland winding up the lower shaft
+        a = zz*.62; rr = .0775-.0009*zz; q0 = V((rr*math.cos(a), rr*math.sin(a), 1.14+zz*.058)); dr = V((math.cos(a), math.sin(a), 0)); tg = V((-math.sin(a)*rr*.62, math.cos(a)*rr*.62, .058)).normalized()
+        for sd in (-1, 1): sv = (tg.cross(dr)*sd*.8+tg*.6).normalized(); lf = [q0+sv*.078*t+dr*(.012+.016*math.sin(PI*t)) for t in [i/6 for i in range(7)]]; sweep(p, m, lf, [.027*math.sin(PI*(.14+.82*i/6))+.001 for i in range(7)], .0035, sv.cross(dr), 10, 2)
+        if zz % 3 == 0: p.lathe(m, sph(.013, 8), q0+dr*.018, n=14, cap=False)
+    p.tube(m, [V(((.0800-.0155*t)*math.cos(16.2*t-.2), (.0800-.0155*t)*math.sin(16.2*t-.2), 1.11+1.53*t)) for t in [i/160 for i in range(161)]], .0095, 9)
+    p.tube(m, [(-.34, 0, 4.86), (.34, 0, 4.86)], .0145, 12); [p.lathe(m, sph(.027, 9), (q*.35, 0, 4.86), n=20, cap=False) for q in (-1, 1)]; p.lathe(m, [(.050, -.03), (.062, -.02), (.062, .02), (.050, .03)], (0, 0, 4.86), n=32, cap=False)      # ladder rest
+    for an, nm, zz in ((0, 'Broad St', 3.50), (PI/2, 'Exchange Pl', 3.74)):      # street name blades, landmark-district brown
+        dx = V((math.cos(an), math.sin(an), 0)); w_ = .62 if an == 0 else .74; c_ = dx*(w_/2+.085)+V((0, 0, zz)); rot_ = (PI/2, 0, an); slab(p, 'signbrown', w_, .205, .018, .0032, c_+dx.cross(V((0, 0, 1)))*-.0016, rot_, ch=.0006); nn = dx.cross(V((0, 0, 1)))
+        for q in (-1, 1): text(p, 'signwhite', nm, .135, c_+nn*(.0019*q), (PI/2, 0, an if q > 0 else an+PI), .0004, font='/usr/share/fonts/opentype/inter/InterDisplay-Medium.otf'); bm_ = rpath(w_-.022, .183, .012, 6); p.tube('signwhite', [c_+dx*a_+V((0, 0, b_))+nn*(.0017*q) for a_, b_ in bm_], .0022, 5, closed=True)
+        for q in (-.060, .060): p.torus('galv', .0585, .0045, (0, 0, zz+q), n=40, k=8, sq=1); p.box('galv', (.060, .012, .024), dx*.085+V((0, 0, zz+q)), rot=(0, 0, an), bevel=.002); [screw(p, dx*(.100+t_)+V((0, 0, zz+q))+nn*.0065, (PI/2, 0, an), .0075, 'galv') for t_ in (0,)]
+    for i in range(8): a = i*PI/4+PI/8; p.cyl('bronze', .013, .026, (.249*math.cos(a), .249*math.sin(a), .056), n=6, bevel=.002); leaf_ = spl([V((.204*math.cos(a), .204*math.sin(a), .205)), V((.193*math.cos(a), .193*math.sin(a), .30)), V((.189*math.cos(a), .189*math.sin(a), .42)), V((.200*math.cos(a), .200*math.sin(a), .475))], 6); sweep(p, m, leaf_, [.030*math.sin(PI*(.16+.80*i_/(len(leaf_)-1))) for i_ in range(len(leaf_))], .006, (-math.sin(a), math.cos(a), 0), 12, 2)
     c = spl([V((0, 0, 5.28)), V((0, 0, 5.80)), V((.03, 0, 6.18)), V((.17, 0, 6.48)), V((.42, 0, 6.60)), V((.66, 0, 6.48)), V((.78, 0, 6.24)), V((.78, 0, 6.06))], 10); p.tube(m, c, [.042-.014*i/(len(c)-1) for i in range(len(c))], 16)
-    sc = [V((.19+.17*(1-t*.80)*math.cos(2.6+t*7.6)*1, 0, 6.10+.17*(1-t*.80)*math.sin(2.6+t*7.6))) for t in [i/50 for i in range(51)]]; p.tube(m, sc, [.015-.007*i/50 for i in range(51)], 12); p.lathe(m, sph(.022, 10), sc[-1], n=20, cap=False); sc2 = [V((.505+.10*(1-t*.8)*math.cos(1.05-t*7.2), 0, 6.462+.10*(1-t*.8)*math.sin(1.05-t*7.2))) for t in [i/40 for i in range(41)]]; p.tube(m, sc2, [.012-.006*i/40 for i in range(41)], 12)
-    for t in (.25, .55, .86): j = int(t*(len(c)-1)); p.lathe(m, [(.036, -.014), (.046, -.008), (.049, 0), (.046, .008), (.036, .014)], c[j], ((c[j+1]-c[j-1]).to_track_quat('Z', 'Y').to_euler()), 28, cap=False)
+    def scroll(t0, R_, turn, r0=.0155, inside=1, turns=1.45):      # every scroll springs from the pipe itself
+        j = int(t0*(len(c)-1)); tg = (c[j+1]-c[j-1]).normalized(); nr = V((tg.z, 0, -tg.x))*inside; C_ = c[j]+nr*(R_+.030); a0 = math.atan2(-nr.z, -nr.x); q = [C_+V((math.cos(a0+turn*2*PI*turns*t), 0, math.sin(a0+turn*2*PI*turns*t)))*R_*(1-.80*t**.85) for t in [i/64 for i in range(65)]]
+        p.tube(m, q, [r0*(1-.45*i/64) for i in range(65)], 12); p.lathe(m, sph(r0*1.5, 9), q[-1], (PI/2, 0, 0), n=20, cap=False); d0 = (q[3]-q[0]).normalized(); sweep(p, m, [q[0]+d0*u*.085 for u in [i/6 for i in range(7)]], [.024*(1-i/6)+.006 for i in range(7)], .010, (0, 1, 0), 12, 2)
+        for f_ in (.16, .34): k_ = int(f_*64); d_ = (q[k_+1]-q[k_-1]).normalized(); n_ = (q[k_]-C_).normalized(); sweep(p, m, [q[k_]+d_*.060*u+n_*(.006+.030*u*u)*-1 for u in [i/6 for i in range(7)]], [.016*math.sin(PI*(.15+.80*i/6)) for i in range(7)], .004, (0, 1, 0), 10, 2)
+    scroll(.40, .165, 1); scroll(.60, .120, -1, .0135); scroll(.76, .085, 1, .0115); scroll(.30, .075, -1, .011, -1, 1.2)
+    p.lathe(m, [(0, -.02), (.020, 0), (.030, .020), (.018, .045), (.010, .062), (.016, .078), (.010, .098), (0, .125)], c[int(.70*(len(c)-1))]+V((0, 0, .034)), n=24, cap=False)
+    for t in (.22, .50, .70, .90): j = int(t*(len(c)-1)); p.lathe(m, [(.036, -.014), (.046, -.008), (.049, 0), (.046, .008), (.036, .014)], c[j], ((c[j+1]-c[j-1]).to_track_quat('Z', 'Y').to_euler()), 28, cap=False)
     o = (.78, 0, 5.74); p.lathe(m, [(.030, .330), (.046, .322), (.046, .300), (.036, .292), (.060, .272), (.078, .250), (.086, .228), (.092, .214), (.112, .202), (.138, .187), (.164, .168), (.188, .147), (.208, .124), (.224, .100), (.235, .078), (.240, .060), (.236, .050), (.226, .048), (.222, .062)], o, n=60, cap=False); [p.cyl('bronze', .006, .020, (o[0]+.233*math.cos(a), .233*math.sin(a), o[2]+.040), n=12) for a in [i*PI/3 for i in range(6)]]; p.lathe('reflector', [(.221, .050), (.13, .115), (.05, .125)], o, n=48, cap=False); p.lathe('frost', [(.222*math.cos(t)**.9, .050-.268*math.sin(t)) for t in [PI/2*i/26 for i in range(26)]]+[(0, -.218)], o, n=60, cap=False); p.lathe('lampglow', [(max(0, .048*math.sin(t)**.9), .010+.070*math.cos(t)) for t in [PI*i/18 for i in range(1, 18)]], o, n=28); return p
 def bollard(name='bollard'):
     """straight bronze security bollard: shallow domed cap over a recessed reveal, bolted cover plate"""
-    p = Prop(name); r = .108; p.lathe('bronze', [(.172, 0), (.175, .002), (.175, .009), (.172, .0115), (.116, .0125), (.1120, .0125)], n=96, cap=False); p.lathe('seam', [(.1130, .0120), (.1085, .0135)], n=96, cap=False); [screw(p, (.146*math.cos(a), .146*math.sin(a), .0120), r=.0115, m='silver') for a in [PI/4+i*PI/2 for i in range(4)]]
-    p.lathe('darkbronze', [(r, .010), (r, .848), (r-.002, .850), (.0980, .8505), (.0980, .8605), (r-.002, .861), (r, .863), (r, .918), (.1045, .9255), (.090, .9320), (.055, .9380), (0, .9402)], n=96, cap=False); p.lathe('lampglow', [(.0984, .8515), (.0984, .8595)], n=96, cap=False); [p.lathe('bronze', [(r+.0008, z), (r+.0014, z+.0015), (r+.0014, z+.0065), (r+.0008, z+.008)], n=96, cap=False) for z in (.745, .765)]; return p
+    p = Prop(name); r = .108; p.lathe('bronzedirt', [(.172, 0), (.175, .002), (.175, .009), (.172, .0115), (.116, .0125), (.1120, .0125)], n=96, cap=False); p.lathe('seam', [(.1130, .0120), (.1085, .0135)], n=96, cap=False); [screw(p, (.146*math.cos(a), .146*math.sin(a), .0120), r=.0115, m='steeldirt') for a in [PI/4+i*PI/2 for i in range(4)]]
+    p.lathe('dkbronzedirt', [(r, .010), (r, .848), (r-.002, .850), (.0980, .8505), (.0980, .8605), (r-.002, .861), (r, .863), (r, .918), (.1045, .9255), (.090, .9320), (.055, .9380), (0, .9402)], n=96, cap=False); p.lathe('lampglow', [(.0984, .8515), (.0984, .8595)], n=96, cap=False); [p.lathe('bronzedirt', [(r+.0008, z), (r+.0014, z+.0015), (r+.0014, z+.0065), (r+.0008, z+.008)], n=96, cap=False) for z in (.745, .765)]
+    R = random.Random(11)      # knocks along the shin line, a torn sticker, and grit packed round the base
+    for i in range(46): a = R.uniform(0, 2*PI); rr = .110+R.random()**2*.058; z_ = .0125 if rr > .114 else .013; p.lathe('grit', sph(R.uniform(.0012, .0042), 5), (rr*math.cos(a), rr*math.sin(a), z_), n=7, cap=False)
+    for a0, z0_, w_, h_, mt, sd in ((-2.05, .575, .062, .040, 'stickerA', 2), (-1.30, .655, .034, .034, 'stickerB', 7)):
+        bm = bmesh.new(); R2 = random.Random(sd); n_ = 44; nz_ = __import__('mathutils').noise; G = [[bm.verts.new(((r+.00035)*math.cos(a0+(u/n_-.5)*w_/r), (r+.00035)*math.sin(a0+(u/n_-.5)*w_/r), z0_+(v/n_-.5)*h_)) for u in range(n_+1)] for v in range(n_+1)]
+        for v in range(n_):
+            for u in range(n_):
+                if u+v*.8+9*nz_.noise(V((u*.12, v*.12, sd)))+3.5*nz_.noise(V((u*.4, v*.4, sd))) < n_*1.28: bm.faces.new([G[v][u], G[v][u+1], G[v+1][u+1], G[v+1][u]])
+        p.add(bm, mt, fix=False)
+    return p
 
 def capital(p, m, x, y, zp):
     """Corinthian capital: two rings of eight curling acanthus leaves, corner volutes, fleurons"""
@@ -673,25 +774,34 @@ def capital(p, m, x, y, zp):
         an = PI/4+i*PI/2; d = V((math.cos(an), math.sin(an), 0)); c = V((x, y, zp+15.50))+d*1.16; pts = [V((x, y, zp+15.00))+d*.84, V((x, y, zp+15.35))+d*.92]+[c+d*.20*(1-t*.8)*math.cos(2.4-t*9)+V((0, 0, .20*(1-t*.8)*math.sin(2.4-t*9))) for t in [j/26 for j in range(27)]]; sweep(p, m, pts, [.095]*2+[.095-.03*j/26 for j in range(27)], .030, (-d.y, d.x, 0), 12, 4); f = V((math.cos(i*PI/2), math.sin(i*PI/2), 0)); p.lathe(m, [(0, -.10), (.13, -.06), (.16, .02), (.10, .08), (0, .10)], V((x, y, zp+15.62))+f*1.06, (0, PI/2, i*PI/2), 20)
 def pediment(p, m, z0, hw, ph):
     """draped figure group for the gable, blended into one carved mass with a voxel remesh"""
-    R = random.Random(8); t_ = Prop('_fig'); cap = lambda a, b, r0, r1: (t_.tube(m, [a, a.lerp(b, .5), b], [r0, (r0+r1)/2, r1], 12), t_.lathe(m, sph(r0, 8), a, n=12), t_.lathe(m, sph(r1, 8), b, n=12)); xs = (-13.2, -11.3, -9.3, -7.4, -5.0, -2.7, 0, 2.6, 4.9, 7.2, 9.2, 11.2, 13.2)
+    R = random.Random(8); t_ = Prop('_fig'); cap = lambda a, b, r0, r1: (t_.tube(m, [a, a.lerp(b, .5), b], [r0, (r0+r1)/2, r1], 12), t_.lathe(m, sph(r0, 8), a, n=12), t_.lathe(m, sph(r1, 8), b, n=12)); xs = (-11.9, -9.1, -6.5, -3.7, -1.45, 0, 1.45, 3.7, 6.5, 9.1, 11.9)
     for i, x in enumerate(xs):
-        env = (1-abs(x)/hw)*ph*.93-.55; H_ = max(.55, min(4.3, env)); s = 1 if x < 0 else -1; u = H_/7.6; y = .12; low = abs(x) > 8.5; c = lambda a, b, d=0: V((x+a*u*s, y-d*u, z0+b*u))
+        env = (1-abs(x)/hw)*ph*.93-.55; H_ = max(.55, min(4.3, env)); s = 1 if x < 0 else -1; u = H_/7.6*(.42 if abs(x) == 1.45 else 1); y = .12-(.35 if abs(x) == 1.45 else 0); low = abs(x) > 8.5; c = lambda a, b, d=0: V((x+a*u*s, y-d*u, z0+b*u))
         if low:       # reclining or crouched toward the corners
             u = H_/3.4; c = lambda a, b, d=0: V((x+a*u*s, y-d*u, z0+b*u)); cap(c(-1.6, .45), c(.2, .75), .46*u, .62*u); cap(c(.2, .75), c(.75, 2.1), .60*u, .52*u); cap(c(.8, 2.1), c(.95, 2.55), .22*u, .2*u); t_.lathe(m, sph(.40*u, 10), c(1.0, 2.95), n=14); cap(c(.9, 2.0, .3), c(1.7, .9, .5), .2*u, .16*u); cap(c(-1.6, .45), c(-2.6, .22, .2), .34*u, .16*u); cap(c(.45, 1.9, .4), c(-.5, 1.3, .7), .19*u, .15*u); continue
         ln = R.uniform(-.35, .35); k = R.choice((-1, 1)); hip, ch = c(ln*.5, 3.9), c(ln, 5.3); cap(c(-.42, .2, .1), hip, .30*u, .62*u); cap(c(.45, .2, .5 if k > 0 else .0), hip, .30*u, .62*u); cap(hip, ch, .66*u, .74*u); cap(c(ln-.75, 5.75), c(ln+.75, 5.75), .30*u, .30*u); cap(ch, c(ln*1.1, 6.35), .4*u, .24*u); t_.lathe(m, [(max(0, r*.86), z*1.16) for r, z in sph(.52*u, 12)], c(ln*1.2+.1, 6.95, .12), n=16); t_.lathe(m, sph(.40*u, 10), c(ln*1.2-.18, 7.15, -.05), n=14); t_.lathe(m, sph(.17*u, 8), c(ln*1.2+.5, 6.85, .2), n=10)
         for j in range(9): a = j/8*2-1; cap(c(a*.95, .05, .5*(1-a*a)+.15), c(ln*.6+a*.50, 3.9, .5*(1-a*a)), R.uniform(.13, .22)*u, .10*u)      # drapery folds
         cap(c(ln-.7, 5.4, .5), c(ln+.75, 3.7, .6), .15*u, .22*u)
-        if i == 6: arms = (((-1.0, 5.7), (-2.2, 5.1), (-3.2, 4.6)), ((1.0, 5.7), (2.2, 5.1), (3.2, 4.6)))
+        if x == 0: arms = (((-1.0, 5.7), (-2.2, 5.1), (-3.2, 4.6)), ((1.0, 5.7), (2.2, 5.1), (3.2, 4.6)))
         else: arms = (((-.95, 5.7), (-1.35, 4.5), (-.5+R.uniform(-.5, .4), 3.9)), ((.95, 5.7), (1.6, 4.8+R.uniform(-.3, .5)), (2.1+R.uniform(-.3, .4), 4.2+R.uniform(-.8, 1.3))))
         for q in arms: A, B, C = [c(a+ln, b, .15*w) for w, (a, b) in enumerate(q)]; cap(A, B, .24*u, .19*u); cap(B, C, .19*u, .13*u); t_.lathe(m, sph(.18*u, 8), C, n=12)
         if i % 2: cap(c(1.9, 0, .2), c(2.1, 4.6, .2), .16*u, .12*u); t_.box(m, (1.3*u, .8*u, 1.0*u), c(1.5, .5, .1), bevel=.05)
     for q in range(26): x = R.uniform(-13.5, 13.5); r = R.uniform(.10, .26); t_.lathe(m, sph(r, 7), (x, .05, z0+r*.5), n=10)
-    o = bpy.data.objects.new('_f', bpy.data.meshes.new('_f')); t_.bm.to_mesh(o.data); t_.bm.free(); Prop.all.pop('_fig'); bpy.context.scene.collection.objects.link(o); r = o.modifiers.new('r', 'REMESH'); r.mode = 'VOXEL'; r.voxel_size = .045; s = o.modifiers.new('s', 'SMOOTH'); s.factor = .5; s.iterations = 3; me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); bm = bmesh.new(); bm.from_mesh(me); p.add(bm, m, fix=False); p.box(m, (1.3, 2.78, .80), (0, .1, z0+ph+.12), bevel=.06)
+    o = bpy.data.objects.new('_f', bpy.data.meshes.new('_f')); t_.bm.to_mesh(o.data); t_.bm.free(); Prop.all.pop('_fig'); bpy.context.scene.collection.objects.link(o); r = o.modifiers.new('r', 'REMESH'); r.mode = 'VOXEL'; r.voxel_size = .034; s = o.modifiers.new('s', 'SMOOTH'); s.factor = .5; s.iterations = 2; me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); bm = bmesh.new(); bm.from_mesh(me); p.add(bm, 'leadcoat', fix=False); p.box(m, (1.3, 2.78, .80), (0, .1, z0+ph+.12), bevel=.06)
     W = 42; zc = z0-3.95      # upper block: stone courses, window surrounds, sills and glazing bars
-    for i in range(10): z = zc+10.4+i*1.15; p.b2('seam', (-W/2+.02, 1.19, z), (W/2-.02, 1.215, z+.022), bevel=0)
+    lion = Prop('_lion'); lh = lambda c_, r_, sc=(1, 1, 1): [setattr(v, 'co', V((v.co.x*sc[0]+c_[0], v.co.y*sc[1]+c_[1], v.co.z*sc[2]+c_[2]))) for v in bmesh.ops.create_icosphere(lion.bm, subdivisions=2, radius=r_)['verts']]
+    lh((0, 0, 0), .20, (1.05, .6, 1.1)); lh((0, -.13, .0), .125, (1, .9, 1)); lh((0, -.22, -.055), .075, (1, 1, .8)); [lh((q*.045, -.215, .055), .030) for q in (-1, 1)]; [lh((.20*math.cos(a), -.03, .21*math.sin(a)), .060, (1, 1.1, 1)) for a in [2*PI*q/12 for q in range(12)]]; lm = bpy.data.meshes.new('_l'); lion.bm.to_mesh(lm); lion.bm.free(); Prop.all.pop('_lion')
+    for i in range(25): bm = bmesh.new(); bm.from_mesh(lm); [bm.loops.layers.uv.remove(q) for q in list(bm.loops.layers.uv)]; p.add(bm, m, (-20.4+i*1.7, -1.22, zc+3.63))
+    for i in range(125):      # egg and dart under the cornice
+        x = -20.9+i*.337; p.lathe(m, [(0, -.16), (.07, -.12), (.105, -.02), (.095, .07), (.05, .11)], (x, -.62, zc+3.18), n=8, cap=False) if i % 1 == 0 else 0
+    p.b2(m, (-W/2, -.60, zc+3.27), (W/2, .2, zc+3.34), bevel=.02); [p.b2(m, (-W/2, -.35-.05*q, zc+.30+.36*q), (W/2, .1, zc+.34+.36*q), bevel=.01) for q in (0, 1)]; p.b2(m, (-W/2, -.50, zc+1.02), (W/2, .1, zc+1.16), bevel=.03)
+    for i in range(112): x = -20.6+i*.371; p.lathe(m, [(.10, 47.34), (.10, 47.40), (.055, 47.43), (.075, 47.50), (.105, 47.60), (.085, 47.72), (.045, 47.84), (.060, 47.90), (.10, 47.93), (.10, 47.98)], (x, 1.22, 0), n=8, cap=False) if i % 14 else p.b2(m, (x-.28, .96, 47.2), (x+.28, 1.48, 48.1), bevel=.03)
+    for i in range(7):      # iron railings between the columns
+        x0 = -15.48+i*5.16; x0, x1 = max(-15.6, x0+1.2), min(15.6, x0+5.16-1.2); [p.b2('castblack', (x0, .55, zp_), (x1, .61, zp_+.06), bevel=.01) for zp_ in (9.15, 9.98, 10.14)]; [p.cyl('castblack', .014, .96, (x0+.11*q, .58, 9.17), n=6, bevel=0) for q in range(1, int((x1-x0)/.11))]
+        xb = -16.5+(i+.5)*33/7; p.b2('granitec', (xb-1.62, -.22, 3.92), (xb+1.62, .5, 4.16), bevel=.03); p.b2('granitec', (xb-1.42, -.12, 3.62), (xb+1.42, .5, 3.92), bevel=.03); [p.box('granitec', (.24, .34, .55), (xb+q*1.34, -.12, 3.72), bevel=.05) for q in (-1, 1)]; [p.box('granitec', (.26, .60, .42), (xb+q*1.15, -.42, 4.36), bevel=.08) for q in (-1, 1)]; p.box('granitec', (.42, .40, .62), (xb, -.02, 8.34), bevel=.05, taper=.75)
     for i in range(13):
         x = -18+i*3
         for a, b in ((38.5, 41.2), (42.4, 45)):
             p.b2(m, (x-1.05, .96, a-.24), (x+1.05, 1.2, a), bevel=.03); p.b2(m, (x-1.0, 1.04, b), (x+1.0, 1.2, b+.26), bevel=.03)
             for s in (-1, 1): p.b2(m, (x+s*.90-.10, 1.05, a), (x+s*.90+.10, 1.2, b), bevel=.02)
-            p.b2('darkbronze', (x-.035, 1.09, a), (x+.035, 1.14, b), bevel=.01); p.b2('darkbronze', (x-.8, 1.09, (a+b)/2-.035), (x+.8, 1.14, (a+b)/2+.035), bevel=.01)
+            p.b2('castblack', (x-.035, 1.09, a), (x+.035, 1.14, b), bevel=.01); p.b2('castblack', (x-.8, 1.09, (a+b)/2-.035), (x+.8, 1.14, (a+b)/2+.035), bevel=.01)
