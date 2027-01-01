@@ -76,7 +76,7 @@ MATS = {
 # full-detail materials: m = metres per 2K tile, t = tint, rs = roughness scale, rb = roughness offset, n = normal strength, aniso, coat, sheen
 HIM = {
  'walnut': dict(tex='walnut', m=.42, n=.7, coat=.25), 'oak': dict(tex='oak', m=.5, n=.7, coat=.12), 'cedar': dict(tex='oak', m=.5, n=.7, t='e2a27c'),
- 'alu': dict(tex='brushed', m=.16, n=.55, t='d3d4d6', metal=1, aniso=.75), 'brass': dict(tex='brushed', m=.16, n=.35, t='d6a65c', metal=1, aniso=.5, rb=-.06), 'bronze': dict(tex='brushed', m=.3, n=.45, t='7d6149', metal=1, aniso=.6, rb=.04), 'copper': dict(tex='micro', m=.14, n=1, t='c77f58', metal=1, rb=.16),
+ 'alu': dict(tex='brushed', m=.16, n=.55, t='dcdddf', metal=1, aniso=.6), 'brass': dict(tex='brushed', m=.16, n=.35, t='d6a65c', metal=1, aniso=.5, rb=-.06), 'bronze': dict(tex='brushed', m=.3, n=.45, t='7d6149', metal=1, aniso=.6, rb=.04), 'copper': dict(tex='micro', m=.14, n=1, t='c77f58', metal=1, rb=.16),
  'darkbronze': dict(tex='powder', m=.09, n=.5, t='2c2521', metal=.85, rb=-.08), 'chrome': dict(tex='micro', m=.16, n=1, t='e8e8ea', metal=1), 'blacksteel': dict(tex='powder', m=.07, n=.8, t='17171a', metal=.3), 'greenpaint': dict(tex='powder', m=.2, n=.6, t='16251f', rb=-.1),
  'blackmatte': dict(tex='plastic', m=.055, n=.55, t='151516'), 'cup': dict(tex='plastic', m=.055, n=.35, t='151516'), 'rubber': dict(tex='plastic', m=.03, n=.5, t='0f0f10', rb=.22), 'blackgloss': dict(tex='micro', m=.22, n=.6, t='0a0a0b', rb=.01), 'whitegloss': dict(tex='micro', m=.25, n=.6, t='eceae4', rb=.06), 'greengloss': dict(tex='micro', m=.25, n=.6, t='1b382d', rb=.03, coat=.6),
  'cone': dict(tex='paper', m=.05, n=1.2, t='1f2023', rb=-.2), 'conetan': dict(tex='fabric', m=.05, n=.5, t='b98a4e', rb=-.5, coat=.35), 'leather': dict(tex='leather', m=.15, n=.7, t='8a4d2a'), 'leatherblk': dict(tex='leather', m=.10, n=.6, t='1e1c1c', rb=-.03),
@@ -87,6 +87,12 @@ GFX = dict(meter='meter', pos='pos', deskscreen='desk_screen', label='record_lab
 MATS.update({
  'meter': dict(c='ffcf96', glow=(1.6, 'accent')), 'pos': dict(c='dfe6ee', glow=(1.0, 'main')), 'deskscreen': dict(c='d5dde8', glow=(1.0, 'main')), 'label': dict(c='c98a5a', r=.6), 'silver': dict(c='d8d9db', r=.22, metal=1), 'gold': dict(c='d9a441', r=.2, metal=1), 'seam': dict(c='060606', r=1), 'stitch': dict(c='d9c7a8', r=.8), 'redprint': dict(c='b3261e', r=.5), 'whiteprint': dict(c='dcdcd8', r=.6), 'blackprint': dict(c='1a1a1b', r=.6),
  'mica': dict(c='c9a877', r=.3), 'bulbglass': dict(c='fff4e2', r=.25, glass=.3), 'lens': dict(c='e9eef2', r=.03, glass=.12), 'sole': dict(c='1b1b1c', r=.85)})
+MATS.update({
+ 'plate': dict(c='55565a', r=.5, metal=.6), 'getter': dict(c='a79f94', r=.06, metal=1), 'getterfade': dict(c='5a4030', r=.08, metal=.8, glass=.35), 'heater': dict(c='ff7a2a', glow=(5, 'accent')), 'amberled': dict(c='ff9a3c', glow=(3, 'accent')), 'clearglass': dict(c='f4f8f6', r=.02, glass=.14), 'cup': dict(c='151516', r=.5),
+ 'tape': dict(c='3a2318', r=.28), 'coffee': dict(c='1a0d06', r=.06), 'glaze': dict(c='e9e4da', r=.12), 'rawclay': dict(c='b79a7c', r=.9), 'kraft': dict(c='e6ded0', r=.8), 'tissue': dict(c='f6f3ee', r=.9), 'cord': dict(c='2a2724', r=.9), 'pages': dict(c='e9e1cf', r=.9), 'goldfoil': dict(c='d2a650', r=.3, metal=1), 'petal': dict(c='f7f3ec', r=.55), 'pollen': dict(c='d9a92f', r=.8), 'stem': dict(c='4c6b34', r=.5), 'water': dict(c='eef6f4', r=.02, glass=.10), 'reflector': dict(c='e4e4e6', r=.12, metal=1)})
+HIM.update({'glaze': dict(tex='micro', m=.10, n=1.2, t='ece7dd', rb=.06, coat=.8), 'kraft': dict(tex='paper', m=.10, n=.9, t='efe9dd'), 'tissue': dict(tex='paper', m=.08, n=.8, t='fbf9f5'), 'pages': dict(tex='paper', m=.10, n=.4, t='efe6d2'), 'rawclay': dict(tex='paper', m=.05, n=1, t='b79a7c'), 'soil': dict(tex='bark', m=.10, n=1.6, t='6a5444')})
+MATS.update({'frost': dict(c='fff1da', r=.35, glass=.42), 'frost2': dict(c='dcdcd8', r=.4), 'plastic_lt': dict(c='d9dadb', r=.5), 'pebA': dict(c='8d877d', r=.45), 'pebB': dict(c='55524e', r=.4)}); HIM.update({'plastic_lt': dict(tex='plastic', m=.055, n=.4, t='dcdddd'), 'petal': dict(tex='paper', m=.05, n=.5, t='fdf9f4', sss=.25)})
+GFX['sleeves'] = 'sleeves'
 def lin(h): a = np.array([int(h[i:i+2], 16) for i in (0, 2, 4)])/255; return tuple(np.where(a <= .04045, a/12.92, ((a+.055)/1.055)**2.4))
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -169,7 +175,7 @@ class Prop:
             try: nf = s.bm.faces.new([vm[v] for v in f.verts])
             except ValueError: continue
             nf.material_index = i; nf.smooth = smooth; n = f.normal; a = max(range(3), key=lambda q: abs(n[q]))
-            o = [q for q in range(3) if q != a]; v_ = ax if ax in o else o[1]; u_ = o[0] if o[1] == v_ else o[1]
+            o = [q for q in range(3) if q != a]; v_ = ax if ax in o else (o[0] if HI and ax == 0 else o[1]); u_ = o[0] if o[1] == v_ else o[1]
             for l, nl in zip(f.loops, nf.loops): nl[s.uv].uv = l[src].uv if src else V((l.vert.co[u_]/K, l.vert.co[v_]/K))+off
         bm.free(); return s
     def box(s, m, size, at, bevel=.003, seg=1, rot=(0, 0, 0), grain='z', taper=None, sub=0):

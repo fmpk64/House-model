@@ -38,11 +38,11 @@ def streaks(seed, cnt, ang=None):
 J = {}
 J['walnut'] = lambda: wood('walnut', ['2a160c', '4a2a19', '6e4529', '8d5f3c', 'a47650'], 100, .5, 8)
 J['oak'] = lambda: wood('oak', ['8a5a35', 'ab7748', 'c79660', 'd9ad78', 'e6c294'], 200, .38, 10)
-def brushed(): h = noise(.55, 90, 1, lo=6, seed=301)+.5*noise(.2, 200, 1, lo=60, seed=302); s = streaks(3, 260, 0); put('brushed', None, h-s*1.2, .05, np.clip(.30+.035*h+.05*noise(2.2, seed=303)+.08*s, .05, 1))
+def brushed(): h = noise(.25, 160, 1, lo=40, seed=301)+.6*noise(.1, 260, 1, lo=200, seed=302); s = streaks(3, 60, 0); put('brushed', None, h-s*.5, .028, np.clip(.33+.030*h+.008*noise(1.6, seed=303)+.03*s, .05, 1))
 J['brushed'] = brushed
-def powder(): h = noise(.3, lo=90, hi=420, seed=310)+.4*noise(1, lo=25, hi=120, seed=311); put('powder', None, h, .16, np.clip(.46+.03*noise(2, seed=312)+.02*h, 0, 1))
+def powder(): h = noise(.3, lo=90, hi=420, seed=310)+.4*noise(1, lo=25, hi=120, seed=311); put('powder', None, h, .16, np.clip(.46+.010*noise(2, seed=312)+.02*h, 0, 1))
 J['powder'] = powder
-def plastic(): e, i = voro(150, 320); h = sm(e, 0, .45)+.25*noise(.5, lo=200, seed=321); put('plastic', None, h, .55, np.clip(.50+.04*noise(2, seed=322)-.06*sm(e, .2, .6), 0, 1))
+def plastic(): e, i = voro(150, 320); h = sm(e, 0, .45)+.25*noise(.5, lo=200, seed=321); put('plastic', None, h, .55, np.clip(.50+.012*noise(2, seed=322)-.06*sm(e, .2, .6), 0, 1))
 J['plastic'] = plastic
 def micro(): s = streaks(5, 900); sm_ = sm(noise(2.0, seed=331), .3, 2.0); dust = sm(noise(.2, lo=260, seed=332), 3.0, 3.6); put('micro', None, noise(1.6, lo=8, hi=60, seed=333)*.5-s*.5, .018, np.clip(.05+.05*sm_+.16*s+.25*dust, 0, 1))
 J['micro'] = micro
@@ -101,7 +101,10 @@ def rlabel():
     S = 1400; im = Image.new('RGB', (S, S), '#c9502f'); d = ImageDraw.Draw(im); d.ellipse([20, 20, S-20, S-20], outline='#f3e3c4', width=8); d.rectangle([0, S*.5, S, S], fill='#f1dfbd'); d.ellipse([20, 20, S-20, S-20], outline='#8d3a22', width=6); d.text((S/2, S*.24), 'SIDE B', font=F(150, 'SemiBold'), fill='#f8ecd2', anchor='mm'); d.text((S/2, S*.345), 'STEREO   33 1/3 RPM', font=F(44), fill='#f8ecd2', anchor='mm'); d.text((S*.13, S*.5+50), 'SB-1184', font=F(40), fill='#5b2717', anchor='lm'); d.text((S*.87, S*.5+50), 'SIDE TWO', font=F(40), fill='#5b2717', anchor='rm')
     for i, t in enumerate(('1. Slow Tide  4:12', '2. North Room  3:47', '3. Copper Wire  5:03', '4. Even Keel  4:31')): d.text((S/2, S*.66+i*62), t, font=F(46), fill='#3c1a10', anchor='mm')
     im.save(f'{out}/record_label.png')
-J['meter'] = meter; J['screens'] = screens; J['label'] = rlabel
+def sleeves():
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'textures.py')).read(); a = src.index("S = 1536//6"); b = src.index("at.save(f'{out}/sleeves.webp'"); c = src[a:b].replace('1536//6', '768').replace('j*8', 'j*W/64').replace('j*6,', 'j*W*.0117,').replace('j*6]', 'j*W*.0117]').replace('width=5', 'width=int(W*.01)')
+    c = c.replace("    at.paste(", "    d.text((W*.06, W*.955), 'SIDE B RECORDS', font=F(int(W*.020)), fill=p[1] if kind != 8 else p[3], anchor='lm'); d.text((W*.94, W*.955), f'SB-{1100+i*7}   STEREO', font=F(int(W*.020)), fill=p[1] if kind != 8 else p[3], anchor='rm')\n    at.paste("); g = dict(Image=Image, ImageDraw=ImageDraw, ImageFont=ImageFont, np=np); exec(c, g); g['at'].save(f'{out}/sleeves.png', compress_level=2)
+J['sleeves'] = sleeves; J['meter'] = meter; J['screens'] = screens; J['label'] = rlabel
 if only: [J[n]() for n in only]
 else:
     from multiprocessing import Pool

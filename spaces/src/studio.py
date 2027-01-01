@@ -12,7 +12,9 @@ def things(n):
     def f(): s.small_things(); [k.Prop.all.pop(x) for x in ('bag', 'books', 'mug') if x != n]
     return f
 def string(): l.bulb_string([(.9*math.sin(t*2.2), t*.55-1, 2.2) for t in [i*.08 for i in range(50)]], top=2.4)
-def bowl(): b = k.Prop('bowl'); b.lathe('brass', [(.04, 0), (.05, .004), (.13, .05), (.155, .075), (.150, .077), (.125, .052), (.04, .010), (0, .010)], n=32, cap=False)
+def bowl():
+    if HI: return h.bowl()
+    b = k.Prop('bowl'); b.lathe('brass', [(.04, 0), (.05, .004), (.13, .05), (.155, .075), (.150, .077), (.125, .052), (.04, .010), (0, .010)], n=32, cap=False)
 # name: (build, hero direction, close-up target as fractions of the bounding box, close-up distance as a fraction of size, close-up direction)
 P = dict(
  turntable=(s.turntable, (-.5, -1, .75), (.80, .45, .85), .55, (-.7, -1, .8)), tube_amp=(s.tube_amp, (-.45, -1, .55), (.25, .2, .6), .6, (-.5, -1, .5)), amp=(s.integrated_amp, (-.5, -1, .5), (.75, 0, .5), .5, (-.6, -1, .35)),
@@ -36,11 +38,14 @@ for n, (fn, hd, ct, cd, cdir) in P.items():
         pr = []; W = R*14; [pr.append((y, z)) for y, z in [(-W, 0), (R*3, 0)]+[(R*3+R*2.2*math.sin(a), R*2.2*(1-math.cos(a))) for a in [math.pi/2*i/12 for i in range(1, 13)]]+[(R*5.2, W)]]
         me = bpy.data.meshes.new('sweep'); me.from_pydata([(x, y+c.y, z+lo.z-.0005) for y, z in pr for x in (-W, W)], [], [(2*i, 2*i+1, 2*i+3, 2*i+2) for i in range(len(pr)-1)]); me.materials.append(bpy.data.materials.new('sweepm')); m = me.materials[0]; m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.30, .31, .33, 1); b.inputs['Roughness'].default_value = .55; [setattr(f, 'use_smooth', True) for f in me.polygons]; S.collection.objects.link(bpy.data.objects.new('sweep', me))
     q = lambda d, e, t, s1, s2: setattr(k.light('m', 'AREA', c+V(d)*R, e*R*R, t, aim=c, size=s1*R, size2=s2*R), 'visible_glossy', True)
-    q((-2.6, -1.8, 2.6), 62, 4600, 2.4, 2.4); q((3.2, -1.0, 1.4), 20, 5200, .9, 3.2); q((.6, 2.4, 2.8), 44, 4300, 3.0, .8); w = S.world.node_tree.nodes['Background']; w.inputs[0].default_value = (.5, .55, .62, 1); w.inputs[1].default_value = .22
+    if HI:      # product-photo set: long strips each side for clean metal reflections, big overhead card, rim behind
+        q((-3.0, -1.0, 1.5), 74, 4300, .9, 4.2); q((3.0, -.5, 1.5), 50, 4300, .6, 4.2); q((-.3, -.7, 3.6), 88, 4300, 4.0, 2.2); q((.8, 2.8, 2.2), 64, 4300, 3.4, .7); q((-1.2, -3.6, 1.0), 26, 4300, 2.6, 1.6)
+    else: q((-2.6, -1.8, 2.6), 62, 4600, 2.4, 2.4); q((3.2, -1.0, 1.4), 20, 5200, .9, 3.2); q((.6, 2.4, 2.8), 44, 4300, 3.0, .8)
+    w = S.world.node_tree.nodes['Background']; w.inputs[0].default_value = (.5, .55, .62, 1); w.inputs[1].default_value = .22; S.view_settings.exposure = .55 if HI else 0
     S.render.resolution_x, S.render.resolution_y = res, int(res*.8); S.cycles.samples = spp; S.cycles.use_denoising = True; S.cycles.max_bounces = 10; S.view_settings.look = 'AgX - Medium High Contrast' if 'AgX - Medium High Contrast' in [] else S.view_settings.look; S.render.image_settings.file_format = 'PNG'
     cam = k.camera((0, 0, 0), (0, 1, 0), 70); cam.data.clip_start = .001; fov = cam.data.angle; f2 = math.atan(math.tan(fov/2)*.8)
     d = V(hd).normalized(); rt = d.cross(V((0, 0, 1))).normalized(); up = rt.cross(d).normalized(); dist = 0
     for i in range(8):
         v = V([(lo, hi)[i >> a & 1][a] for a in range(3)])-c; dist = max(dist, abs(v.dot(rt))/math.tan(fov/2)*1.1+v.dot(d), abs(v.dot(up))/math.tan(f2)*1.1+v.dot(d))
-    def shoot(t, d, dist, i): cam.location = t+d*dist; cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler(); cam.data.dof.use_dof = i == 2; cam.data.dof.focus_distance = dist; cam.data.dof.aperture_fstop = max(4, 11*min(1, .5/max(R, .01))); S.render.filepath = f'{out}/{n}_{i}.png'; bpy.ops.render.render(write_still=True)
+    def shoot(t, d, dist, i): cam.location = t+d*dist; cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler(); cam.data.dof.use_dof = i == 2; cam.data.dof.focus_distance = dist; cam.data.dof.aperture_fstop = max(4, 11*min(1, .5/max(R, .01)))*(1.8 if HI else 1); S.render.filepath = f'{out}/{n}_{i}.png'; bpy.ops.render.render(write_still=True)
     shoot(c, d, dist, 1); t = V([lo[a]+size[a]*ct[a] for a in range(3)]); shoot(t, V(cdir).normalized(), R*2*cd*2.2, 2); print('OK', n, tris, [round(x, 3) for x in size], flush=True)
