@@ -51,10 +51,10 @@ def leather():
     c = np.dstack([np.ones((N, N))]*3)*(.80+.025*a+.05*(i-.5)+.13*sm(e, .0, .35)-.10*cre)[..., None]; c *= np.dstack([1+.02*a, 1-.0*a, 1-.03*a]); put('leather', c, h, 1.1, np.clip(.44+.05*a-.10*sm(e, .1, .5)+.10*cre, 0, 1))
 J['leather'] = leather
 def fabric():      # heathered plain weave, 44 x 44 yarns, twisted plies
-    K = 44; u, v = X*K, Y*K; iu, iv = np.floor(u).astype(int), np.floor(v).astype(int); fu, fv = u-iu-.5, v-iv-.5; wob = noise(1.4, lo=6, hi=90, seed=350)*.05; up = (iu+iv) % 2 == 0; R = np.random.default_rng(351); ty, tx = R.random((K, 1+K)), R.random((1+K, K))
+    K = 88; u, v = X*K, Y*K; iu, iv = np.floor(u).astype(int), np.floor(v).astype(int); fu, fv = u-iu-.5, v-iv-.5; wob = noise(1.4, lo=6, hi=90, seed=350)*.05; up = (iu+iv) % 2 == 0; R = np.random.default_rng(351); ty, tx = R.random((K, 1+K)), R.random((1+K, K))
     pw = np.sqrt(np.clip(1-((fu+wob)/.50)**2, 0, 1))*(.62+.38*np.cos(np.pi*fv)); pf = np.sqrt(np.clip(1-((fv+wob)/.50)**2, 0, 1))*(.62+.38*np.cos(np.pi*fu)); h = np.where(up, pw+.12, pf+.12); alt = np.where(up, pf*.55, pw*.55); h = np.maximum(h, alt)
-    ply = np.where(up, np.sin((fv*2.2+fu*1.6)*2*np.pi*1.5), np.sin((fu*2.2+fv*1.6)*2*np.pi*1.5))*.10; fz = noise(.5, lo=220, seed=352); tone = np.where(up, tx[0][iu % K]*.5+.5*R.random((K, K))[iv % K, iu % K], ty[:, 0][iv % K]*.5+.5*R.random((K, K))[iv % K, iu % K]); g = .46+.30*(tone-.5)+.34*sm(h, .1, 1.05)+.05*fz+.05*noise(2.4, seed=353)
-    put('fabric', np.dstack([g, g, g*1.005]), h+ply+.05*fz, 7.0, np.clip(.9+.03*fz, 0, 1))
+    ply = np.where(up, np.sin((fv*2.2+fu*1.6)*2*np.pi*1.5), np.sin((fu*2.2+fv*1.6)*2*np.pi*1.5))*.10; fz = noise(.5, lo=220, seed=352); tone = np.where(up, tx[0][iu % K]*.5+.5*R.random((K, K))[iv % K, iu % K], ty[:, 0][iv % K]*.5+.5*R.random((K, K))[iv % K, iu % K]); g = .50+.13*(tone-.5)+.34*sm(h, .1, 1.05)+.05*fz
+    put('fabric', np.dstack([g, g, g*1.005]), h+ply+.05*fz, 4.0, np.clip(.9+.03*fz, 0, 1))
 J['fabric'] = fabric
 def stone():
     a = noise(2.5, seed=360); w = noise(2.2, seed=361)*.35; v1 = 1-sm(np.abs(noise(3.7, 1.7, 1, seed=362)+w*.16+noise(1.9, lo=12, seed=368)*.02), 0, .030); v2 = 1-sm(np.abs(noise(3.3, 1, 1.8, seed=363)+w*.14+noise(1.9, lo=12, seed=367)*.02), 0, .014); cl = sm(noise(2.2, seed=364), .2, 2.2); mic = noise(.7, lo=60, seed=365)

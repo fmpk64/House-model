@@ -139,7 +139,7 @@ def exchange(name='exchange'):
     for i in range(100): x = -20.8+i*.42; p.b2(m, (x-.12, -.75, zc+2.95), (x+.12, -.2, zc+3.3), bevel=0)
     p.b2(m, (-W/2-.3, -1.2, zc+3.3), (W/2+.3, 3, zc+3.95), sub=2, **B); z0 = zc+3.95; hw = 16.75; ph = 6.0; an = math.atan2(ph, hw); Ls = math.hypot(ph, hw)
     bm = bmesh.new(); v = [bm.verts.new(q) for q in ((-hw+1, .7, z0), (hw-1, .7, z0), (0, .7, z0+ph-.3))]; bm.faces.new(v); p.add(bm, m)
-    for s in (-1, 1): p.box(m, (Ls+.3, 2.6, .55), (s*hw/2, .1, z0+ph/2+.1), rot=(0, s*an, 0), bevel=.05, sub=1.4); p.box(m, (Ls, 1.6, .25), (s*hw/2, .0, z0+ph/2-.26), rot=(0, s*an, 0), bevel=.03, sub=1.4)
+    for s in (-1, 1): p.box(m, (Ls+.3, 2.6, .55), (s*hw/2, .1+.006*s, z0+ph/2+.1), rot=(0, s*an, 0), bevel=.05, sub=1.4); p.box(m, (Ls, 1.6, .25), (s*hw/2, .006*s, z0+ph/2-.26), rot=(0, s*an, 0), bevel=.03, sub=1.4)
     if HIM and __import__('kit').HI: import props_hi; props_hi.pediment(p, m, z0, hw, ph)
     else:
         for i in range(11):      # pediment figures, simplified
