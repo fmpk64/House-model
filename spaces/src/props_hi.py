@@ -64,12 +64,12 @@ def puffbox(p, m, size, at, rot=(0, 0, 0), puff=.03, edge=.045, wr=.0035, seed=1
         for a, b in zip(ring, ring[1:]+ring[:1]): k = max(1, int((b-a).length/.02)); fine += [a.lerp(b, i/k) for i in range(k)]
         tree = __import__('mathutils.bvhtree', fromlist=['x']).BVHTree.FromPolygons(SURF[0], SURF[1]); nf_ = []
         for q in fine:      # seat the welt on the real surface
-            c_ = V((0, 0, 0)); c_[mn] = q[mn]; dd = (q-c_).normalized(); hit = tree.ray_cast(c_+dd*.6*(q-c_).length*0, dd)[0]; nf_.append(hit-dd*.0006 if hit else q)
+            c_ = V((0, 0, 0)); c_[mn] = q[mn]; dd = (q-c_).normalized(); hit = tree.ray_cast(q+dd*.1, -dd)[0]; nf_.append(hit-dd*.0006 if hit else q)
         fine = [(nf_[i-1]+nf_[i]*2+nf_[(i+1) % len(nf_)])/4 for i in range(len(nf_))]
         if piping: p.tube(piping, fine, r_, 9, at, rot, closed=True)
         if st: sc = []; [sc.append(V(at)+T @ (q*1.0-V([(0 if i == mn else q[i]*.055) for i in range(3)])+V([(e*.20 if i == mn else 0) for i in range(3)]))) for q in fine]; stitches(p, sc+sc[:1], 'seam' if m.startswith('fabric') else 'stitch', up=T @ V([1 if i == mn else 0 for i in range(3)]), lift=.0006)
     tree = __import__('mathutils.bvhtree', fromlist=['x']).BVHTree.FromPolygons(SURF[0], SURF[1]) if tuft else None
-    for tx, ty in tuft: q = V((0, 0, 0)); q[o3[0]] = tx*h[o3[0]]; q[o3[1]] = ty*h[o3[1]]; q[mn] = h[mn]+.2; e_ = V((0, 0, 0)); e_[mn] = -1; hit = tree.ray_cast(q, e_)[0]; q = hit if hit else q; p.lathe(m, [(.0105, -.002), (.0115, .001), (.008, .0045), (0, .0055)], V(at)+T @ q, rot, 20, cap=False)
+    for tx, ty in tuft: q = V((0, 0, 0)); q[o3[0]] = math.copysign(abs(tx)**.85, tx)*h[o3[0]]; q[o3[1]] = math.copysign(abs(ty)**.85, ty)*h[o3[1]]; q[mn] = h[mn]+.2; e_ = V((0, 0, 0)); e_[mn] = -1; hit = tree.ray_cast(q, e_)[0]; q = hit if hit else q; p.lathe(m, [(.0105, -.002), (.0115, .001), (.008, .0045), (0, .0055)], V(at)+T @ q, rot, 20, cap=False)
 def spl(c, k=8): c = [c[0]]+c+[c[-1]]; return [.5*((2*c[i])+(c[i+1]-c[i-1])*t+(2*c[i-1]-5*c[i]+4*c[i+1]-c[i+2])*t*t+(3*c[i]-c[i-1]-3*c[i+1]+c[i+2])*t**3) for i in range(1, len(c)-2) for t in [j/k for j in range(k)]]+[c[-2]]
 def pillow(p, m, w, hh, T_, at, rot=(0, 0, 0), seed=1, piping=None):
     """scatter cushion: two sewn panels, pinched corners, thin welted edge, soft pulls from the seam"""
@@ -447,7 +447,7 @@ def small_things():
         text(b, 'blackprint', 'SIDE B', .036, (0, -D_-.0053, .165), R90, .0002, space=1.05); text(b, 'blackprint', 'AUDIO  +  RECORDS', .0085, (0, -D_-.0053, .138), R90, .0002, space=1.15); rr = random.Random(4)
         rd_ = lambda q, f, s_: 1-2*abs(nz.noise(V((q.x*f, q.y*f, s_))))
         for s_ in (1, 2):      # two crumpled tissue sheets
-            def tis(u, v, s_=s_): q = V(((u*2-1)*(W_-.012), (v*2-1)*(D_-.008), 0)); e = min(1, 6*min(u, 1-u), 4*min(v, 1-v)); c = .55*rd_(q, 16, s_*3)+.30*rd_(q+V((.1, .05, 0)), 34, s_*5)+.15*rd_(q, 70, s_*7); return V((q.x*(.96)+.012*nz.noise(V((q.x*30, q.y*30, s_))), q.y*.94+.010*nz.noise(V((q.x*30, q.y*30, s_+9))), H_-.050+.014*s_+e*.062*max(0, c)**1.2))
+            def tis(u, v, s_=s_): q = V(((u*2-1)*(W_-.036), (v*2-1)*(D_-.008), 0)); e = min(1, 6*min(u, 1-u), 4*min(v, 1-v)); c = .55*rd_(q, 16, s_*3)+.30*rd_(q+V((.1, .05, 0)), 34, s_*5)+.15*rd_(q, 70, s_*7); return V((q.x*(.96)+.012*nz.noise(V((q.x*30, q.y*30, s_))), q.y*.94+.010*nz.noise(V((q.x*30, q.y*30, s_+9))), H_-.050+.014*s_+e*.062*max(0, c)**1.2))
             sheet('tissue', tis, 90, 44, .0002)
     k = Prop('books'); z = 0; G_ = (('fabricdark', .300, .235, .026, 'MODERN SOUND ROOMS'), ('tissue', .275, .215, .020, 'TUBES AND TRANSISTORS'), ('leather', .245, .180, .024, 'THE LISTENING BOOK'))
     for i, (c, w, d, t, ti) in enumerate(G_):
@@ -461,8 +461,8 @@ def small_things():
         if i == 2 and H(): text(k, 'goldfoil', 'THE', .012, T(0, .030, z+t+2*bt), rt, .0002); text(k, 'goldfoil', 'LISTENING BOOK', .016, T(0, .008, z+t+2*bt), rt, .0002, space=1.08)
         z += t+2*bt+.0004
     m = Prop('mug'); m.lathe('rawclay', [(.0265, .0016), (.0270, 0), (.0300, 0), (.0306, .0018)], n=60, cap=False); m.lathe('glaze', [(.0306, .0018), (.0350, .0034), (.0382, .0085), (.0395, .0160), (.0402, .0500), (.0404, .0925), (.0400, .0945), (.0390, .0952), (.0379, .0945), (.0374, .0925), (.0368, .0500), (.0362, .0150), (.0330, .0080), (0, .0068)], n=72, cap=False)
-    hp = spl([V((.0406, 0, .0785)), V((.0455, 0, .0796)), V((.0560, 0, .0785)), V((.0665, 0, .0660)), V((.0670, 0, .0480)), V((.0590, 0, .0310)), V((.0480, 0, .0245)), V((.0404, 0, .0232))], 16); k_ = len(hp)-1; fl = lambda i: 1+.9*(1-sm01(min(i, k_-i)/k_, 0, .12)); sweep(m, 'glaze', hp, [.0060*fl(i) for i in range(k_+1)], [.0038*fl(i) for i in range(k_+1)], (0, 1, 0), 24, 2.2, .1); m.lathe('coffee', [(.0371, .0792), (.0362, .0782), (.0340, .0779), (0, .0779)], n=60, cap=False)
-    if H(): text(m, 'blackprint', 'B', .030, (-.0395*math.sin(.45), -.0395*math.cos(.45), .050), (PI/2, 0, -.45), .0011); [m.lathe('seam', [(rr_, .07798), (rr_-.0006, .07802)], (.008, .010, 0), n=24, cap=False) for rr_ in ()]
+    hp = spl([V((.0406, 0, .0785)), V((.0455, 0, .0796)), V((.0560, 0, .0785)), V((.0665, 0, .0660)), V((.0670, 0, .0480)), V((.0590, 0, .0310)), V((.0480, 0, .0245)), V((.0404, 0, .0232))], 16); k_ = len(hp)-1; fl = lambda i: 1+.55*(1-sm01(min(i, k_-i)/k_, 0, .12)); sweep(m, 'glaze', hp, [.0060*fl(i) for i in range(k_+1)], [.0038*fl(i) for i in range(k_+1)], (0, 1, 0), 24, 2.2, .1); m.lathe('coffee', [(.0371, .0792), (.0362, .0782), (.0340, .0779), (0, .0779)], n=60, cap=False)
+    if H(): m.bm.verts.ensure_lookup_table(); n0 = len(m.bm.verts); text(m, 'blackprint', 'B', .030, (0, -.0402, .050), R90, .0002); m.bm.verts.ensure_lookup_table(); [setattr(v, 'co', V((-v.co.y*math.sin(v.co.x/.0402-.42)+0, v.co.y*math.cos(v.co.x/.0402-.42), v.co.z))) for v in m.bm.verts[n0:]]; [m.lathe('seam', [(rr_, .07798), (rr_-.0006, .07802)], (.008, .010, 0), n=24, cap=False) for rr_ in ()]
 
 # ---------------------------------------------------------------- lobby
 sph = L0.sphere_prof
