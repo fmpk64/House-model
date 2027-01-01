@@ -4,7 +4,8 @@ import bpy, bmesh, math, os, json, ctypes, subprocess, time
 import numpy as np
 from mathutils import Vector as V, Matrix as M, Euler
 PI = math.pi
-HERE = os.path.dirname(os.path.abspath(__file__)); TEX = os.path.join(HERE, '..', 'tex')
+HERE = os.path.dirname(os.path.abspath(__file__)); TEX = os.path.join(HERE, '..', 'tex'); TEXHI = os.path.join(HERE, '..', 'texhi')
+HI = False     # True: full-detail props and 2K materials, for stills and Unreal. False: the light web version
 
 # name: colour (sRGB hex), rough, metal, and optionally map / normal / rough map, m = metres per tile, glow = emission strength + light group
 MATS = {
@@ -72,6 +73,20 @@ MATS = {
  'asphalt':    dict(c='4b4c4e', r=.9),
  'paving':     dict(c='8f8c86', r=.9),
 }
+# full-detail materials: m = metres per 2K tile, t = tint, rs = roughness scale, rb = roughness offset, n = normal strength, aniso, coat, sheen
+HIM = {
+ 'walnut': dict(tex='walnut', m=.42, n=.7, coat=.25), 'oak': dict(tex='oak', m=.5, n=.7, coat=.12), 'cedar': dict(tex='oak', m=.5, n=.7, t='e2a27c'),
+ 'alu': dict(tex='brushed', m=.16, n=.55, t='d3d4d6', metal=1, aniso=.75), 'brass': dict(tex='brushed', m=.16, n=.35, t='d6a65c', metal=1, aniso=.5, rb=-.06), 'bronze': dict(tex='brushed', m=.3, n=.45, t='7d6149', metal=1, aniso=.6, rb=.04), 'copper': dict(tex='micro', m=.14, n=1, t='c77f58', metal=1, rb=.16),
+ 'darkbronze': dict(tex='powder', m=.09, n=.5, t='2c2521', metal=.85, rb=-.08), 'chrome': dict(tex='micro', m=.16, n=1, t='e8e8ea', metal=1), 'blacksteel': dict(tex='powder', m=.07, n=.8, t='17171a', metal=.3), 'greenpaint': dict(tex='powder', m=.2, n=.6, t='16251f', rb=-.1),
+ 'blackmatte': dict(tex='plastic', m=.055, n=.55, t='151516'), 'cup': dict(tex='plastic', m=.055, n=.35, t='151516'), 'rubber': dict(tex='plastic', m=.03, n=.5, t='0f0f10', rb=.22), 'blackgloss': dict(tex='micro', m=.22, n=.6, t='0a0a0b', rb=.01), 'whitegloss': dict(tex='micro', m=.25, n=.6, t='eceae4', rb=.06), 'greengloss': dict(tex='micro', m=.25, n=.6, t='1b382d', rb=.03, coat=.6),
+ 'cone': dict(tex='paper', m=.05, n=1.2, t='1f2023', rb=-.2), 'conetan': dict(tex='fabric', m=.05, n=.5, t='b98a4e', rb=-.5, coat=.35), 'leather': dict(tex='leather', m=.15, n=.7, t='8a4d2a'), 'leatherblk': dict(tex='leather', m=.10, n=.6, t='1e1c1c', rb=-.03),
+ 'fabric': dict(tex='fabric', m=.085, n=.7, t='a3a8ac', sheen=.35), 'fabricdark': dict(tex='fabric', m=.085, n=.7, t='444a50', sheen=.35), 'grille': dict(tex='fabric', m=.04, n=.9, t='2b2c2e'), 'darkstone': dict(tex='darkstone', m=.8, n=.5), 'ceramic': dict(tex='ceramic', m=.3, n=.8, t='efe8dc', coat=.35),
+ 'paper': dict(tex='paper', m=.12, n=.8, t='efe9dc'), 'marble': dict(tex='marble', m=2.2, n=.8), 'granite': dict(tex='marble', m=1.4, n=1.1, t='d6d1c8', rb=.08), 'bark': dict(tex='bark', m=.18, n=1.2), 'leaf': dict(tex='leaf', n=.8, sss=.12), 'vinyl': dict(tex='micro', m=.3, n=.3, t='060607', rb=.14, aniso=.8, radial=1),
+}
+GFX = dict(meter='meter', pos='pos', deskscreen='desk_screen', label='record_label')    # printed graphics, own UVs
+MATS.update({
+ 'meter': dict(c='ffcf96', glow=(1.6, 'accent')), 'pos': dict(c='dfe6ee', glow=(1.0, 'main')), 'deskscreen': dict(c='d5dde8', glow=(1.0, 'main')), 'label': dict(c='c98a5a', r=.6), 'silver': dict(c='d8d9db', r=.22, metal=1), 'gold': dict(c='d9a441', r=.2, metal=1), 'seam': dict(c='060606', r=1), 'stitch': dict(c='d9c7a8', r=.8), 'redprint': dict(c='b3261e', r=.5), 'whiteprint': dict(c='dcdcd8', r=.6), 'blackprint': dict(c='1a1a1b', r=.6),
+ 'mica': dict(c='c9a877', r=.3), 'bulbglass': dict(c='fff4e2', r=.25, glass=.3), 'lens': dict(c='e9eef2', r=.03, glass=.12), 'sole': dict(c='1b1b1c', r=.85)})
 def lin(h): a = np.array([int(h[i:i+2], 16) for i in (0, 2, 4)])/255; return tuple(np.where(a <= .04045, a/12.92, ((a+.055)/1.055)**2.4))
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -85,6 +100,7 @@ def img(name, data=False):
 def mat(name):
     m = bpy.data.materials.get(name)
     if m: return m
+    if HI and name in HIM: return mat_hi(name)
     d = MATS[name]; m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; L = nt.links.new
     col = (*lin(d['c']), 1); b.inputs['Base Color'].default_value = col; b.inputs['Roughness'].default_value = d.get('r', .5); b.inputs['Metallic'].default_value = d.get('metal', 0)
     def t(n, data=False): x = nt.nodes.new('ShaderNodeTexImage'); x.image = img(n, data); return x
@@ -93,14 +109,48 @@ def mat(name):
         L(x.outputs[0], mx.inputs[6]); mx.inputs[7].default_value = col; L(mx.outputs[2], b.inputs['Base Color'])
     if 'rm' in d: x = t(d['rm'], True); s = nt.nodes.new('ShaderNodeSeparateColor'); L(x.outputs[0], s.inputs[0]); L(s.outputs[1], b.inputs['Roughness'])
     if 'n' in d: x = t(d['n'], True); n = nt.nodes.new('ShaderNodeNormalMap'); L(x.outputs[0], n.inputs['Color']); L(n.outputs[0], b.inputs['Normal'])
-    if 'glow' in d: b.inputs['Base Color'].default_value = (0, 0, 0, 1); b.inputs['Emission Color'].default_value = col; b.inputs['Emission Strength'].default_value = d['glow'][0]
+    if name in GFX:
+        x = nt.nodes.new('ShaderNodeTexImage'); x.image = himg(GFX[name], False); L(x.outputs[0], b.inputs['Emission Color' if 'glow' in d else 'Base Color'])
+    if 'glow' in d: b.inputs['Base Color'].default_value = (0, 0, 0, 1); b.inputs['Emission Color'].default_value = (1, 1, 1, 1) if name in GFX else col; b.inputs['Emission Strength'].default_value = d['glow'][0]
     if 'day' in d: b.inputs['Base Color'].default_value = (0, 0, 0, 1); x = t(d['day']); L(x.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 1
     if 'glass' in d:       # thin glass: mostly passes straight through, so light bakes stay clean
         tr = nt.nodes.new('ShaderNodeBsdfTransparent'); mx = nt.nodes.new('ShaderNodeMixShader'); mx.inputs[0].default_value = d['glass']; c = np.array(lin(d['c'])); tr.inputs[0].default_value = (*(c**.15), 1)
         L(tr.outputs[0], mx.inputs[1]); L(b.outputs[0], mx.inputs[2]); L(mx.outputs[0], nt.nodes['Material Output'].inputs[0])
     return m
 
+def himg(f, data=True):
+    i = bpy.data.images.load(os.path.abspath(f'{TEXHI}/{f}.png'), check_existing=True)
+    if data: i.colorspace_settings.name = 'Non-Color'
+    return i
+def mat_hi(name):
+    d = HIM[name]; base = MATS.get(name, {}); m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N = nt.nodes.new; L = nt.links.new; b = nt.nodes['Principled BSDF']; t = d['tex']; I = b.inputs; ex = lambda s: os.path.exists(f'{TEXHI}/{t}{s}.png')
+    def T(s, data=True): x = N('ShaderNodeTexImage'); x.image = himg(t+s, data); x.interpolation = 'Cubic'; return x
+    col = (*lin(d.get('t', 'ffffff')), 1); I['Base Color'].default_value = col; I['Metallic'].default_value = d.get('metal', 0)
+    if ex(''):
+        x = T('', False); mx = N('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1; L(x.outputs[0], mx.inputs[6]); mx.inputs[7].default_value = col; L(mx.outputs[2], I['Base Color'])
+    if ex('_r'): x = T('_r'); a = N('ShaderNodeMath'); a.operation = 'ADD'; a.use_clamp = True; a.inputs[1].default_value = d.get('rb', 0); L(x.outputs[0], a.inputs[0]); L(a.outputs[0], I['Roughness'])
+    else: I['Roughness'].default_value = .95
+    if ex('_n'): x = T('_n'); n = N('ShaderNodeNormalMap'); n.inputs['Strength'].default_value = d.get('n', 1); n.uv_map = 'UV0'; L(x.outputs[0], n.inputs['Color']); L(n.outputs[0], I['Normal'])
+    if d.get('aniso'):
+        I['Anisotropic'].default_value = d['aniso']; g = N('ShaderNodeTangent')
+        if d.get('radial'): g.direction_type = 'RADIAL'; g.axis = 'Z'
+        else: g.direction_type = 'UV_MAP'; g.uv_map = 'UV0'
+        L(g.outputs[0], I['Tangent'])
+    if d.get('coat'): I['Coat Weight'].default_value = d['coat']; I['Coat Roughness'].default_value = .12
+    if d.get('sheen'): I['Sheen Weight'].default_value = d['sheen']; I['Sheen Roughness'].default_value = .5
+    if d.get('sss'): I['Subsurface Weight'].default_value = d['sss']; I['Subsurface Scale'].default_value = .004
+    return m
+
 LIGHTS = []; SOLID = []
+def seg(n): return max(n, int(n*2.2)) if HI and n >= 10 else n
+def soften(pr, r=.0006, steps=3):
+    """rounds the corners of a lathe profile so edges catch light"""
+    out = [pr[0]]
+    for a, b, c in zip(pr, pr[1:], pr[2:]):
+        A, B, C = V((*a, 0)), V((*b, 0)), V((*c, 0)); u, w = A-B, C-B
+        if u.length < 1e-6 or w.length < 1e-6 or b[0] < 1e-6 or math.pi-u.angle(w) < .45: out.append(b); continue
+        q = min(r, u.length*.4, w.length*.4); p0, p1 = B+u.normalized()*q, B+w.normalized()*q; out += [tuple((p0*(1-t)**2+B*2*t*(1-t)+p1*t*t)[:2]) for t in [i/steps for i in range(steps+1)]]
+    return out+[pr[-1]]
 class Prop:
     all = {}
     def __init__(s, name, bake='vertex'): s.name = name; s.bm = bmesh.new(); s.uv = s.bm.loops.layers.uv.new('UV0'); s.slots = []; s.bake = bake; s.mesh = None; s.places = []; Prop.all[name] = s
@@ -110,7 +160,7 @@ class Prop:
     def add(s, bm, m, at=(0, 0, 0), rot=(0, 0, 0), grain='z', uvs=None, smooth=True, fix=True):
         """merge a temp bmesh in. Box-projects UVs in metres with the grain (V axis) along the given local axis"""
         if fix: bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-        k = MATS[m].get('m', 1); i = s._slot(m); K = max(k, max([max(abs(q) for q in v.co) for v in bm.verts]+[0])/4.5)   # web UVs must stay within 8 tiles of 0
+        k = HIM[m].get('m', 1) if HI and m in HIM else MATS[m].get('m', 1); i = s._slot(m); K = k if HI else max(k, max([max(abs(q) for q in v.co) for v in bm.verts]+[0])/4.5)   # web UVs must stay within 8 tiles of 0
         T = M.Translation(V(at)) @ Euler(rot).to_matrix().to_4x4()
         off = V((math.sin(len(s.bm.faces)*1.7)*3.1, math.cos(len(s.bm.faces)*2.3)*2.7)) if grain != 'fix' else V((0, 0))
         src = bm.loops.layers.uv.get('own'); vm = {v: s.bm.verts.new(T @ v.co) for v in bm.verts}
@@ -124,6 +174,7 @@ class Prop:
         bm.free(); return s
     def box(s, m, size, at, bevel=.003, seg=1, rot=(0, 0, 0), grain='z', taper=None, sub=0):
         """size x,y,z centred on at"""
+        if HI: seg = max(seg, 3)
         bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
         for v in bm.verts:
             v.co = V((v.co.x*size[0], v.co.y*size[1], v.co.z*size[2]))
@@ -137,6 +188,7 @@ class Prop:
     def b2(s, m, lo, hi, **k): return s.box(m, [hi[i]-lo[i] for i in range(3)], [(hi[i]+lo[i])/2 for i in range(3)], **k)
     def lathe(s, m, prof, at=(0, 0, 0), rot=(0, 0, 0), n=24, grain='z', cap=True):
         """prof: list of (radius, z)"""
+        if HI: prof = soften(list(prof)); n = seg(n)
         bm = bmesh.new(); rings = []
         for r, z in prof: rings.append([bm.verts.new((0, 0, z))] if r < 1e-6 else [bm.verts.new((r*math.cos(2*PI*i/n), r*math.sin(2*PI*i/n), z)) for i in range(n)])
         for a, b in zip(rings, rings[1:]):
@@ -153,6 +205,7 @@ class Prop:
         r2 = r if r2 is None else r2; b = min(bevel, r*.4, h*.4) if bevel else 0
         return s.lathe(m, [(r-b, 0), (r, b), (r2, h-b), (r2-b, h)] if b else [(r, 0), (r2, h)], at, rot, n, grain)
     def tube(s, m, pts, r, n=10, at=(0, 0, 0), rot=(0, 0, 0), closed=False, cap=True):
+        if HI: n = max(n, min(28, int(n*1.8)))
         bm = bmesh.new(); pts = [V(p) for p in pts]; rings = []; N = len(pts); up = None
         for i, p in enumerate(pts):
             t = ((pts[(i+1) % N] if closed or i < N-1 else p)-(pts[i-1] if closed or i > 0 else p)).normalized()
@@ -163,7 +216,7 @@ class Prop:
             for j in range(n): bm.faces.new([a[j], a[(j+1) % n], b[(j+1) % n], b[j]])
         if cap and not closed: bm.faces.new(rings[0]); bm.faces.new(rings[-1])
         return s.add(bm, m, at, rot)
-    def torus(s, m, R, r, at, rot=(0, 0, 0), n=28, k=8, sq=1): return s.tube(m, [(R*math.cos(2*PI*i/n), R*sq*math.sin(2*PI*i/n), 0) for i in range(n)], r, k, at, rot, closed=True)
+    def torus(s, m, R, r, at, rot=(0, 0, 0), n=28, k=8, sq=1): n = seg(n); return s.tube(m, [(R*math.cos(2*PI*i/n), R*sq*math.sin(2*PI*i/n), 0) for i in range(n)], r, k, at, rot, closed=True)
     def cushion(s, m, size, at, rot=(0, 0, 0), puff=.03, edge=.045, n=10, piping=None):
         """soft box: rounded edges with crowned faces"""
         bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=n, use_grid_fill=True); h = V(size)/2; e = min(edge, min(h)*.98)
