@@ -140,7 +140,7 @@ def build():
     for i in range(4): head(hw, 46, 5.05, 1.35+i*.95, PI/2, 58)
     for y in (5.6, 7.0): head(hs, 32, 5.05, y, PI/2, 50, 36)
     for y in (2.2, 3.4, 5.0, 6.0): head(hs, 32, 1.75, y+.2, PI/2, 42, 34)
-    head(hs, 32, 1.75, 8.9, PI, 55, 34); head(hs, 32, 5.05, 8.9, PI, 55, 34); head(hs, 32, 5.05, 7.9, -PI/2, 40, 40); head(hs, 32, 1.75, 7.7, PI/2, 40, 40)
+    head(hs, 32, 1.75, 8.9, PI, 95, 38); head(hs, 32, 5.05, 8.9, PI, 95, 38); head(hs, 32, 5.05, 7.9, -PI/2, 65, 44); head(hs, 32, 1.75, 7.7, PI/2, 65, 44)
     # street outside (never lightmapped in the atlas)
     o = Prop('outside', 'vertex'); o.b2('paving', (-8, -3.2, -.12), (15, -.1, -.02), bevel=0, sub=1.2); o.b2('paving', (-8, -3.35, -.2), (15, -3.2, -.02), bevel=.01); o.b2('asphalt', (-8, -10, -.25), (15, -3.35, -.16), bevel=0, sub=2); o.put()
     u = Prop('facade', 'none'); u.quad('street', [(-9, -11, -.2), (16, -11, -.2), (16, -11, 14), (-9, -11, 14)][::1], [(1.7, 0), (0, 0), (0, 1), (1.7, 1)][::1]); u.put()

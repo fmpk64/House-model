@@ -62,6 +62,13 @@ MATS = {
  'indicator':  dict(c='8fd0ff', glow=(4, 'accent')),
  'street':     dict(c='ffffff', day='street_day', night='street_night', uv='own'),
  'tower':      dict(c='ffffff', day='tower_day', night='tower_night', uv='own'),
+ 'marble':     dict(c='e6e1d6', r=.6, map='limestone', n='limestone_n', m=4.5),
+ 'granite':    dict(c='b9b4aa', r=.7, map='limestone', n='limestone_n', m=3.5),
+ 'darkglass':  dict(c='1c262c', r=.12),
+ 'nightwin':   dict(c='ffcf94', glow=(1.1, 'accent')),
+ 'masonry':    dict(c='ffffff', day='masonry_day', night='masonry_night', uv='own'),
+ 'lampglow':   dict(c='ffdca8', glow=(6, 'accent')),
+ 'greenpaint': dict(c='16251f', r=.5),
  'asphalt':    dict(c='4b4c4e', r=.9),
  'paving':     dict(c='8f8c86', r=.9),
 }
@@ -103,7 +110,8 @@ class Prop:
     def add(s, bm, m, at=(0, 0, 0), rot=(0, 0, 0), grain='z', uvs=None, smooth=True, fix=True):
         """merge a temp bmesh in. Box-projects UVs in metres with the grain (V axis) along the given local axis"""
         if fix: bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-        k = MATS[m].get('m', 1); i = s._slot(m); T = M.Translation(V(at)) @ Euler(rot).to_matrix().to_4x4()
+        k = MATS[m].get('m', 1); i = s._slot(m); K = max(k, max([max(abs(q) for q in v.co) for v in bm.verts]+[0])/4.5)   # web UVs must stay within 8 tiles of 0
+        T = M.Translation(V(at)) @ Euler(rot).to_matrix().to_4x4()
         off = V((math.sin(len(s.bm.faces)*1.7)*3.1, math.cos(len(s.bm.faces)*2.3)*2.7)) if grain != 'fix' else V((0, 0))
         src = bm.loops.layers.uv.get('own'); vm = {v: s.bm.verts.new(T @ v.co) for v in bm.verts}
         ax = {'x': 0, 'y': 1, 'z': 2, 'fix': 1}[grain]
@@ -112,7 +120,7 @@ class Prop:
             except ValueError: continue
             nf.material_index = i; nf.smooth = smooth; n = f.normal; a = max(range(3), key=lambda q: abs(n[q]))
             o = [q for q in range(3) if q != a]; v_ = ax if ax in o else o[1]; u_ = o[0] if o[1] == v_ else o[1]
-            for l, nl in zip(f.loops, nf.loops): nl[s.uv].uv = l[src].uv if src else V((l.vert.co[u_]/k, l.vert.co[v_]/k))+off
+            for l, nl in zip(f.loops, nf.loops): nl[s.uv].uv = l[src].uv if src else V((l.vert.co[u_]/K, l.vert.co[v_]/K))+off
         bm.free(); return s
     def box(s, m, size, at, bevel=.003, seg=1, rot=(0, 0, 0), grain='z', taper=None, sub=0):
         """size x,y,z centred on at"""

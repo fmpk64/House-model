@@ -15,8 +15,9 @@ def noise(beta=2.0, sx=1.0, sy=1.0, lo=0, n=N, seed=None):
 def sm(x, a, b): t = np.clip((x-a)/(b-a), 0, 1); return t*t*(3-2*t)
 def mix(a, b, t): return np.asarray(a)*(1-t[..., None])+np.asarray(b)*t[..., None]
 def srgb(h): return np.array([int(h[i:i+2], 16) for i in (0, 2, 4)], float)/255
+HALF = {'plaster_n','limestone_n','rug_n','leather_n','brushed_n','brushed_r','concrete_r','terrazzo_r','perf'}   # soft maps: 512 is plenty
 def save(name, a, q=88):
-    a = np.clip(a*255+0.5, 0, 255).astype('uint8'); Image.fromarray(a).convert('RGB').save(f'{out}/{name}.webp', quality=q, method=6)
+    a = np.clip(a*255+0.5, 0, 255).astype('uint8'); (lambda i: i.resize((512, 512), Image.BOX) if name in HALF else i)(Image.fromarray(a).convert('RGB')).save(f'{out}/{name}.webp', quality=q, method=6)
 def normal(name, h, k, q=90):
     dx = (np.roll(h, -1, 1)-np.roll(h, 1, 1))*k; dy = (np.roll(h, -1, 0)-np.roll(h, 1, 0))*k
     n = np.dstack([-dx, dy, np.ones_like(h)]); n /= np.linalg.norm(n, axis=2, keepdims=True); save(name, n*.5+.5, q)
@@ -128,4 +129,5 @@ def facade(name, cols, rows, wall, glass, lit, shop=False):
                 b_.rectangle([x0, y0+(y1-y0)*.62, x0+(x1-x0)*R.uniform(.2, .8), y1], fill=tuple(int(c*k*.35) for c in w)); b_.line([((x0+x1)/2, y0), ((x0+x1)/2, y1)], fill='#0a0a0a', width=3)
     d1.filter(ImageFilter.GaussianBlur(1.6)).resize((512, 512)).save(f'{out}/{name}_day.webp', quality=82); n1.filter(ImageFilter.GaussianBlur(1.8)).resize((512, 512)).save(f'{out}/{name}_night.webp', quality=82)
 facade('street', 7, 5, '#8a6f60', (92, 112, 128), .45, True)
+facade('masonry', 9, 10, '#b3a898', (70, 84, 94), .3)
 facade('tower', 12, 16, '#9aa1a6', (112, 140, 158), .4)
