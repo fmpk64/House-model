@@ -42,7 +42,7 @@ if 'a' in steps:
         k.set_group(g, env); bake(A, 'IMAGE_TEXTURES'); a = np.array(im.pixels[:], 'f4').reshape(size, size, 4)[..., :3]; a = k.denoise(np.nan_to_num(a)); np.save(f, a); log('atlas', g, a.mean())
 VO = obs['vertex']
 if 'v' in steps:
-    me = VO.data; ca = me.color_attributes.new('bake', 'FLOAT_COLOR', 'CORNER'); me.color_attributes.active_color = ca; S.cycles.samples = spp
+    me = VO.data; ca = me.color_attributes.new('bake', 'FLOAT_COLOR', 'CORNER'); me.color_attributes.active_color = ca; S.cycles.samples = spp*2   # no denoiser for these, so more rays
     for g in G:
         f = f'{W}/vertex_{g}.npy'
         if os.path.exists(f): continue

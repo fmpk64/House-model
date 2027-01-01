@@ -58,7 +58,7 @@ def build():
     # ---- rear wall: bronze grid over lit oak, stone to the left, passage to the right ----
     sx0, sx1, sz = 2.3, 9.1, 7.1
     for j in range(5): r.b2('limestone', (0, D, j*1.8+.003), (sx0-.15, D+.12, (j+1)*1.8-.003), bevel=.002, grain='x')
-    r.b2('white', (sx0-.15, D, sz+.1), (sx1+.15, D+.12, H), bevel=.003); r.b2('white', (sx1+.15, D, 3.3), (W+.1, D+.12, H), bevel=.003)
+    r.b2('white', (sx0-.15, D, sz+.1), (sx1+.15, D+.12, H), bevel=.003); r.b2('white', (sx1+.15, D, 3.29), (W+.1, D+.12, H), bevel=.003)
     for x in (sx1+.15, W-.35): r.b2('limestone', (x, D, 0), (x+.45 if x > 10 else x+.35, D+.3, 3.3), bevel=.003)
     r.b2('oak', (sx0, D+.34, 0), (sx1, D+.38, sz), bevel=0, grain='z'); [r.b2('felt', (sx0+i*.85-.003, D+.335, 0), (sx0+i*.85+.003, D+.345, sz), bevel=0) for i in range(1, 8)]
     for a, b in ((sx0-.15, sx0), (sx1, sx1+.15)): r.b2('bronze', (a, D-.06, 0), (b, D+.38, sz+.1), bevel=.004)
@@ -72,7 +72,7 @@ def build():
     for c, q in ((0, 1), (0, 4), (1, 3), (2, 1), (2, 4), (3, 2), (3, 5), (4, 0), (4, 3), (1, 5)): ms.b2('meshpanel', (xs[c]+.04, D+.02, zs[q]+.035), (xs[c+1]-.04, D+.024, zs[q+1]-.035), bevel=0); [r.b2('bronze', (xs[c]+.04+k*(xs[c+1]-xs[c]-.08)/8-.003, D+.012, zs[q]+.03), (xs[c]+.04+k*(xs[c+1]-xs[c]-.08)/8+.003, D+.018, zs[q+1]-.03), bevel=0) for k in range(1, 8)]
     ms.put()
     # passage to the office floor
-    r.b2('plaster', (9.5, D+.3, 0), (9.6, D+5, 3.3), bevel=0); r.b2('oak', (11.65, D+.3, 0), (11.75, D+5, 3.3), bevel=0, grain='z'); r.b2('white', (9.4, D, 3.3), (W+.1, D+5.1, 3.4), bevel=0); r.b2('plaster', (9.4, D+5, 0), (W, D+5.1, 3.3), bevel=0); r.b2('led', (9.61, D+.4, 3.27), (9.64, D+4.9, 3.295), bevel=0); light('accent', 'AREA', (9.70, D+2.6, 3.27), 40, 2900, size=.03, size2=4.5)
+    r.b2('plaster', (9.5, D+.3, 0), (9.6, D+5, 3.3), bevel=0); r.b2('oak', (11.65, D+.3, 0), (11.75, D+5, 3.3), bevel=0, grain='z'); r.b2('white', (9.4, D+.115, 3.295), (W+.1, D+5.1, 3.4), bevel=0); r.b2('plaster', (9.4, D+5, 0), (W, D+5.1, 3.3), bevel=0); r.b2('led', (9.61, D+.4, 3.27), (9.64, D+4.9, 3.295), bevel=0); light('accent', 'AREA', (9.70, D+2.6, 3.27), 40, 2900, size=.03, size2=4.5)
     r.b2('darkbronze', (9.9, D+4.9, 0), (11.4, D+4.99, 2.5), bevel=.006); r.b2('fabric', (9.98, D+4.88, .08), (11.32, D+4.90, 2.42), bevel=0); text(r, 'brass', 'OFFICES', .17, (10.65, D+4.95, 2.78), (PI/2, 0, 0), .02, space=1.15); light('main', 'SPOT', (10.6, D+3.6, 3.28), 60, 3100, aim=(10.6, D+4.9, 1.2), size=.05, angle=70, blend=.9)
     # ---- ceiling: white border, oak slat tray ----
     tx0, tx1, ty0, ty1 = 2.0, 9.6, .9, 15.1; zt = H-.0
@@ -86,7 +86,7 @@ def build():
     for i in range(0, len(pts), 2): light('main', 'POINT', pts[i], 26, 2900, size=.075)
     dl = [(1.0, 1.2+i*2.3) for i in range(7)]+[(10.8, 1.2+i*2.3) for i in range(7)]
     for x, y in dl: r.lathe('white', [(.095, 0), (.10, -.006), (.075, -.006), (.06, .03)], (x, y, zt), n=24, cap=False); r.cyl('ledcool', .058, .004, (x, y, zt+.02), n=18, bevel=0); light('main', 'SPOT', (x, y, zt-.02), 210, 3200, aim=(x+(.25 if x > 5 else 0), y, 0), size=.06, angle=52, blend=.8)
-    for x, y in ((3.9, 13.2), (6.0, 13.2), (8.1, 13.2)): light('main', 'SPOT', (x, y-1.2, zt-.2), 260, 3100, aim=(x*.6+2.4, 13.6, 1), size=.06, angle=30, blend=.8)
+    for x, y in ((3.9, 13.2), (6.0, 13.2), (8.1, 13.2)): light('main', 'SPOT', (x, y-2.6, zt-.2), 300, 3100, aim=(x*.6+2.4, 12.75, .7), size=.06, angle=30, blend=.8)
     for x, y in ((6.3, 3.0), (5.2, 5.2), (8.6, 4.6)): light('main', 'SPOT', (x, y, zt-.2), 200, 3100, aim=(x, y, 0), size=.08, angle=36, blend=.9)
     for y in (2.2, 5.0, 7.9, 12.0): r.cyl('white', .028, .012, (10.2, y, zt-.012), n=14); r.cyl('brass', .012, .035, (10.2, y, zt-.045), n=10)
     for y in (3.5, 8.0, 12.5): r.b2('felt', (.45, y-1.0, zt-.002), (.52, y+1.0, zt+.01), bevel=0); r.b2('white', (.43, y-1.02, zt-.004), (.45, y+1.02, zt+.001), bevel=0)

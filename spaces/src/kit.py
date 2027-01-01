@@ -21,7 +21,7 @@ MATS = {
  'oak':        dict(c='ffffff', r=.5, map='oak', n='oak_n', m=1.1),
  'cedar':      dict(c='e2a27c', r=.55, map='oak', n='oak_n', m=1.1),
  'blacksteel': dict(c='17171a', r=.42, metal=.6),
- 'bronze':     dict(c='5a4637', r=.36, metal=1, n='brushed_n', m=.8),
+ 'bronze':     dict(c='7d6149', r=.36, metal=1, n='brushed_n', m=.8),
  'darkbronze': dict(c='2c2521', r=.4, metal=.9),
  'brass':      dict(c='c99a52', r=.26, metal=1, n='brushed_n', m=.5),
  'alu':        dict(c='c9cacc', r=1, metal=1, n='brushed_n', rm='brushed_r', m=.35),

@@ -10,3 +10,6 @@ static web server; there is no build step.
   from the National Weather Service at 4:47 AM and 3:47 PM New York time
   (`scripts/weather_update.py`), then republishes the site.
 - Every push to `main` republishes the site on GitHub Pages.
+- `spaces/`: two more demo spaces, a hi-fi shop and an office lobby. `spaces/src/` holds the Blender
+  (Python) scripts that model them, bake their light and export the web files; see the notes at the
+  top of `bake.py`. `spaces/viewer.js` is the shared viewer.

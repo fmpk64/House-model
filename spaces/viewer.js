@@ -49,7 +49,7 @@ export async function start(base, cfg) {
           ${d.floor ? `if(uRf>0.){vec4 rc=uRfM*vec4(vWP,1.);vec2 ru=rc.xy/rc.w;ru+=(geometryNormal-nonPerturbedNormal).xy*.05;float L=material.roughness*material.roughness*26.;L=clamp(L,0.,6.);float o=exp2(L)*.0011;
             vec3 pr=textureLod(tRf,ru,L).rgb*.36+(textureLod(tRf,ru+vec2(o,o*.6),L).rgb+textureLod(tRf,ru+vec2(-o,-o*.6),L).rgb+textureLod(tRf,ru+vec2(o*.6,-o),L).rgb+textureLod(tRf,ru+vec2(-o*.6,o),L).rgb)*.16;sp=mix(sp,pr,uRf);}` : ''}
           radiance+=sp;`);
-      if (d.glass) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float fr=pow(1.-abs(dot(normalize(vViewPosition),normal)),4.);vec3 gs=reflectedLight.indirectSpecular*1.0+diffuseColor.rgb*irradianceG*${(d.glass * .8).toFixed(3)};gl_FragColor=vec4(gs,clamp(${(d.glass * .75).toFixed(3)}+fr*.35,0.,1.));`).replace('radiance+=sp;', 'radiance+=sp;').replace('irradianceG', 'vec3(1.)*dot(reflectedLight.indirectDiffuse,vec3(.33))');
+      if (d.glass) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float fr=pow(1.-abs(dot(normalize(vViewPosition),normal)),4.);vec3 gs=reflectedLight.indirectSpecular+${d.glass > .2 ? 'reflectedLight.indirectDiffuse*' + (d.glass * .8).toFixed(3) : 'vec3(0.)'};gl_FragColor=vec4(gs,clamp(${(d.glass > .2 ? d.glass * .75 : .02).toFixed(3)}+fr*.22,0.,1.));`);
     };
     m.customProgramCacheKey = () => [atlas, !!d.floor, d.glass].join(); return m;
   }
