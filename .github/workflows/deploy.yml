@@ -54,7 +54,7 @@ jobs:
         if: steps.gate.outputs.skip != '1'
       - name: Collect site files
         if: steps.gate.outputs.skip != '1'
-        run: mkdir _site && cp -r index.html *.js model textures shell.bin shell.json weather.json showcase next .nojekyll _site/ && rm -rf _site/textures/src
+        run: mkdir _site && cp -r index.html *.js model textures shell.bin shell.json weather.json showcase next spaces .nojekyll _site/ && rm -rf _site/textures/src _site/spaces/src
       - uses: actions/upload-pages-artifact@v3
         if: steps.gate.outputs.skip != '1'
         with:
