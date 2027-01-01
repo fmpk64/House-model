@@ -2,7 +2,7 @@
 import json, os, sys, datetime
 v = sys.argv[1]; here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 P = dict(
- shop=('Side B Audio', 'Hi-fi shop', dict(exposure=1.25, w=[.12, .7, .35], bloom=.05, out=[1.1, .5], presets={'Evening': dict(day=.06, main=1, accent=1), 'Daytime': dict(day=1, main=.8, accent=.8), 'After hours': dict(day=.02, main=.05, accent=1)})),
+ shop=('Side B Audio', 'Hi-fi shop', dict(exposure=1.55, w=[.12, .7, .35], bloom=.05, out=[1.1, .5], presets={'Evening': dict(day=.06, main=1, accent=1), 'Daytime': dict(day=1, main=.8, accent=.8), 'After hours': dict(day=.02, main=.05, accent=1)})),
  lobby=('Office lobby', 'Office lobby', dict(exposure=.95, w=[.5, .4, .25], bloom=.05, pace=1.5, out=[1.5, .6], presets={'Daytime': dict(day=1, main=.8, accent=.9), 'Dusk': dict(day=.16, main=1, accent=1), 'Night': dict(day=.015, main=.9, accent=1)})))
 for k, (t, kind, c) in P.items():
     c['v'] = v; os.makedirs(f'{here}/{k}', exist_ok=True)

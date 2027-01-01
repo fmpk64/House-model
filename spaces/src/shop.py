@@ -3,7 +3,7 @@ from props_shop import *
 W, D, H = 7.0, 10.4, 3.7
 NAME = 'shop'; PROBE = (3.5, 5.0, 1.7); BOX = ((0, 0, 0), (W, D, H)); SKY = (.55, .70, 1.0, 2.2); SIZE = 2048
 VIEWS = [dict(name='Entrance', at=(4.5, .75, 1.6), aim=(2.9, 6.5, 1.15)), dict(name='Turntables', at=(2.35, 3.55, 1.45), aim=(3.6, 2.2, .98)), dict(name='Shelf wall', at=(2.5, 5.6, 1.5), aim=(.2, 3.9, 1.35)),
-         dict(name='Counter', at=(4.35, 4.6, 1.5), aim=(6.7, 6.9, 1.35)), dict(name='Listening lounge', at=(3.0, 6.35, 1.5), aim=(3.6, 10.2, .95)), dict(name='Tube amp', at=(3.02, 9.0, .98), aim=(3.02, 9.95, .74)), dict(name='Records', at=(4.9, 2.1, 1.5), aim=(6.9, 3.1, 1.2)), dict(name='From the back', at=(5.9, 9.8, 1.6), aim=(2.9, 2.0, 1.2))]
+         dict(name='Counter', at=(4.35, 4.6, 1.5), aim=(6.7, 6.9, 1.35)), dict(name='Listening lounge', at=(3.5, 6.75, 1.6), aim=(3.5, 10.2, 1.0)), dict(name='Tube amp', at=(3.02, 9.0, .98), aim=(3.02, 9.95, .74)), dict(name='Records', at=(4.9, 2.1, 1.5), aim=(6.9, 3.1, 1.2)), dict(name='From the back', at=(3.95, 7.3, 1.6), aim=(3.0, 1.0, 1.3))]
 def build():
     r = Prop('room', 'atlas'); R = random.Random(4)
     # floor: saw-cut slabs over a dark base, joints line up with the storefront frames

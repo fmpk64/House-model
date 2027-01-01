@@ -24,7 +24,7 @@ MATS = {
  'bronze':     dict(c='7d6149', r=.36, metal=1, n='brushed_n', m=.8),
  'darkbronze': dict(c='2c2521', r=.4, metal=.9),
  'brass':      dict(c='c99a52', r=.26, metal=1, n='brushed_n', m=.5),
- 'alu':        dict(c='c9cacc', r=1, metal=1, n='brushed_n', rm='brushed_r', m=.35),
+ 'alu':        dict(c='c9cacc', r=.33, metal=1, n='brushed_n', m=.35),
  'chrome':     dict(c='e6e6e8', r=.08, metal=1),
  'copper':     dict(c='c27a55', r=.25, metal=1),
  'blackgloss': dict(c='0b0b0c', r=.07),

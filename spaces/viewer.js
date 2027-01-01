@@ -15,7 +15,7 @@ export async function start(base, cfg) {
   const mapT = (n, srgb) => tex(base + '../tex/' + n + '.webp', srgb, true);
 
   /* ---- shared uniforms ---- */
-  const TINT = cfg.tint || [[1, 1, 1], [.90, 1, 1.16], [.90, 1, 1.18]], uC = { value: G.map(() => new T.Vector3()) };   // lamp colour trims
+  const TINT = cfg.tint || [[1, 1, 1], [.87, 1, 1.24], [.87, 1, 1.28]], uC = { value: G.map(() => new T.Vector3()) };   // lamp colour trims
   const U = { uC, uLv: { value: new T.Vector3() }, uPr: { value: V3(S.probe) }, uB0: { value: V3(S.box[0]) }, uB1: { value: V3(S.box[1]) }, tL0: { value: null }, tL1: { value: null }, tL2: { value: null }, tRf: { value: null }, uRfM: { value: new T.Matrix4() }, uRf: { value: 0 } };
 
   /* ---- reflection probe: three rendered panoramas, mixed by the light levels ---- */
@@ -44,8 +44,8 @@ export async function start(base, cfg) {
             lmv*=clamp(dot(getIBLIrradiance(geometryNormal),LU)/max(dot(eg,LU),1e-4),.55,1.7);
           #endif
           irradiance+=lmv*PI;
-          float occ=clamp(pow(lb/max(eb,1e-4),.6)*1.15,.12,1.25);
-          vec3 sp=getIBLRadiance(geometryViewDir,geometryNormal,material.roughness)*occ;
+          float occ=clamp(pow(lb/max(eb,1e-4),.6)*1.15,.12,1.25);occ=mix(occ,clamp(occ*1.5,.45,1.9),metalnessFactor);
+          vec3 sp=getIBLRadiance(geometryViewDir,geometryNormal,${d.glass ? '.2)*.7' : 'material.roughness)*occ'};
           ${d.floor ? `if(uRf>0.){vec4 rc=uRfM*vec4(vWP,1.);vec2 ru=rc.xy/rc.w;ru+=(geometryNormal-nonPerturbedNormal).xy*.05;float L=material.roughness*material.roughness*26.;L=clamp(L,0.,6.);float o=exp2(L)*.0011;
             vec3 pr=textureLod(tRf,ru,L).rgb*.36+(textureLod(tRf,ru+vec2(o,o*.6),L).rgb+textureLod(tRf,ru+vec2(-o,-o*.6),L).rgb+textureLod(tRf,ru+vec2(o*.6,-o),L).rgb+textureLod(tRf,ru+vec2(-o*.6,o),L).rgb)*.16;sp=mix(sp,pr,uRf);}` : ''}
           radiance+=sp;`);
@@ -60,14 +60,15 @@ export async function start(base, cfg) {
     if (d.day) { const [a, b] = await Promise.all([mapT(d.day, true), mapT(d.night, true)]); const u = { a: { value: a }, b: { value: b }, l: U.uLv, k: { value: cfg.out || [1, 1.2] } }; return new T.ShaderMaterial({ name, uniforms: u, side: T.DoubleSide, vertexShader: 'varying vec2 u;void main(){u=uv*16.-8.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform sampler2D a,b;uniform vec3 l;uniform vec2 k;void main(){gl_FragColor=vec4(texture2D(a,u).rgb*(l.x*k.x+.012)+texture2D(b,u).rgb*k.y*(1.-smoothstep(.1,.9,l.x)),1.);}' }); }
     const o = { name, color: col, roughness: d.r, metalness: d.metal || 0 }, j = [];
     if (d.map) j.push(mapT(d.map, true).then((t) => { o.map = t; })); if (d.n) j.push(mapT(d.n).then((t) => { o.normalMap = t; })); if (d.rm) j.push(mapT(d.rm).then((t) => { o.roughnessMap = t; })); await Promise.all(j);
-    const m = new T.MeshStandardMaterial(o); m.side = d.double || d.glass ? T.DoubleSide : T.FrontSide;
+    const m = new T.MeshStandardMaterial(o); if (d.n === 'brushed_n') m.normalScale.set(.25, .25); m.side = d.double || d.glass ? T.DoubleSide : T.FrontSide;
     if (d.glass) { m.transparent = true; m.depthWrite = false; m.blending = T.CustomBlending; m.blendSrc = T.OneFactor; m.blendDst = T.OneMinusSrcAlphaFactor; }
     return patch(m, kind === 'atlas', d);
   }
 
   /* ---- model ---- */
   const L = new T.GLTFLoader(man); L.setMeshoptDecoder(T.MeshoptDecoder); total += 4;
-  const gl = await L.loadAsync(base + 'model.glb?v=' + cfg.v); loaded += 3; step(); const floors = [], jobs = [];
+  const zip = await fetch(base + 'model.glb.gz?v=' + cfg.v); if (!zip.ok) throw new Error('model ' + zip.status);
+  const gl = await L.parseAsync(await new Response(zip.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), base); loaded += 3; step(); const floors = [], jobs = [];
   gl.scene.updateMatrixWorld(true);
   gl.scene.traverse((o) => { if (!o.isMesh) return; const [kind, name] = o.name.includes(':') ? o.name.split(':') : [o.parent.name.split(':')[0], o.material.name]; const nm = o.material.name, d = S.mats[nm]; const k = o.geometry.attributes.uv1 ? 'atlas' : 'vertex';
     if (k === 'vertex' && !o.geometry.attributes._l0 && !d.glow && !d.day) { const n = o.geometry.attributes.position.count; for (let i = 0; i < 3; i++) o.geometry.setAttribute('_l' + i, new T.BufferAttribute(new Uint8Array(n * 4).fill(90), 4, true)); }

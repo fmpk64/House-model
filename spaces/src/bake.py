@@ -82,4 +82,4 @@ b = b''.join(chunks); J['buffers'] = [dict(byteLength=len(b))]; j = json.dumps(J
 open(f'{W}/raw.glb', 'wb').write(struct.pack('<III', 0x46546C67, 2, 28+len(j)+len(b))+struct.pack('<II', len(j), 0x4E4F534A)+j+struct.pack('<II', len(b), 0x004E4942)+b)
 Y = lambda p: [p[0], p[2], -p[1]]
 MT = {n: {**k.MATS[n]} for n in mats}; lo, hi = m.BOX; json.dump(dict(range=rng, probe=Y(m.PROBE), box=[[lo[0], lo[2], -hi[1]], [hi[0], hi[2], -lo[1]]], views=[dict(name=v['name'], at=Y(v['at']), aim=Y(v['aim'])) for v in m.VIEWS], solid=[[s[0], -s[3], s[2], -s[1]] for s in k.SOLID], sky=m.SKY, mats=MT, **getattr(m, 'EXTRA', {})), open(f'{out}/{name}/scene.json', 'w'), separators=(',', ':'))
-log('tris', tot, 'draws', len(J['meshes'])); os.system(f'node {k.HERE}/pack.mjs {W}/raw.glb {out}/{name}/model.glb'); log('done', os.path.getsize(f'{out}/{name}/model.glb'))
+log('tris', tot, 'draws', len(J['meshes'])); os.system(f'node {k.HERE}/pack.mjs {W}/raw.glb {out}/{name}/model.glb'); import gzip; gf = f'{out}/{name}/model.glb'; open(gf+'.gz', 'wb').write(gzip.compress(open(gf, 'rb').read(), 9, mtime=0)); os.remove(gf); log('done', os.path.getsize(gf+'.gz'))

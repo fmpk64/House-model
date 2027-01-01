@@ -15,7 +15,7 @@ def noise(beta=2.0, sx=1.0, sy=1.0, lo=0, n=N, seed=None):
 def sm(x, a, b): t = np.clip((x-a)/(b-a), 0, 1); return t*t*(3-2*t)
 def mix(a, b, t): return np.asarray(a)*(1-t[..., None])+np.asarray(b)*t[..., None]
 def srgb(h): return np.array([int(h[i:i+2], 16) for i in (0, 2, 4)], float)/255
-HALF = {'plaster_n','limestone_n','rug_n','leather_n','brushed_n','brushed_r','concrete_r','terrazzo_r','perf'}   # soft maps: 512 is plenty
+HALF = {'fabric','fabric_n','walnut_n','oak_n','plaster_n','limestone_n','rug_n','leather_n','brushed_n','brushed_r','concrete_r','terrazzo_r','perf'}   # soft maps: 512 is plenty
 def save(name, a, q=88):
     a = np.clip(a*255+0.5, 0, 255).astype('uint8'); (lambda i: i.resize((512, 512), Image.BOX) if name in HALF else i)(Image.fromarray(a).convert('RGB')).save(f'{out}/{name}.webp', quality=q, method=6)
 def normal(name, h, k, q=90):
