@@ -75,10 +75,10 @@ MATS = {
 }
 # full-detail materials: m = metres per 2K tile, t = tint, rs = roughness scale, rb = roughness offset, n = normal strength, aniso, coat, sheen
 HIM = {
- 'walnut': dict(tex='walnut', m=.42, n=.7, coat=.25), 'oak': dict(tex='oak', m=.5, n=.7, coat=.12), 'cedar': dict(tex='oak', m=.5, n=.7, t='e2a27c'),
- 'alu': dict(tex='brushed', m=.16, n=.55, t='dcdddf', metal=1, aniso=.6), 'brass': dict(tex='brushed', m=.16, n=.35, t='d6a65c', metal=1, aniso=.5, rb=-.06), 'bronze': dict(tex='brushed', m=.3, n=.45, t='7d6149', metal=1, aniso=.6, rb=.04), 'copper': dict(tex='micro', m=.14, n=1, t='c77f58', metal=1, rb=.16),
- 'darkbronze': dict(tex='powder', m=.09, n=.5, t='2c2521', metal=.85, rb=-.08), 'chrome': dict(tex='micro', m=.16, n=1, t='e8e8ea', metal=1), 'blacksteel': dict(tex='powder', m=.07, n=.8, t='17171a', metal=.3), 'greenpaint': dict(tex='powder', m=.2, n=.6, t='16251f', rb=-.1),
- 'blackmatte': dict(tex='plastic', m=.055, n=.55, t='151516'), 'cup': dict(tex='plastic', m=.055, n=.35, t='151516'), 'rubber': dict(tex='plastic', m=.03, n=.5, t='0f0f10', rb=.22), 'blackgloss': dict(tex='micro', m=.22, n=.6, t='0a0a0b', rb=.01), 'whitegloss': dict(tex='micro', m=.25, n=.6, t='eceae4', rb=.06), 'greengloss': dict(tex='micro', m=.25, n=.6, t='1b382d', rb=.03, coat=.6),
+ 'walnut': dict(tex='walnut', m=.34, n=.7, coat=.25), 'oak': dict(tex='oak', m=.5, n=.7, coat=.12), 'cedar': dict(tex='oak', m=.5, n=.7, t='e2a27c'),
+ 'alu': dict(tex='brushed', m=.16, n=.55, t='dcdddf', metal=1, aniso=.6), 'brass': dict(tex='brushed', m=.16, n=.35, t='c6a472', metal=1, aniso=.5, rb=-.06), 'bronze': dict(tex='brushed', m=.3, n=.45, t='7d6149', metal=1, aniso=.6, rb=.04), 'copper': dict(tex='micro', m=.14, n=1, t='c77f58', metal=1, rb=.16),
+ 'darkbronze': dict(tex='powder', m=.09, n=.5, t='2c2521', metal=.85, rb=-.08), 'chrome': dict(tex='micro', m=.16, n=.25, t='e8e8ea', metal=1), 'blacksteel': dict(tex='powder', m=.07, n=.8, t='17171a', metal=.3), 'greenpaint': dict(tex='powder', m=.2, n=.6, t='16251f', rb=-.1),
+ 'blackmatte': dict(tex='plastic', m=.055, n=.55, t='151516'), 'cup': dict(tex='plastic', m=.055, n=.35, t='151516'), 'rubber': dict(tex='plastic', m=.03, n=.5, t='0f0f10', rb=.22), 'blackgloss': dict(tex='micro', m=.22, n=.12, t='0a0a0b', rb=.01), 'whitegloss': dict(tex='micro', m=.25, n=.6, t='eceae4', rb=.06), 'greengloss': dict(tex='micro', m=.25, n=.6, t='1b382d', rb=.03, coat=.6),
  'cone': dict(tex='paper', m=.05, n=1.2, t='1f2023', rb=-.2), 'conetan': dict(tex='fabric', m=.05, n=.5, t='b98a4e', rb=-.5, coat=.35), 'leather': dict(tex='leather', m=.15, n=.7, t='8a4d2a'), 'leatherblk': dict(tex='leather', m=.10, n=.6, t='1e1c1c', rb=-.03),
  'fabric': dict(tex='fabric', m=.085, n=.7, t='a3a8ac', sheen=.35), 'fabricdark': dict(tex='fabric', m=.085, n=.7, t='444a50', sheen=.35), 'grille': dict(tex='fabric', m=.04, n=.9, t='2b2c2e'), 'darkstone': dict(tex='darkstone', m=.8, n=.5), 'ceramic': dict(tex='ceramic', m=.3, n=.8, t='efe8dc', coat=.35),
  'paper': dict(tex='paper', m=.12, n=.8, t='efe9dc'), 'marble': dict(tex='marble', m=2.2, n=.8), 'granite': dict(tex='marble', m=1.4, n=1.1, t='d6d1c8', rb=.08), 'bark': dict(tex='bark', m=.18, n=1.2), 'leaf': dict(tex='leaf', n=.8, sss=.12), 'vinyl': dict(tex='micro', m=.3, n=.3, t='060607', rb=.14, aniso=.8, radial=1),
@@ -121,6 +121,8 @@ def mat(name):
     if 'day' in d: b.inputs['Base Color'].default_value = (0, 0, 0, 1); x = t(d['day']); L(x.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 1
     if 'glass' in d:       # thin glass: mostly passes straight through, so light bakes stay clean
         tr = nt.nodes.new('ShaderNodeBsdfTransparent'); mx = nt.nodes.new('ShaderNodeMixShader'); mx.inputs[0].default_value = d['glass']; c = np.array(lin(d['c'])); tr.inputs[0].default_value = (*(c**.15), 1)
+        if HI and d['glass'] < .2:      # stills: clear glass shows only its Fresnel reflection, no milky body
+            b.inputs['Base Color'].default_value = (.95, .97, .97, 1); b.inputs['Metallic'].default_value = 1; fr = nt.nodes.new('ShaderNodeFresnel'); fr.inputs[0].default_value = 1.5; L(fr.outputs[0], mx.inputs[0])
         L(tr.outputs[0], mx.inputs[1]); L(b.outputs[0], mx.inputs[2]); L(mx.outputs[0], nt.nodes['Material Output'].inputs[0])
     return m
 

@@ -131,6 +131,7 @@ def exchange(name='exchange'):
         for a, b in zip(rings, rings[1:]): [bm.faces.new([a[j], a[(j+1) % k], b[(j+1) % k], b[j]]) for j in range(k)]
         p.add(bm, m, (x, .85, zp)); p.b2(m, (x-1.15, -.30, zp), (x+1.15, 2.0, zp+.35), **B); p.lathe(m, [(1.12, .35), (1.14, .48), (1.08, .60), (.95, .66), (1.0, .74), (.95, .86), (.86, .92)], (x, .85, zp), n=28, cap=False)
         p.lathe(m, [(.74, 14.5), (.78, 14.6), (.76, 14.7), (.86, 15.0), (.80, 15.1), (1.0, 15.5), (1.16, 15.72)], (x, .85, zp), n=20, cap=False); p.b2(m, (x-1.15, -.30, zc-.28), (x+1.15, 2.0, zc), **B)
+        if __import__('kit').HI: import props_hi; props_hi.capital(p, m, x, .85, zp); continue
         for a in range(8): an = a*PI/4+PI/8; p.box(m, (.34, .16, .62), (x+.98*math.cos(an), .85+.98*math.sin(an), zp+15.2), rot=(0, .25, an), bevel=.05); [p.torus(m, .17, .06, (x+sx*.98, .85+sy*.98, zp+15.5), (PI/2, 0, sx*sy*PI/4), 12, 6) for sx in (-1, 1) for sy in (-1, 1)] if a == 0 else 0
     for s in (-1, 1): p.b2(m, (min(s*15.7, s*21), .0, zp), (max(s*15.7, s*21), 3, zc), bevel=.06, sub=.75); p.b2(m, (min(s*16.3, s*18.2), -.3, zp), (max(s*16.3, s*18.2), .1, zc), bevel=.05, sub=.8); p.b2('darkglass', (min(s*19, s*20.2), -.03, zp+2), (max(s*19, s*20.2), .02, zp+5), bevel=0); p.b2('darkglass', (min(s*19, s*20.2), -.03, zp+8), (max(s*19, s*20.2), .02, zp+11), bevel=0)
     # entablature, dentils, pediment
@@ -139,9 +140,11 @@ def exchange(name='exchange'):
     p.b2(m, (-W/2-.3, -1.2, zc+3.3), (W/2+.3, 3, zc+3.95), sub=2, **B); z0 = zc+3.95; hw = 16.75; ph = 6.0; an = math.atan2(ph, hw); Ls = math.hypot(ph, hw)
     bm = bmesh.new(); v = [bm.verts.new(q) for q in ((-hw+1, .7, z0), (hw-1, .7, z0), (0, .7, z0+ph-.3))]; bm.faces.new(v); p.add(bm, m)
     for s in (-1, 1): p.box(m, (Ls+.3, 2.6, .55), (s*hw/2, .1, z0+ph/2+.1), rot=(0, s*an, 0), bevel=.05, sub=1.4); p.box(m, (Ls, 1.6, .25), (s*hw/2, .0, z0+ph/2-.26), rot=(0, s*an, 0), bevel=.03, sub=1.4)
-    for i in range(11):      # pediment figures, simplified
-        x = -12.5+i*2.5; H_ = max(.9, (1-abs(x)/hw)*ph*.80-.15); y = -.05; w_ = .26+.10*H_/3; lean = (R.uniform(-.1, .1))
-        p.lathe(m, [(w_*1.5, 0), (w_*1.3, H_*.15), (w_*.95, H_*.42), (w_*1.15, H_*.66), (w_*1.05, H_*.78), (w_*.35, H_*.84)], (x, y, z0), (0, lean, 0), 12, cap=False); p.lathe(m, sphere_prof(H_*.085+.03, 6), (x+lean*H_*.9, y, z0+H_*.92), n=10, cap=False); p.tube(m, [(x-w_, y, z0+H_*.74), (x-w_*2.2, y-.1, z0+H_*.5), (x-w_*1.8, y-.3, z0+H_*.34)], w_*.33, 7); p.tube(m, [(x+w_, y, z0+H_*.74), (x+w_*2.3, y-.05, z0+H_*.62), (x+w_*2.7, y-.2, z0+H_*.86)], w_*.33, 7)
+    if HIM and __import__('kit').HI: import props_hi; props_hi.pediment(p, m, z0, hw, ph)
+    else:
+        for i in range(11):      # pediment figures, simplified
+            x = -12.5+i*2.5; H_ = max(.9, (1-abs(x)/hw)*ph*.80-.15); y = -.05; w_ = .26+.10*H_/3; lean = (R.uniform(-.1, .1))
+            p.lathe(m, [(w_*1.5, 0), (w_*1.3, H_*.15), (w_*.95, H_*.42), (w_*1.15, H_*.66), (w_*1.05, H_*.78), (w_*.35, H_*.84)], (x, y, z0), (0, lean, 0), 12, cap=False); p.lathe(m, sphere_prof(H_*.085+.03, 6), (x+lean*H_*.9, y, z0+H_*.92), n=10, cap=False); p.tube(m, [(x-w_, y, z0+H_*.74), (x-w_*2.2, y-.1, z0+H_*.5), (x-w_*1.8, y-.3, z0+H_*.34)], w_*.33, 7); p.tube(m, [(x+w_, y, z0+H_*.74), (x+w_*2.3, y-.05, z0+H_*.62), (x+w_*2.7, y-.2, z0+H_*.86)], w_*.33, 7)
     p.b2(m, (-W/2, 1.2, zc+3.9), (W/2, 4, 46.5), bevel=0, sub=2.5); p.b2(m, (-W/2-.3, .6, 46.5), (W/2+.3, 4, 47.2), sub=3, **B); p.b2(m, (-W/2, 1.0, 47.2), (W/2, 1.5, 48.2), sub=3, **B)
     for i in range(13): x = -18+i*3; p.b2('darkglass', (x-.8, 1.12, 38.5), (x+.8, 1.22, 41.2), bevel=0); p.b2('darkglass', (x-.8, 1.12, 42.4), (x+.8, 1.22, 45), bevel=0)
     return p

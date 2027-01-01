@@ -36,13 +36,13 @@ for n, (fn, hd, ct, cd, cdir) in P.items():
     k.assemble(); S = bpy.context.scene; size = hi-lo; c = (lo+hi)/2; R = size.length/2; hang = n in ('bulb_string', 'track_head')
     if not hang:      # seamless sweep
         pr = []; W = R*14; [pr.append((y, z)) for y, z in [(-W, 0), (R*3, 0)]+[(R*3+R*2.2*math.sin(a), R*2.2*(1-math.cos(a))) for a in [math.pi/2*i/12 for i in range(1, 13)]]+[(R*5.2, W)]]
-        me = bpy.data.meshes.new('sweep'); me.from_pydata([(x, y+c.y, z+lo.z-.0005) for y, z in pr for x in (-W, W)], [], [(2*i, 2*i+1, 2*i+3, 2*i+2) for i in range(len(pr)-1)]); me.materials.append(bpy.data.materials.new('sweepm')); m = me.materials[0]; m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.30, .31, .33, 1); b.inputs['Roughness'].default_value = .55; [setattr(f, 'use_smooth', True) for f in me.polygons]; S.collection.objects.link(bpy.data.objects.new('sweep', me))
+        me = bpy.data.meshes.new('sweep'); me.from_pydata([(x, y+c.y, z+lo.z-.0005) for y, z in pr for x in (-W, W)], [], [(2*i, 2*i+1, 2*i+3, 2*i+2) for i in range(len(pr)-1)]); me.materials.append(bpy.data.materials.new('sweepm')); m = me.materials[0]; m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.17, .175, .185, 1) if HI else (.30, .31, .33, 1); b.inputs['Roughness'].default_value = .55; [setattr(f, 'use_smooth', True) for f in me.polygons]; S.collection.objects.link(bpy.data.objects.new('sweep', me))
     q = lambda d, e, t, s1, s2: setattr(k.light('m', 'AREA', c+V(d)*R, e*R*R, t, aim=c, size=s1*R, size2=s2*R), 'visible_glossy', True)
     if HI:      # product-photo set: long strips each side for clean metal reflections, big overhead card, rim behind
         q((-3.0, -1.0, 1.5), 74, 4300, .9, 4.2); q((3.0, -.5, 1.5), 50, 4300, .6, 4.2); q((-.3, -.7, 3.6), 88, 4300, 4.0, 2.2); q((.8, 2.8, 2.2), 64, 4300, 3.4, .7); q((-1.2, -3.6, 1.0), 26, 4300, 2.6, 1.6)
     else: q((-2.6, -1.8, 2.6), 62, 4600, 2.4, 2.4); q((3.2, -1.0, 1.4), 20, 5200, .9, 3.2); q((.6, 2.4, 2.8), 44, 4300, 3.0, .8)
     w = S.world.node_tree.nodes['Background']; w.inputs[0].default_value = (.5, .55, .62, 1); w.inputs[1].default_value = .22; S.view_settings.exposure = .55 if HI else 0
-    S.render.resolution_x, S.render.resolution_y = res, int(res*.8); S.cycles.samples = spp; S.cycles.use_denoising = True; S.cycles.max_bounces = 10; S.view_settings.look = 'AgX - Medium High Contrast' if 'AgX - Medium High Contrast' in [] else S.view_settings.look; S.render.image_settings.file_format = 'PNG'
+    S.render.resolution_x, S.render.resolution_y = res, int(res*.8); S.cycles.samples = spp; S.cycles.use_denoising = True; S.cycles.max_bounces = 10; S.view_settings.look = 'AgX - Medium High Contrast' if HI else 'None'; S.render.image_settings.file_format = 'PNG'
     cam = k.camera((0, 0, 0), (0, 1, 0), 70); cam.data.clip_start = .001; fov = cam.data.angle; f2 = math.atan(math.tan(fov/2)*.8)
     d = V(hd).normalized(); rt = d.cross(V((0, 0, 1))).normalized(); up = rt.cross(d).normalized(); dist = 0
     for i in range(8):
