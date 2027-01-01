@@ -38,7 +38,7 @@ def streaks(seed, cnt, ang=None):
 J = {}
 J['walnut'] = lambda: wood('walnut', ['2a160c', '4a2a19', '6e4529', '8d5f3c', 'a47650'], 100, .5, 8)
 J['oak'] = lambda: wood('oak', ['8a5a35', 'ab7748', 'c79660', 'd9ad78', 'e6c294'], 200, .38, 10)
-def brushed(): h = noise(.25, 160, 1, lo=40, seed=301)+.6*noise(.1, 260, 1, lo=200, seed=302); s = streaks(3, 60, 0); put('brushed', None, h-s*.5, .028, np.clip(.33+.030*h+.008*noise(1.6, seed=303)+.03*s, .05, 1))
+def brushed(): h = noise(.2, 1, 700, lo=30, seed=301)+.6*noise(.1, 1, 900, lo=200, seed=302); s = streaks(3, 30, np.pi/2); put('brushed', None, h-s*.4, .020, np.clip(.32+.030*h+.02*s, .05, 1))
 J['brushed'] = brushed
 def powder(): h = noise(.3, lo=90, hi=420, seed=310)+.4*noise(1, lo=25, hi=120, seed=311); put('powder', None, h, .16, np.clip(.46+.010*noise(2, seed=312)+.02*h, 0, 1))
 J['powder'] = powder
@@ -48,7 +48,7 @@ def micro(): s = streaks(5, 900); sm_ = sm(noise(2.0, seed=331), .3, 2.0); dust 
 J['micro'] = micro
 def leather():
     e, i = voro(92, 340, .95); e2, i2 = voro(34, 341); cre = 1-sm(np.abs(noise(2.2, 1, 1.5, seed=342)), 0, .05); h = sm(e, .0, .42)*(.75+.5*i)+.45*sm(e2, 0, .18)+.12*noise(1, lo=150, seed=343)-cre*.7; a = noise(2.6, seed=344)
-    c = np.dstack([np.ones((N, N))]*3)*(.80+.025*a+.05*(i-.5)+.13*sm(e, .0, .35)-.10*cre)[..., None]; c *= np.dstack([1+.02*a, 1-.0*a, 1-.03*a]); put('leather', c, h, 1.1, np.clip(.44+.05*a-.10*sm(e, .1, .5)+.10*cre, 0, 1))
+    c = np.dstack([np.ones((N, N))]*3)*(.82+.008*a+.03*(i-.5)+.11*sm(e, .0, .35)-.05*cre)[..., None]; c *= np.dstack([1+.02*a, 1-.0*a, 1-.03*a]); put('leather', c, h, 1.1, np.clip(.44+.02*a-.10*sm(e, .1, .5)+.10*cre, 0, 1))
 J['leather'] = leather
 def fabric():      # heathered plain weave, 44 x 44 yarns, twisted plies
     K = 88; u, v = X*K, Y*K; iu, iv = np.floor(u).astype(int), np.floor(v).astype(int); fu, fv = u-iu-.5, v-iv-.5; wob = noise(1.4, lo=6, hi=90, seed=350)*.05; up = (iu+iv) % 2 == 0; R = np.random.default_rng(351); ty, tx = R.random((K, 1+K)), R.random((1+K, K))
@@ -103,7 +103,7 @@ def rlabel():
     im.save(f'{out}/record_label.png')
 def sleeves():
     src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'textures.py')).read(); a = src.index("S = 1536//6"); b = src.index("at.save(f'{out}/sleeves.webp'"); c = src[a:b].replace('1536//6', '768').replace('j*8', 'j*W/64').replace('j*6,', 'j*W*.0117,').replace('j*6]', 'j*W*.0117]').replace('width=5', 'width=int(W*.01)')
-    c = c.replace("    at.paste(", "    d.text((W*.06, W*.955), 'SIDE B RECORDS', font=F(int(W*.020)), fill=p[1] if kind != 8 else p[3], anchor='lm'); d.text((W*.94, W*.955), f'SB-{1100+i*7}   STEREO', font=F(int(W*.020)), fill=p[1] if kind != 8 else p[3], anchor='rm')\n    at.paste("); g = dict(Image=Image, ImageDraw=ImageDraw, ImageFont=ImageFont, np=np); exec(c, g); g['at'].save(f'{out}/sleeves.png', compress_level=2)
+    c = c.replace("    at.paste(", "    d.text((W*.06, W*.135), 'SIDE B RECORDS', font=F(int(W*.024)), fill=p[1] if kind != 8 else p[3], anchor='lm'); d.text((W*.94, W*.135), f'SB-{1100+i*7}   STEREO', font=F(int(W*.024)), fill=p[1] if kind != 8 else p[3], anchor='rm')\n    at.paste("); g = dict(Image=Image, ImageDraw=ImageDraw, ImageFont=ImageFont, np=np); exec(c, g); g['at'].save(f'{out}/sleeves.png', compress_level=2)
 J['sleeves'] = sleeves; J['meter'] = meter; J['screens'] = screens; J['label'] = rlabel
 if only: [J[n]() for n in only]
 else:
