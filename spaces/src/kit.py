@@ -138,6 +138,7 @@ def mat(name):
     if name in GFX:
         x = nt.nodes.new('ShaderNodeTexImage'); x.image = himg(GFX[name], False); L(x.outputs[0], b.inputs['Emission Color' if 'glow' in d else 'Base Color'])
     if HI and name in ('pos', 'deskscreen'): b.inputs['Roughness'].default_value = .04; b.inputs['Coat Weight'].default_value = .8; b.inputs['Coat Roughness'].default_value = .03
+    if 'glow' in d and 'map' in d and name not in GFX: L(mx.outputs[2], b.inputs['Emission Color'])
     if 'glow' in d: b.inputs['Base Color'].default_value = (0, 0, 0, 1); b.inputs['Emission Color'].default_value = (1, 1, 1, 1) if name in GFX else col; b.inputs['Emission Strength'].default_value = d['glow'][0]
     if HI and name == 'nightwin':      # rooms of differing brightness behind the glass
         g = nt.nodes.new('ShaderNodeNewGeometry'); nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = .75; rg = nt.nodes.new('ShaderNodeMapRange'); rg.inputs[1].default_value = .35; rg.inputs[2].default_value = .65; rg.inputs[3].default_value = .08; rg.inputs[4].default_value = 1.1; L(g.outputs['Position'], nz.inputs['Vector']); L(nz.outputs[0], rg.inputs[0]); L(rg.outputs[0], b.inputs['Emission Strength'])
@@ -227,6 +228,8 @@ class Prop:
     def add(s, bm, m, at=(0, 0, 0), rot=(0, 0, 0), grain='z', uvs=None, smooth=True, fix=True):
         """merge a temp bmesh in. Box-projects UVs in metres with the grain (V axis) along the given local axis"""
         if m == 'walnut' and not HI and s.bake != 'atlas': m = 'walnutfine'      # furniture gets the fine grain, wall panels the broad one
+        pal = None
+        if m[:3] == 'pal' and m[3:].isdigit(): pal = V(((int(m[3:]) % 8+.5)/8, 1-(int(m[3:])//8+.5)/8)); m = 'palette'      # one texture of 64 colours, so clothes, books and boxes share a draw
         if fix: bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         k = HIM[m].get('m', 1) if HI and m in HIM else MATS[m].get('m', 1); i = s._slot(m); K = k if HI else max(k, max([max(abs(q) for q in v.co) for v in bm.verts]+[0])/4.5)   # web UVs must stay within 8 tiles of 0
         T = M.Translation(V(at)) @ Euler(rot).to_matrix().to_4x4()
@@ -239,7 +242,7 @@ class Prop:
             except ValueError: continue
             nf.material_index = i; nf.smooth = smooth; n = f.normal; a = max(range(3), key=lambda q: abs(n[q]))
             o = [q for q in range(3) if q != a]; v_ = ax if ax in o else (o[0] if HI and ax == 0 else o[1]); u_ = o[0] if o[1] == v_ else o[1]
-            for l, nl in zip(f.loops, nf.loops): nl[s.uv].uv = l[src].uv if src else V((l.vert.co[u_]/K, l.vert.co[v_]/K))+off
+            for l, nl in zip(f.loops, nf.loops): nl[s.uv].uv = pal if pal else l[src].uv if src else V((l.vert.co[u_]/K, l.vert.co[v_]/K))+off
         bm.free(); return s
     def box(s, m, size, at, bevel=.003, seg=1, rot=(0, 0, 0), grain='z', taper=None, sub=0):
         """size x,y,z centred on at"""
@@ -382,13 +385,14 @@ def assemble():
         if not p.places: continue
         me = p.build()
         for at, r, sc in p.places:
-            o = bpy.data.objects.new(p.name, me); o.matrix_world = M.Translation(V(at)) @ Euler(r).to_matrix().to_4x4() @ M.Scale(sc, 4); bpy.context.scene.collection.objects.link(o); groups.setdefault(p.bake, []).append(o)
+            o = bpy.data.objects.new(p.name, me); o.matrix_world = M.Translation(V(at)) @ Euler(r).to_matrix().to_4x4() @ M.Scale(sc, 4); bpy.context.scene.collection.objects.link(o); groups.setdefault(p.bake if p.bake != 'mallv' or at[2] > -3 else 'mallvl', []).append(o)      # things on the lower floor never show in the upper floor's reflection
     out = {}
     for k, obs in groups.items():
         for o in obs: o.data = o.data.copy()
         bpy.ops.object.select_all(action='DESELECT')
         for o in obs: o.select_set(True)
         bpy.context.view_layer.objects.active = obs[0]; bpy.ops.object.join(); j = bpy.context.view_layer.objects.active; bpy.ops.object.transform_apply(); j.name = k; out[k] = j
+        if k == 'sky': j.visible_shadow = j.visible_diffuse = False      # a picture only: daylight itself comes from the world colour and the sun
     return out
 def set_group(g, groups):
     """light only one group: lamps, glowing materials, sky"""

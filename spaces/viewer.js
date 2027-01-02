@@ -17,20 +17,23 @@ export async function start(base, cfg) {
   /* ---- shared uniforms ---- */
   const TINT = cfg.tint || [[1, 1, 1], [.87, 1, 1.24], [.87, 1, 1.28]], uC = { value: G.map(() => new T.Vector3()) };   // lamp colour trims
   const U = { uC, uLv: { value: new T.Vector3() }, uPr: { value: V3(S.probe) }, uB0: { value: V3(S.box[0]) }, uB1: { value: V3(S.box[1]) }, tL0: { value: null }, tL1: { value: null }, tL2: { value: null }, tRf: { value: null }, uRfM: { value: new T.Matrix4() }, uRf: { value: 0 } };
+  // a second zone (the mall outside the shop) has its own light maps, brightness range and reflection probe
+  const Z2 = !!S.range2, uC2 = { value: G.map(() => new T.Vector3()) }, U2 = Z2 ? { ...U, uC: uC2, uPr: { value: V3(S.probe2) }, uB0: { value: V3(S.box2[0]) }, uB1: { value: V3(S.box2[1]) }, tL0: { value: null }, tL1: { value: null }, tL2: { value: null } } : null, mats2 = [];
 
   /* ---- reflection probe: three rendered panoramas, mixed by the light levels ---- */
-  const pano = await Promise.all(G.map((g) => tex(base + `probe_${g}.webp`, false))); pano.forEach((t) => { t.wrapS = T.RepeatWrapping; t.generateMipmaps = false; t.minFilter = T.LinearFilter; });
+  const panos = await Promise.all((Z2 ? ['', '2'] : ['']).map((z) => Promise.all(G.map((g) => tex(base + `probe${z}_${g}.webp`, false))))), pano = panos.flat(); pano.forEach((t) => { t.wrapS = T.RepeatWrapping; t.generateMipmaps = false; t.minFilter = T.LinearFilter; });
   const pmrem = new T.PMREMGenerator(R), eq = new T.WebGLRenderTarget(512, 256, { type: T.HalfFloatType, depthBuffer: false }); eq.texture.mapping = T.EquirectangularReflectionMapping;
   const eqMat = new T.ShaderMaterial({ uniforms: { a: { value: pano[0] }, b: { value: pano[1] }, c: { value: pano[2] }, l: uC }, depthTest: false, toneMapped: false, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader: 'varying vec2 u;uniform sampler2D a,b,c;uniform vec3 l[3];vec3 d(sampler2D t,vec2 q){return (exp2(texture2D(t,q).rgb*9.908093)-1.)/16.;}void main(){vec2 q=vec2(fract(u.x+.25),u.y);gl_FragColor=vec4(d(a,q)*l[0]+d(b,q)*l[1]+d(c,q)*l[2],1.);}' });
-  const fsq = new T.Mesh(new T.PlaneGeometry(2, 2), eqMat), fs = new T.Scene(), oc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); fsq.frustumCulled = false; fs.add(fsq); let env = null, envKey = '';
-  function relightProbe() { const k = G.map((g) => lv[g].toFixed(2)).join(); if (k === envKey) return; envKey = k; uC.value.forEach((v, i) => v.fromArray(TINT[i]).multiplyScalar(lv[G[i]])); const t = R.toneMapping; R.toneMapping = T.NoToneMapping; R.setRenderTarget(eq); R.render(fs, oc); R.setRenderTarget(null); uC.value.forEach((v, i) => v.multiplyScalar(S.range[G[i]])); env = pmrem.fromEquirectangular(eq.texture, env); R.toneMapping = t; scene.environment = env.texture; }
+  const fsq = new T.Mesh(new T.PlaneGeometry(2, 2), eqMat), fs = new T.Scene(), oc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); fsq.frustumCulled = false; fs.add(fsq); let env = null, env2 = null, envKey = '';
+  function relightProbe() { const k = G.map((g) => lv[g].toFixed(2)).join(); if (k === envKey) return; envKey = k; uC.value.forEach((v, i) => v.fromArray(TINT[i]).multiplyScalar(lv[G[i]])); const t = R.toneMapping; R.toneMapping = T.NoToneMapping; R.setRenderTarget(eq); R.render(fs, oc); R.setRenderTarget(null); const e1 = pmrem.fromEquirectangular(eq.texture, env); if (Z2) { ['a', 'b', 'c'].forEach((k, i) => { eqMat.uniforms[k].value = panos[1][i]; }); R.setRenderTarget(eq); R.render(fs, oc); R.setRenderTarget(null); ['a', 'b', 'c'].forEach((k, i) => { eqMat.uniforms[k].value = panos[0][i]; }); env2 = pmrem.fromEquirectangular(eq.texture, env2); mats2.forEach((m) => { m.envMap = env2.texture; }); uC2.value.forEach((v, i) => v.copy(uC.value[i]).multiplyScalar(S.range2[G[i]])); } uC.value.forEach((v, i) => v.multiplyScalar(S.range[G[i]])); env = e1; R.toneMapping = t; scene.environment = env.texture; }
 
   /* ---- materials ---- */
-  const lmaps = G.map((g, i) => tex(base + `light_${g}${lite ? '_s' : ''}.webp`, true).then((t) => { t.generateMipmaps = false; t.minFilter = T.LinearFilter; t.flipY = false; U['tL' + i].value = t; }));
-  function patch(m, atlas, d) {
+  const lmaps = (Z2 ? [['', U], ['2', U2]] : [['', U]]).flatMap(([z, u]) => G.map((g, i) => tex(base + `light${z}_${g}${lite ? '_s' : ''}.webp`, true).then((t) => { t.generateMipmaps = false; t.minFilter = T.LinearFilter; t.flipY = false; u['tL' + i].value = t; })));
+  function patch(m, atlas, d, z2) {
+    if (z2) { mats2.push(m); m.envMap = env2 && env2.texture; }
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, U);
+      Object.assign(s.uniforms, z2 ? U2 : U);
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP;${atlas ? 'attribute vec2 uv1;varying vec2 vLm;' : 'attribute vec4 _l0,_l1,_l2;uniform vec3 uC[3];varying vec3 vLt;'}`)
         .replace('#include <project_vertex>', `#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;${atlas ? 'vLm=uv1;' : 'vLt=_l0.rgb*_l0.rgb*uC[0]+_l1.rgb*_l1.rgb*uC[1]+_l2.rgb*_l2.rgb*uC[2];'}`);
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP;uniform vec3 uPr,uB0,uB1;${atlas ? 'varying vec2 vLm;uniform sampler2D tL0,tL1,tL2;uniform vec3 uC[3];' : 'varying vec3 vLt;'}${d.floor ? 'uniform sampler2D tRf;uniform mat4 uRfM;uniform float uRf;' : ''}
@@ -54,7 +57,7 @@ export async function start(base, cfg) {
     m.customProgramCacheKey = () => [atlas, !!d.floor, d.glass].join(); return m;
   }
   const glows = [];
-  async function material(name, kind) {
+  async function material(name, kind, z2) {
     const d = S.mats[name], col = new T.Color('#' + d.c);
     if (d.glow) { const m = new T.MeshBasicMaterial({ name }); glows.push(() => m.color.setRGB(...col.toArray().map((c, i) => c * TINT[G.indexOf(d.glow[1])][i])).multiplyScalar(d.glow[0] * lv[d.glow[1]])); if (d.map) m.map = await mapT(d.map, true); return m; }
     if (d.day) { const [a, b] = await Promise.all([mapT(d.day, true), mapT(d.night, true)]); const u = { a: { value: a }, b: { value: b }, l: U.uLv, k: { value: cfg.out || [1, 1.2] } }; return new T.ShaderMaterial({ name, uniforms: u, side: T.DoubleSide, vertexShader: 'varying vec2 u;void main(){u=uv*16.-8.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform sampler2D a,b;uniform vec3 l;uniform vec2 k;void main(){gl_FragColor=vec4(texture2D(a,u).rgb*(l.x*k.x+.012)+texture2D(b,u).rgb*k.y*(1.-smoothstep(.1,.9,l.x)),1.);}' }); }
@@ -62,7 +65,7 @@ export async function start(base, cfg) {
     if (d.map) j.push(mapT(d.map, true).then((t) => { o.map = t; })); if (d.n) j.push(mapT(d.n).then((t) => { o.normalMap = t; })); if (d.rm) j.push(mapT(d.rm).then((t) => { o.roughnessMap = t; })); await Promise.all(j);
     const m = new T.MeshStandardMaterial(o); if (d.n === 'brushed_n') m.normalScale.set(.25, .25); m.side = d.double || d.glass ? T.DoubleSide : T.FrontSide;
     if (d.glass) { m.transparent = true; m.depthWrite = false; m.blending = T.CustomBlending; m.blendSrc = T.OneFactor; m.blendDst = T.OneMinusSrcAlphaFactor; }
-    return patch(m, kind === 'atlas', d);
+    return patch(m, kind === 'atlas', d, z2);
   }
 
   /* ---- model ---- */
@@ -70,9 +73,9 @@ export async function start(base, cfg) {
   const zip = await fetch(base + 'model.glb.gz?v=' + cfg.v); if (!zip.ok) throw new Error('model ' + zip.status);
   const gl = await L.parseAsync(await new Response(zip.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), base); loaded += 3; step(); const floors = [], jobs = [];
   gl.scene.updateMatrixWorld(true);
-  gl.scene.traverse((o) => { if (!o.isMesh) return; const [kind, name] = o.name.includes(':') ? o.name.split(':') : [o.parent.name.split(':')[0], o.material.name]; const nm = o.material.name, d = S.mats[nm]; const k = o.geometry.attributes.uv1 ? 'atlas' : 'vertex';
+  gl.scene.traverse((o) => { if (!o.isMesh) return; const kind = (o.userData.name || o.parent.userData.name || o.name).split(':')[0]; const nm = o.material.name, d = S.mats[nm]; const k = o.geometry.attributes.uv1 ? 'atlas' : 'vertex';
     if (k === 'vertex' && !o.geometry.attributes._l0 && !d.glow && !d.day) { const n = o.geometry.attributes.position.count; for (let i = 0; i < 3; i++) o.geometry.setAttribute('_l' + i, new T.BufferAttribute(new Uint8Array(n * 4).fill(90), 4, true)); }
-    jobs.push(material(nm, k).then((m) => { o.material = m; })); if (d.floor) floors.push(o); o.matrixAutoUpdate = false; });
+    jobs.push(material(nm, k, Z2 && kind.startsWith('mall')).then((m) => { o.material = m; })); if (d.floor || kind === 'mallvl') floors.push(o); o.matrixAutoUpdate = false; });
   // texture coordinates were squeezed into 0-1 for compression: undo that in the texture transform
   await Promise.all([...jobs, ...lmaps]); for (const p of Object.values(cache)) { const t = await p; if (t.wrapS === T.RepeatWrapping && !pano.includes(t)) { t.repeat.set(16, 16); t.offset.set(-8, -8); t.flipY = false; t.needsUpdate = true; } }
   gl.scene.traverse((o) => { if (o.isMesh && o.material.isShaderMaterial) for (const k of 'ab') o.material.uniforms[k].value.needsUpdate = true; });
