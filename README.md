@@ -12,4 +12,5 @@ static web server; there is no build step.
 - Every push to `main` republishes the site on GitHub Pages.
 - `spaces/`: two more demo spaces, a hi-fi shop and an office lobby. `spaces/src/` holds the Blender
   (Python) scripts that model them, bake their light and export the web files; see the notes at the
-  top of `bake.py`. `spaces/viewer.js` is the shared viewer.
+  top of `bake.py`. `spaces/viewer.js` is the shared viewer. The shop opens onto a made-up mall (`mall.py`,
+  `props_mall.py`); its sign fonts in `src/fonts/` are under the SIL Open Font License.

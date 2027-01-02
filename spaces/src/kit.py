@@ -106,7 +106,7 @@ MATS.update({'marblec': MATS['marble'], 'marblew': MATS['marble'], 'granitew': M
 HIM.update({'marblec': dict(tex='marble', m=5.0, n=.7, t='f6f1e6', grime=_G), 'marblew': dict(tex='marble', m=6.5, n=.6, t='f6f1e6', blocks=(1.9, .78, .012), grime=_G), 'granitew': dict(tex='marble', m=2.4, n=1.1, t='cfc9be', rb=.08, blocks=(1.5, .62, .030), grime={**_G, 'amt': .72}), 'granitec': dict(tex='marble', m=2.4, n=1.1, t='d3cdc2', rb=.08, grime={**_G, 'amt': .72}),
  'winglass': dict(tex='none', t='0c1215', r=.025, warp=1), 'castblack': dict(tex='powder', m=.3, n=.5, t='15171a'), 'leadcoat': dict(tex='paper', m=.6, n=.8, t='c9c8c1', rb=-.25, grime={**_G, 'amt': .85, 's': 9., 'z': (-9, -8)})})
 HIM['lampblack'].update(t='0b0c0d', grime=dict(c='57524a', amt=.38, z=(.0, .7), run=.35, top=.25))
-MATS.update({'crackle': MATS['blackmatte'], 'blacksatin': dict(c='141416', r=.3), 'lampface': dict(c='fff1dc', glow=(10, 'main')), 'leaflt': dict(c='d9f0b8', r=.42, map='leaf', uv='own', double=1), 'weave': dict(c='4a5057', r=.95, map='fabric', n='fabric_n', m=.16), 'brassworn': MATS['brass'], 'bronzeflute': MATS['bronze'], 'globe': dict(c='ffdca6', glow=(3.6, 'main')), 'webbing': dict(c='4b3a2b', r=.9)})
+MATS.update({'crackle': MATS['blackmatte'], 'blacksatin': dict(c='141416', r=.3), 'lampface': dict(c='fff1dc', glow=(10, 'main')), 'leaflt': dict(c='d9f0b8', r=.42, map='leaf', uv='own', double=1), 'weave': dict(c='4a5057', r=.95, map='fabric', n='fabric_n', m=.16), 'brassworn': MATS['brass'], 'bronzeflute': MATS['bronze'], 'globeclear': dict(c='fff4e2', r=.06, glass=.20), 'globe': dict(c='ffdca6', glow=(3.6, 'main')), 'webbing': dict(c='4b3a2b', r=.9)})
 HIM.update({'crackle': dict(tex='crackle', m=.11, n=2.2, t='1d1d20'), 'blacksatin': dict(tex='plastic', m=.06, n=.12, t='17171a', rb=-.24), 'leaflt': dict(tex='leaf', n=.8, sss=.15, rb=.06, t='d4ecae'), 'weave': dict(tex='fabric', m=.26, n=2.4, t='7b848d', sheen=.06), 'brassworn': dict(tex='brushed', m=.16, n=.45, t='c6a472', metal=1, aniso=.4, rb=.02, grime=dict(c='4a3318', amt=.62, z=(-9, -8), run=.55, top=.45, s=.28, ao=.05)),
  'bronzeflute': dict(tex='brushed', m=.2, n=.45, t='94816a', metal=1, aniso=.5, rb=.05, grime=dict(c='3a2c1f', amt=.50, z=(.06, .30), run=.9, top=.1, s=5.)), 'webbing': dict(tex='fabric', m=.05, n=1, t='6b523a')})
 W_ = lambda c: dict(c=c, amt=0., z=(-9, -8), run=0, top=0, wear=c, wm=0)
@@ -138,6 +138,7 @@ def mat(name):
     if name in GFX:
         x = nt.nodes.new('ShaderNodeTexImage'); x.image = himg(GFX[name], False); L(x.outputs[0], b.inputs['Emission Color' if 'glow' in d else 'Base Color'])
     if HI and name in ('pos', 'deskscreen'): b.inputs['Roughness'].default_value = .04; b.inputs['Coat Weight'].default_value = .8; b.inputs['Coat Roughness'].default_value = .03
+    if 'glow' in d and 'map' in d and name not in GFX: L(mx.outputs[2], b.inputs['Emission Color'])
     if 'glow' in d: b.inputs['Base Color'].default_value = (0, 0, 0, 1); b.inputs['Emission Color'].default_value = (1, 1, 1, 1) if name in GFX else col; b.inputs['Emission Strength'].default_value = d['glow'][0]
     if HI and name == 'nightwin':      # rooms of differing brightness behind the glass
         g = nt.nodes.new('ShaderNodeNewGeometry'); nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = .75; rg = nt.nodes.new('ShaderNodeMapRange'); rg.inputs[1].default_value = .35; rg.inputs[2].default_value = .65; rg.inputs[3].default_value = .08; rg.inputs[4].default_value = 1.1; L(g.outputs['Position'], nz.inputs['Vector']); L(nz.outputs[0], rg.inputs[0]); L(rg.outputs[0], b.inputs['Emission Strength'])
@@ -227,6 +228,8 @@ class Prop:
     def add(s, bm, m, at=(0, 0, 0), rot=(0, 0, 0), grain='z', uvs=None, smooth=True, fix=True):
         """merge a temp bmesh in. Box-projects UVs in metres with the grain (V axis) along the given local axis"""
         if m == 'walnut' and not HI and s.bake != 'atlas': m = 'walnutfine'      # furniture gets the fine grain, wall panels the broad one
+        pal = None
+        if m[:3] == 'pal' and m[3:].isdigit(): pal = V(((int(m[3:]) % 8+.5)/8, 1-(int(m[3:])//8+.5)/8)); m = 'palette'      # one texture of 64 colours, so clothes, books and boxes share a draw
         if fix: bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         k = HIM[m].get('m', 1) if HI and m in HIM else MATS[m].get('m', 1); i = s._slot(m); K = k if HI else max(k, max([max(abs(q) for q in v.co) for v in bm.verts]+[0])/4.5)   # web UVs must stay within 8 tiles of 0
         T = M.Translation(V(at)) @ Euler(rot).to_matrix().to_4x4()
@@ -239,7 +242,7 @@ class Prop:
             except ValueError: continue
             nf.material_index = i; nf.smooth = smooth; n = f.normal; a = max(range(3), key=lambda q: abs(n[q]))
             o = [q for q in range(3) if q != a]; v_ = ax if ax in o else (o[0] if HI and ax == 0 else o[1]); u_ = o[0] if o[1] == v_ else o[1]
-            for l, nl in zip(f.loops, nf.loops): nl[s.uv].uv = l[src].uv if src else V((l.vert.co[u_]/K, l.vert.co[v_]/K))+off
+            for l, nl in zip(f.loops, nf.loops): nl[s.uv].uv = pal if pal else l[src].uv if src else V((l.vert.co[u_]/K, l.vert.co[v_]/K))+off
         bm.free(); return s
     def box(s, m, size, at, bevel=.003, seg=1, rot=(0, 0, 0), grain='z', taper=None, sub=0):
         """size x,y,z centred on at"""
@@ -382,13 +385,14 @@ def assemble():
         if not p.places: continue
         me = p.build()
         for at, r, sc in p.places:
-            o = bpy.data.objects.new(p.name, me); o.matrix_world = M.Translation(V(at)) @ Euler(r).to_matrix().to_4x4() @ M.Scale(sc, 4); bpy.context.scene.collection.objects.link(o); groups.setdefault(p.bake, []).append(o)
+            o = bpy.data.objects.new(p.name, me); o.matrix_world = M.Translation(V(at)) @ Euler(r).to_matrix().to_4x4() @ M.Scale(sc, 4); bpy.context.scene.collection.objects.link(o); groups.setdefault(p.bake if p.bake != 'mallv' or at[2] > -3 else 'mallvl', []).append(o)      # things on the lower floor never show in the upper floor's reflection
     out = {}
     for k, obs in groups.items():
         for o in obs: o.data = o.data.copy()
         bpy.ops.object.select_all(action='DESELECT')
         for o in obs: o.select_set(True)
         bpy.context.view_layer.objects.active = obs[0]; bpy.ops.object.join(); j = bpy.context.view_layer.objects.active; bpy.ops.object.transform_apply(); j.name = k; out[k] = j
+        if k == 'sky': j.visible_shadow = j.visible_diffuse = False      # a picture only: daylight itself comes from the world colour and the sun
     return out
 def set_group(g, groups):
     """light only one group: lamps, glowing materials, sky"""

@@ -1,13 +1,14 @@
-"""Side B Audio: the hi-fi shop. x 0-7 across, y 0 (street) to 10.4 (listening lounge), z up."""
+"""Side B Audio: the hi-fi shop. x 0-7 across, y 0 (open to the mall) to 10.4 (listening lounge), z up."""
 from props_shop import *
 from props_web import *      # lighter builds of the full-detail props
-W, D, H = 7.0, 10.4, 3.7
-NAME = 'shop'; PROBE = (3.5, 5.0, 1.7); BOX = ((0, 0, 0), (W, D, H)); SKY = (.55, .70, 1.0, 2.2); SIZE = 2048
-VIEWS = [dict(name='Entrance', at=(4.5, .75, 1.6), aim=(2.9, 6.5, 1.15)), dict(name='Turntables', at=(2.35, 3.55, 1.45), aim=(3.6, 2.2, .98)), dict(name='Shelf wall', at=(2.5, 5.6, 1.5), aim=(.2, 3.9, 1.35)),
+from mall import *           # the mall outside the open entrance
+W, D, H = 7.0, 10.4, 3.7; OP = (1.9, 5.1)      # the open entrance
+NAME = 'shop'; PROBE = (3.5, 5.0, 1.7); BOX = ((0, 0, 0), (W, D, H)); SKY = (.55, .70, 1.0, 1.7); SIZE = 2048
+VIEWS = [dict(name='Shopfront', at=(4.45, 4.75, 1.6), aim=(3.35, -10, 1.45)), dict(name='Mall', at=(3.5, .62, 1.6), aim=(3.5, -20, .2)), dict(name='Entrance', at=(4.5, .75, 1.6), aim=(2.9, 6.5, 1.15)), dict(name='Turntables', at=(2.35, 3.55, 1.45), aim=(3.6, 2.2, .98)), dict(name='Shelf wall', at=(2.5, 5.6, 1.5), aim=(.2, 3.9, 1.35)),
          dict(name='Counter', at=(4.35, 4.6, 1.5), aim=(6.7, 6.9, 1.35)), dict(name='Listening lounge', at=(3.5, 6.75, 1.6), aim=(3.5, 10.2, 1.0)), dict(name='Tube amp', at=(3.02, 9.0, .98), aim=(3.02, 9.95, .74)), dict(name='Records', at=(4.9, 2.1, 1.5), aim=(6.9, 3.1, 1.2)), dict(name='From the back', at=(3.95, 7.3, 1.6), aim=(3.0, 1.0, 1.3))]
 def build():
     r = Prop('room', 'atlas'); R = random.Random(4)
-    # floor: saw-cut slabs over a dark base, joints line up with the storefront frames
+    # floor: saw-cut slabs over a dark base, 
     r.b2('felt', (0, -.1, -.06), (W, D, -.012), bevel=0); nx, ny = 4, 6; g = .003
     for i in range(nx):
         for j in range(ny): r.b2('concrete', (i*W/nx+g, j*D/ny+g, -.05), ((i+1)*W/nx-g, (j+1)*D/ny-g, 0), bevel=.0015)
@@ -29,25 +30,17 @@ def build():
         for s in (-1, 1): r.box('blackmatte', (.02, .42, .11), (3.5+s*.168, y, H-.52), rot=(0, 0, 0)); [r.box('felt', (.004, .38, .010), (3.5+s*.179, y, H-.555+q*.018), bevel=0) for q in range(5)]
     for y in (1.35, 3.95, 6.55, 9.15):
         for x in (1.1, 5.9): r.cyl('copper', .008, .30, (x, y, H-.30), n=8); r.cyl('brass', .011, .03, (x, y, H-.33), n=10); r.cyl('brass', .018, .002, (x, y, H-.34), n=12)
-    # storefront: frames with stops, transom, door, bulkhead
-    r.b2('plasterdark', (-.2, -.10, 3.0), (W+.2, .12, H), bevel=.004)
-    F = 'blacksteel'; fw = .05
-    for x in (0+fw/2, 1.75, 3.5, 5.25, W-fw/2): r.box(F, (fw, .12, 3.0), (x, .0, 1.5), bevel=.003); r.box(F, (fw*.5, .145, 3.0), (x, 0, 1.5), bevel=.002)
-    for z in (.05, 2.35, 2.975):
-        for i in range(4):
-            if i == 2 and z < 1: continue
-            r.box(F, (1.70, .12, fw if z > 1 else .10), (.875+i*1.75, 0, z), bevel=.003, grain='x'); r.box(F, (1.70, .145, fw*.5), (.875+i*1.75, 0, z), bevel=.002, grain='x')
-    r.box('alu', (1.70, .16, .012), (4.375, 0, .006), bevel=.003, grain='x')
+    # shopfront: slim header with a roller grille above an open entrance, frameless glass either side
+    F = 'blacksteel'; HD = 3.28; r.b2('plasterdark', (-.2, -.16, HD), (W+.2, .16, H), bevel=.004); r.b2(F, (-.02, -.175, HD-.03), (W+.02, .175, HD+.035), bevel=.004, grain='x'); r.b2('felt', (OP[0]-.1, -.045, HD-.034), (OP[1]+.1, .045, HD-.029), bevel=0)
+    for i in range(14): r.b2('galv', (OP[0]-.05, -.030+.004*(i % 2), HD-.036-.0), (OP[1]+.05, -.026+.004*(i % 2), HD-.030), bevel=0) if i < 2 else None
+    for x in (.03, W-.03): r.box(F, (.06, .22, HD), (x, 0, HD/2), bevel=.003)
+    for x in OP: r.box(F, (.045, .16, HD), (x, 0, HD/2), bevel=.003); r.box('felt', (.006, .03, HD), (x+(.021 if x < 3 else -.021), 0, HD/2), bevel=0)
     gl = Prop('panes', 'none')
-    for i in range(4):
-        x0, x1 = i*1.75+.03, (i+1)*1.75-.03; gl.box('glass', (x1-x0, .010, .60), ((x0+x1)/2, 0, 2.66), bevel=0)
-        if i != 2: gl.box('glass', (x1-x0, .010, 2.24), ((x0+x1)/2, 0, 1.21), bevel=0)
-    dx0, dx1 = 3.55, 4.62; gl.box('glass', (dx1-dx0-.16, .010, 2.12), ((dx0+dx1)/2, 0, 1.16), bevel=0); gl.box('glass', (.52, .010, 2.24), (4.94, 0, 1.21), bevel=0); gl.put()
-    for x in (dx0+.045, dx1-.045): r.box(F, (.08, .045, 2.29), (x, 0, 1.165), bevel=.003)
-    for z, h in ((.085, .13), (2.27, .08)): r.box(F, (dx1-dx0-.17, .045, h), ((dx0+dx1)/2, 0, z), bevel=.003)
-    r.box(F, (.05, .12, 2.30), (4.65, 0, 1.17), bevel=.003); r.box(F, (.56, .12, .10), (4.95, 0, .05), bevel=.003)
-    for y in (-.065, .065): r.tube('brass', [(dx1-.045, y, .75), (dx1-.045, y, 1.55)], .014, 14); [r.cyl('brass', .008, .045, (dx1-.045, y if y < 0 else .02, z), (-PI/2, 0, 0), 10) for z in (.82, 1.48)]
-    r.cyl('chrome', .02, .02, (dx0+.045, 0, 2.31), n=14); r.box('rubber', (1.5, .9, .012), (4.1, .72, .005), bevel=.003)
+    for a, b in ((.06, OP[0]-.02), (OP[1]+.02, W-.06)):
+        m = (a+b)/2; gl.box('glass', (b-a, .012, HD-.14), (m, 0, .12+(HD-.14)/2), bevel=0); r.b2(F, (a, -.06, 0), (b, .06, .115), bevel=.003, grain='x'); r.box('glassedge', (.012, .014, HD-.16), (m, 0, .12+(HD-.16)/2), bevel=0) if 0 else None
+    gl.put(); r.b2('alu', (OP[0], -.09, -.004), (OP[1], .09, .008), bevel=.003, grain='x')
+    r.box('rubber', (2.3, .95, .012), ((OP[0]+OP[1])/2, .80, .005), bevel=.003); gt = gate(); [gt.put((x, .42, 0)) for x in (OP[0]+.16, OP[1]-.16)]; [solid(x-.06, .15, x+.06, .70) for x in (OP[0]+.16, OP[1]-.16)]
+    [setattr(q, 'bake', 'vertex') for q in (gt,)]; ol = Prop('outlet', 'mallv'); ol.b2('lampblack', (.1, -.20, HD+.045), (W-.1, -.15, H+.48), bevel=.006); text(ol, 'halo', 'SIDE B AUDIO', .40, (3.5, -.235, 3.74), (PI/2, 0, 0), .045, FD+'josefin-sans-600.ttf', 1.18); ol.put()
     # shelf wall, left
     y0, n, bw = 1.15, 4, 1.56; y1 = y0+n*bw; r.b2('walnut', (.0, y0, .62), (.022, y1, 2.62), bevel=.002); d = .40
     for i in range(1, n): r.box('felt', (.002, .005, 2.0), (.0225, y0+i*bw, 1.62), bevel=0)
@@ -142,8 +135,8 @@ def build():
     for y in (5.6, 7.0): head(hs, 32, 5.05, y, PI/2, 50, 36)
     for y in (2.2, 3.4, 5.0, 6.0): head(hs, 32, 1.75, y+.2, PI/2, 42, 34)
     head(hs, 32, 1.75, 8.9, PI, 95, 38); head(hs, 32, 5.05, 8.9, PI, 95, 38); head(hs, 32, 5.05, 7.9, -PI/2, 65, 44); head(hs, 32, 1.75, 7.7, PI/2, 65, 44)
-    # street outside (never lightmapped in the atlas)
-    o = Prop('outside', 'vertex'); o.b2('paving', (-8, -3.2, -.12), (15, -.1, -.02), bevel=0, sub=1.2); o.b2('paving', (-8, -3.35, -.2), (15, -3.2, -.02), bevel=.01); o.b2('asphalt', (-8, -10, -.25), (15, -3.35, -.16), bevel=0, sub=2); o.put()
-    u = Prop('facade', 'none'); u.quad('street', [(-9, -11, -.2), (16, -11, -.2), (16, -11, 14), (-9, -11, 14)][::1], [(1.7, 0), (0, 0), (0, 1), (1.7, 1)][::1]); u.put()
-    light('day', 'AREA', (3.5, -2.2, 3.4), 900, 5600, aim=(3.5, 4, .3), size=7, size2=3.0)
-    solid(-.3, -.3, 3.5, .1); solid(4.65, -.3, W+.3, .1); solid(-.3, 0, 0, D); solid(W, 0, W+.3, D); solid(-.3, D-.1, W+.3, D+.3); solid(0, y0-.02, .47, y1+.02); solid(3.4, -.4, 4.7, -.1)
+    # window display: a low oak plinth with a small system, facing the mall
+    wd = Prop('windowplinth'); wd.box('oak', (1.15, .50, .34), (5.95, .52, .17), bevel=.005, seg=2, grain='x'); wd.box('blacksteel', (1.09, .44, .03), (5.95, .52, .012), bevel=0); wd.put(); solid(5.35, .2, 6.55, .8)
+    tt.put((5.95, .52, .3415), rz=.12); bs[0].put((5.52, .52, .3415), rz=.2); bs[0].put((6.38, .52, .3415), rz=-.2)
+    build_mall()
+    solid(-.3, -.5, W+.3, .16); solid(-.3, 0, 0, D); solid(W, 0, W+.3, D); solid(-.3, D-.1, W+.3, D+.3); solid(0, y0-.02, .47, y1+.02)
