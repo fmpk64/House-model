@@ -184,7 +184,7 @@ def build_mall():
         V_.box('gridwhite', (.11, -YE, .045), (x, YE/2, z), bevel=0, rot=(0, a, 0), grain='y', sub=6)
     # the far end: fanlight over a department store
     y = YE; [rib(V_, 'gridwhite', r, .12, .12, y+.2, 20) for r in (1.6, 3.4)]
-    for j in range(1, 12): a = PI*j/12; V_.box('gridwhite', (.08, .10, R0-.2), (XC-math.cos(a)*R0/2, y+.2, SP+math.sin(a)*R0/2), bevel=0, rot=(0, a-PI/2, 0))
+    for j in range(1, 12): a = PI*j/12; rm = (.45+R0-.12)/2; V_.box('gridwhite', (.09, .10, R0-.57), (XC-math.cos(a)*rm, y+.2, SP+math.sin(a)*rm), bevel=0, rot=(0, a-PI/2, 0), sub=.8)
     S.b2('cream', (XL-.5, y-.1, SP-.35), (XR+.5, y+.5, SP+.12), bevel=.02); S.b2('marblec', (FL-.3, y-.3, CEIL), (FR+.3, y, SP), bevel=0); S.b2('marblec', (FL-.3, y-.2, -1.2), (FR+.3, y+.12, .0), bevel=.01)
     for z0, h in ((LO, 4.3), (0, 4.2)):
         for k in range(8): x = FL+(FR-FL)*k/7; S.b2('marblec', (x-.35, y-.2, z0), (x+.35, y+.25, z0+h), bevel=.015)
