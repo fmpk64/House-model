@@ -33,7 +33,7 @@ def pilaster(w, y, zf, r, v, first=False):
     # shaft: fluted stiles and the lattice
     z0, z1 = zr+.10, TOP-.13
     for q0, q1 in ((a+.012, a+.088), (b-.088, b-.012)):
-        for i in range(4): c = q0+(i+.5)*(q1-q0)/4; w.b(v, 'wal', c-.0068, c+.0068, D_-.002, D_+.0095, z0+.01, z1-.01, bevel=.0062, seg=2)
+        for i in range(4): c = q0+(i+.5)*(q1-q0)/4; reed(v, 'wal', w.p(c, D_, z0+.01), w.p(c, D_, z1-.01), w.n, .0074, .0085)
     w.frame(r, 'abrass', a+.098, b-.098, z0, z1, [(0, 0), (0, .012), (.003, .0145), (.007, .0145), (.010, .012), (.010, 0)], D_); w.b(r, 'velvet', a+.104, b-.104, D_-.001, D_+.0015, z0+.006, z1-.006, bevel=0)
     la, lb = a+.108, b-.108; n = 5; cw = (lb-la)/n; rows = int((z1-z0-.02)/cw); ch = (z1-z0-.02)/rows; T = .0032      # deco lattice: squares with offset inner squares
     for i in range(n+1): y_ = la+i*cw; w.b(v, 'abronze', y_-T/2, y_+T/2, D_+.004, D_+.011, z0+.01, z1-.01, bevel=0)
@@ -43,7 +43,7 @@ def pilaster(w, y, zf, r, v, first=False):
             if (i+j) % 2: continue
             c, zc = la+(i+.5)*cw, z0+.01+(j+.5)*ch; e = cw*.26; w.b(v, 'abronze', c-e, c+e, D_+.005, D_+.0095, zc-T/2, zc+T/2, bevel=0, grain='y'); w.b(v, 'abronze', c-T/2, c+T/2, D_+.005, D_+.0095, zc-e, zc+e, bevel=0)
     # capital: fan of reeds under the architrave
-    blk(r, 'abrass', ord_(wrap(0, D_)), [(0, 0), (.006, .001)]+arc(.006, .006, .005, -90, 90, 4)+[(0, .011)], TOP-.112); [w.b(v, 'wal', a+(i+.5)*PW/11-.0135, a+(i+.5)*PW/11+.0135, D_-.002, D_+.014-.0012*abs(i-5), TOP-.096, TOP-.004, bevel=.008, seg=2) for i in range(11)]
+    blk(r, 'abrass', ord_(wrap(0, D_)), [(0, 0), (.006, .001)]+arc(.006, .006, .005, -90, 90, 4)+[(0, .011)], TOP-.112); [reed(v, 'wal', w.p(a+(i+.5)*PW/11, D_, TOP-.096), w.p(a+(i+.5)*PW/11, D_, TOP-.004), w.n, .0165, .018-.0012*abs(i-5), 5) for i in range(11)]
 def bay(w, y0, y1, zf, r, v, kind):
     a, b = y0+PW/2, y1-PW/2; zr = zf+1.02; zt = TOP; LY = b-a
     door = None
@@ -60,13 +60,13 @@ def bay(w, y0, y1, zf, r, v, kind):
             cw = (L-.03)/n
             for i in range(n):
                 c0, c1 = p+.015+i*cw+.012, p+.015+(i+1)*cw-.012; w.frame(r, 'wal', c0, c1, zf+.225, zr-.045, [(0, 0), (0, .016), (.004, .020), (.018, .020)]+ogee(.020, .019, .036, .004, 5)+[(.038, 0)], .012); w.frame(r, 'abrass', c0+.037, c1-.037, zf+.262, zr-.082, BEAD, .012)
-                hh = zr-.082-zf-.262-.016; ww = c1-c0-.074-.016; r.hides('pads', 'padhide', w.p((c0+c1)/2, .018, zf+.262+.008+hh/2), w.rot, (ww/.575, hh/.575, .8), part=i % 2)
+                hh = zr-.082-zf-.262-.016; ww = c1-c0-.074-.016; r.hides('pads', 'padhide', w.p((c0+c1)/2, .0135, zf+.262+.008+hh/2), w.rot, ((ww+.006)/.575, (hh+.006)/.575, .9), part=i % 2)
         # upper field
         z0, z1 = zr+.10, zt-.05; w.b(r, 'wal', p, q, 0, .010, zr+.04, zt, bevel=0)
         if L < .3: continue
         if kind == 'diffuser':      # quadratic residue diffuser: wells follow n*n mod 13
             w.frame(r, 'wal', p+.02, q-.02, z0, z1, [(0, 0), (0, .150), (.006, .156), (.034, .156), (.040, .150), (.040, .012)], .010); N_ = int((L-.13)/.046); seq = [i*i % 13 for i in range(N_)]; cw = (L-.126)/N_
-            for i, s_ in enumerate(seq): y_ = p+.063+i*cw; w.b(v, 'wal', y_, y_+cw-.0035, .010, .020+(12-s_)*.0102, z0+.045, z1-.045, bevel=.0012); w.b(v, 'wal', y_+cw-.0035, y_+cw, .010, .150, z0+.042, z1-.042, bevel=0)
+            for i, s_ in enumerate(seq): y_ = p+.063+i*cw; w.b(v, 'wal', y_, y_+cw-.0035, .010, .020+(12-s_)*.0102, z0+.045, z1-.045, bevel=0, sub=.3); w.b(v, 'wal', y_+cw-.0035, y_+cw, .010, .150, z0+.042, z1-.042, bevel=0, sub=.3)
             [w.b(v, 'abrass', p+.063, q-.063, .1505, .1535, z_-.0022, z_+.0022, bevel=0, grain='y') for z_ in (z0+(z1-z0)/3, z0+(z1-z0)*2/3)]
         elif door: w.frame(r, 'wal', p+.02, q-.02, z0, z1, FRAME, .010); w.b(r, 'linen', p+.07, q-.07, .010, .016, z0+.05, z1-.05, bevel=0, grain='z')
         else:
@@ -101,60 +101,65 @@ def build():
         for i in range(n):
             y = 1.05+i*.0235
             if min(abs(y-q) for q in PY) < .10: continue
-            w.b(v, 'wal', y, y+.018, .018, .0285, fz0, fz1, bevel=.006, seg=1)
+            reed(v, 'wal', w.p(y+.009, .020, fz0), w.p(y+.009, .020, fz1), w.n, .0105, .010, 3)
         for q in PY: w.b(r, 'wal', q-.085, q+.085, .018, .040, fz0-.004, fz1+.004, bevel=.004, seg=2); [v.lathe('abrass', [(rr, 0), (rr, .004), (rr-.005, .007), (rr-.008, .005)], w.p(q, .040+j*.0015, (fz0+fz1)/2), (0, PI/2 if not w.s else -PI/2, 0), n=28, cap=(j == 2)) for j, rr in enumerate((.042, .030, .016))]
-        for i in range(int((D-1.1)/.052)): y = 1.06+i*.052; w.b(v, 'wal', y, y+.032, .020, .052, fz1+.010, fz1+.040, bevel=.002)
+        for i in range(int((D-1.1)/.052)): y = 1.06+i*.052; w.b(v, 'wal', y, y+.032, .020, .052, fz1+.010, fz1+.040, bevel=0)
         w.b(r, 'wal', 1.0, D, .02, .030, fz1+.002, fz1+.046, bevel=0); w.run(r, 'wal', 1.0, D, SO-.097, [(a*.95, b*.73) for a, b in CROWN], .030)
     # ---- soffit, tray, cove, coffers ----
-    for x0, x1, y0, y1 in ((0, OX[0], 0, D), (OX[1], W, 0, D), (OX[0], OX[1], 0, OY[0]), (OX[0], OX[1], OY[1], D)): r.b2('suede', (x0, y0, SO), (x1, y1, SO+.05), bevel=0)
+    DL = [(x, y) for x in (.44, W-.44) for y in (2.45, 3.6, 4.75, 5.9, 7.1, 8.3, 9.5)]+[(x, 10.35) for x in (2.2, 3.2, 4.2, 5.2)]+[(x, 1.55) for x in (.74, W-.74)]+[(x, 1.46) for x in (1.75, 3.05, 4.35, 5.65)]; SD = [(x, y) for x in (.80, W-.80) for y in (4.6, 7.9)]
+    for x0, x1, y0, y1 in ((-.02, OX[0], 0, D+.02), (OX[1], W+.02, 0, D+.02), (OX[0], OX[1], 0, OY[0]), (OX[0], OX[1], OY[1], D+.02)):
+        inn = lambda x, y: x0 < x < x1 and y0 < y < y1; cut((x1-x0, y1-y0, .05), ((x0+x1)/2, (y0+y1)/2, SO+.025), [('c', x, y, .0455) for x, y in DL if inn(x, y)]+[('b', x-.052, y-.65, x+.052, y+.65) for x, y in SD if inn(x, y)], 'suede', r)
     r.mould('wal', rect(SO, 0), [(0, .10), (-.030, .10), (-.030, .092), (-.030, .004), (-.034, 0), (-.060, -.006), (-.074, -.006), (-.080, 0)][::-1]+[], closed=True) if 0 else None
     r.mould('wal', rect(SO, 0), [(-.095, 0), (-.095, -.010), (-.088, -.016), (-.070, -.016)]+ogee(-.068, -.016, -.030, -.034, 6)+[(-.026, -.034), (-.026, -.040), (.004, -.040), (.008, -.034), (.008, .060), (.004, .066), (-.016, .066), (-.016, 0)], closed=True)
     r.mould('abrass', rect(SO, 0), [(.0075, -.014), (.0105, -.012), (.0105, -.004), (.0075, -.002)], closed=True)
     CW = .27; cz = 3.53      # cove: shelf above the soffit, pale wall behind, then the upper border
     ex = lambda e: [(OX[0]-e, OY[0]-e), (OX[1]+e, OY[0]-e), (OX[1]+e, OY[1]+e), (OX[0]-e, OY[1]+e)]
-    q = [(*p, SO+.05) for p in ex(CW)]; r.mould('suede', q, [(0, 0), (.0, .25), (.13, .38), (.135, .38)], closed=True)
+    q = [(*p, SO+.05) for p in ex(CW)]; r.mould('suede', q, [(0, 0), (.0, .25)]+[(.13*(1-math.cos(a)), .25+.13*math.sin(a)) for a in [PI/2*i/6 for i in range(1, 7)]], closed=True, inv=True)
     for a, b, rot, s_ in (((OX[0]-.09, (OY[0]+OY[1])/2), OY[1]-OY[0]+.1, 0, 1), ((OX[1]+.09, (OY[0]+OY[1])/2), OY[1]-OY[0]+.1, 0, -1)): wl('cove', 'AREA', (a[0], a[1], SO+.062), 46, size=.02, size2=b, rot=(0, math.radians(180-12*s_), 0))
     for y, s_ in ((OY[0]-.09, 1), (OY[1]+.09, -1)): wl('cove', 'AREA', ((OX[0]+OX[1])/2, y, SO+.062), 30, size=OX[1]-OX[0]+.1, size2=.02, rot=(math.radians(180+12*s_), 0, 0))
     BX, BY = (OX[0]+.34, OX[1]-.34), (OY[0]+.34, OY[1]-.34)      # star field
     for x0, x1, y0, y1 in ((OX[0]-.16, BX[0], OY[0]-.16, OY[1]+.16), (BX[1], OX[1]+.16, OY[0]-.16, OY[1]+.16), (BX[0], BX[1], OY[0]-.16, BY[0]), (BX[0], BX[1], BY[1], OY[1]+.16)): r.b2('suede', (x0, y0, cz), (x1, y1, cz+.05), bevel=0)
     beams = [BY[0]+(BY[1]-BY[0])*t for t in (1/3, 2/3)]; BW = .11
     ys = [BY[0]]+[q for b in beams for q in (b-BW, b+BW)]+[BY[1]]; ZS = cz+.10
-    for b in beams: r.b2('wal', (BX[0]-.02, b-BW, cz-.03), (BX[1]+.02, b+BW, ZS), bevel=.004, grain='x'); [r.b2('abrass', (BX[0], b+s_*.045-.003, cz-.032), (BX[1], b+s_*.045+.003, cz-.029), bevel=0, grain='x') for s_ in (-1, 1)]
+    for b in beams: cut((BX[1]-BX[0]+.04, 2*BW, .13), ((BX[0]+BX[1])/2, b, cz+.035), [('c', x, b, .0455) for x in (2.23, 3.2, 4.2, 5.17)], 'wal', r); [r.b2('abrass', (BX[0], b+s_*.045-.003, cz-.032), (BX[1], b+s_*.045+.003, cz-.029), bevel=0, grain='x') for s_ in (-1, 1)]
     for y0, y1 in zip(ys[::2], ys[1::2]):
         p4 = [(BX[0], y0, cz), (BX[1], y0, cz), (BX[1], y1, cz), (BX[0], y1, cz)]; r.mould('wal', p4, [(-.055, 0), (-.055, -.010), (-.048, -.014), (-.020, -.014)]+ogee(-.018, -.014, .020, .030, 6)+[(.022, .030), (.022, .040)]+ogee(.024, .042, .050, .080, 6)+[(.052, .100)], closed=True); r.mould('abrass', p4, [(.0205, .030), (.0235, .0305), (.0245, .0335), (.0235, .0365), (.0205, .037)], closed=True); r.b2('starcloth', (BX[0], y0, ZS-.005), (BX[1], y1, ZS+.02), bevel=0)
     r.b2('velvet', (-.1, -.1, H-.02), (W+.1, D+.1, H+.05), bevel=0)
     dl = downlight(); cs = ceiling_speaker(); sl = slot_diffuser()
     for x, s_ in ((.44, -1), (W-.44, 1)):
-        for y in (2.45, 3.6, 4.75, 5.9, 7.1, 8.3, 9.5): dl.put((x, y, SO)); wl('house', 'SPOT', (x, y, SO+.03), 95, aim=(x+s_*.16, y, 0), size=.03, angle=64, blend=.7)
+        for y in (2.45, 3.6, 4.75, 5.9, 7.1, 8.3, 9.5): dl.put((x, y, SO)); wl('house', 'SPOT', (x, y, SO-.012), 420, aim=(x+s_*.16, y, 0), size=.03, angle=64, blend=.7)
         for y in (3.0, 6.5, 9.0): cs.put((x-s_*.33, y, SO-.0005))
         for y in (4.6, 7.9): sl.put((x-s_*.36, y, SO-.0005))
-    for x in (2.2, 3.2, 4.2, 5.2): dl.put((x, 10.25, SO)); wl('house', 'SPOT', (x, 10.25, SO+.03), 60, aim=(x, 10.32, 0), size=.03, angle=52, blend=.8)
+    for x in (2.2, 3.2, 4.2, 5.2): dl.put((x, 10.35, SO)); wl('house', 'SPOT', (x, 10.35, SO-.012), 220, aim=(x, 10.32, 0), size=.03, angle=52, blend=.8)
     for b in beams:
-        for x in (2.23, 3.2, 4.2, 5.17): dl.put((x, b, cz-.030)); wl('house', 'SPOT', (x, b, cz), 80, aim=(x, b+.1, 0), size=.03, angle=50, blend=.8)
+        for x in (2.23, 3.2, 4.2, 5.17): dl.put((x, b, cz-.030)); wl('house', 'SPOT', (x, b, cz-.045), 420, aim=(x, b+.1, 0), size=.03, angle=50, blend=.8)
     # ---- front: stepped portal, stage, screen ----
     for i, (y, e, m) in enumerate(((1.02, .0, 'wal'), (.86, .10, 'dbronze'), (.72, .19, 'wal'))):
         y1 = y+.16; z1 = SO-e*.9; r.b2(m, (0, y-.02, 0), (e+.10, y1, z1), bevel=.004); r.b2(m, (W-e-.10, y-.02, 0), (W, y1, z1), bevel=.004); r.b2(m, (e+.10, y-.02, z1-.10), (W-e-.10, y1, z1+.02), bevel=.004, grain='x')
         pth = [(e+.10, y1, .2), (e+.10, y1, z1-.10), (W-e-.10, y1, z1-.10), (W-e-.10, y1, .2)]; r.mould('abrass', pth, [(0, 0), (0, .004), (.004, .005), (.008, .004), (.008, 0)], n=(0, 1, 0), flip=True)
         if i < 2: [r.b2('ledcove', (x-.003, y-.035, .25), (x+.003, y-.028, z1-.12), bevel=0) for x in (e+.085, W-e-.085)]; [wl('cove', 'AREA', (x, y-.03, 1.6), 9, size=.014, size2=2.5, rot=(PI/2, 0, 0) if 0 else (-PI/2, 0, 0)) for x in (e+.09, W-e-.09)]; wl('cove', 'AREA', (W/2, y-.03, z1-.09), 16, size=W-.5, size2=.014, rot=(-PI/2, 0, 0))
     r.b2('velvet', (0, .02, 0), (W, .08, H), bevel=0)      # pleated black cloth behind everything
-    for i in range(74): x = .25+i*(W-.5)/73; v.cyl('velvet', .047, 2.72, (x, .115, .22), n=7, bevel=0)
+    for i in range(74): x = .25+i*(W-.5)/73; reed(v, 'velvet', (x, .08, .2), (x, .08, 2.9), (0, 1, 0), .047, .055, 4, .7)
     r.b2('lacquer', (0, .05, .0), (W, 1.24, .20), bevel=.006, seg=2, grain='x'); r.b2('wal', (0, 1.235, .0), (W, 1.27, .165), bevel=.003, grain='x'); r.b2('abrass', (0, 1.236, .168), (W, 1.266, .176), bevel=.001, grain='x'); r.b2('ledfloor', (.1, 1.272, .004), (W-.1, 1.276, .010), bevel=0); wl('floor', 'AREA', (W/2, 1.285, .030), 9, size=W-.2, size2=.016, rot=(math.radians(35), 0, 0))
     sx0, sx1, sz0, sz1 = 1.37, 6.03, .915, 2.865; sy = .50; sc = TP('screen', 'none'); sc.quad('film', [(sx1, sy, sz0), (sx0, sy, sz0), (sx0, sy, sz1), (sx1, sy, sz1)]); sc.put()
     r.mould('velvet', [(sx1, sy-.01, sz0), (sx0, sy-.01, sz0), (sx0, sy-.01, sz1), (sx1, sy-.01, sz1)], [(0, .012), (-.055, .040), (-.085, .040), (-.085, -.06)], n=(0, 1, 0), closed=True); r.mould('abrass', [(sx1, sy-.01, sz0), (sx0, sy-.01, sz0), (sx0, sy-.01, sz1), (sx1, sy-.01, sz1)], [(-.082, .038), (-.082, .043), (-.088, .043), (-.088, .030)], n=(0, 1, 0), closed=True)
     r.b2('velvet', (sx0-.05, sy-.05, sz0-.05), (sx1+.05, sy-.012, sz1+.05), bevel=0); wl('cove', 'AREA', (W/2, sy-.06, sz1+.06), 12, size=4.6, size2=.02, rot=(math.radians(-60), 0, 0)); [wl('cove', 'AREA', (x, sy-.07, 1.9), 6, size=.02, size2=1.9, rot=(-PI/2, 0, 0)).__setattr__('rotation_euler', (V((s_, -.7, 0))).to_track_quat('-Z', 'Z').to_euler()) for x, s_ in ((sx0-.07, -1), (sx1+.07, 1))]
     st = statement_speaker(); [st.put((x, .66, .2), rz=PI+a) for x, a in ((.74, .16), (W-.74, -.16))]; [solid(x-.5, .3, x+.5, 1.2) for x in (.74, W-.74)]
+    r.b2('ledcove', (1.45, .875, .872), (W-1.45, .880, .876), bevel=0); wl('cove', 'AREA', (W/2, .885, .868), 13, size=4.4, size2=.02, rot=(math.radians(-22), 0, 0))
     sb = sub_array(); sb.put((W/2, .62, .2), rz=PI)
-    for x in (.74, W-.74): wl('sconce', 'SPOT', (x, 1.75, SO+.02), 42, aim=(x, .55, .95), size=.03, angle=38, blend=.8); dl.put((x, 1.55, SO))
+    for x in (.74, W-.74): wl('sconce', 'SPOT', (x, 1.55, SO-.012), 130, aim=(x, .55, .95), size=.03, angle=42, blend=.8); dl.put((x, 1.55, SO)); wl('house', 'SPOT', (x, 1.55, SO-.014), 260, aim=(x, .75, .8), size=.03, angle=56, blend=.8)
+    for x in (1.75, 3.05, 4.35, 5.65): dl.put((x, 1.46, SO)); wl('house', 'SPOT', (x, 1.46, SO-.012), 260, aim=(x, .95, .2), size=.03, angle=62, blend=.8)
     # ---- seats ----
     tags = iter(('A4', 'A3', 'A2', 'A1', 'B4', 'B3', 'B2', 'B1'))
     for row, (y, z) in enumerate(((4.05, 0), (6.95, F1))):
         for i in range(4):
             x = (i-1.5)*.985; t = next(tags); s_ = recliner('seat'+t, t); s_.put((W/2+x, y-.035*x*x, z+.001), rz=-math.atan(x/9)); wl('floor', 'AREA', (W/2+x, y-.035*x*x, z+.056), 1.6, size=.70, size2=.66)
     solid(1.72, 3.38, 5.68, 4.72); solid(1.72, 6.28, 5.68, 7.62); pl = pillow(); pl.put((W/2-1.47, 3.90, .66), rot=(math.radians(68), .12, .18), scale=.92); pl.put((W/2+.49, 6.90, F1+.66), rot=(math.radians(68), -.1, -.1), scale=.92)
+    th_ = throw(); th_.put((W/2-1.5*.985, 4.05-.035*(1.5*.985)**2, .001), rz=-math.atan(-1.5*.985/9))
     rem = remote(); rem.put((W/2+.49+.0, 3.83, .505), rz=.35); pc = popcorn(); pc.put((W/2-.49, 3.86, .500)); gl = TP('glasses'); tumbler(gl, W/2+.985-.49+.0, 3.66, .60, .022); gl.put()
     # ---- bar ----
     bx0, bx1 = 1.6, 5.8; by = R2+.06; bz = F2+1.06; r.b2('wal', (bx0+.05, by+.03, F2), (bx1-.05, by+.16, bz-.05), bevel=.003); r.b2('blacktop', (bx0, by-.03, bz-.045), (bx1, by+.47, bz), bevel=.008, seg=3, grain='x'); r.b2('abrass', (bx0+.004, by-.026, bz-.053), (bx1-.004, by+.466, bz-.045), bevel=.001, grain='x')
-    for i in range(int((bx1-bx0-.14)/.046)): x = bx0+.07+i*.046; v.cyl('wal', .0195, bz-F2-.20, (x+.023, by+.030, F2+.14), n=10, bevel=.004)
+    for i in range(int((bx1-bx0-.14)/.046)): x = bx0+.07+i*.046; reed(v, 'wal', (x+.023, by+.030, F2+.128), (x+.023, by+.030, bz-.06), (0, -1, 0), .0215, .0215, 6, .16)
     r.mould('wal', [(bx0+.05, by+.03, F2), (bx1-.05, by+.03, F2)], [(0, 0), (.022, 0), (.022, .11), (.014, .12), (0, .128)], flip=True); r.b2('ledshelf', (bx0+.06, by+.012, bz-.058), (bx1-.06, by+.018, bz-.053), bevel=0); wl('sconce', 'AREA', (W/2, by+.008, bz-.060), 12, size=bx1-bx0-.2, size2=.012, rot=(math.radians(8), 0, 0)); wl('sconce', 'AREA', (W/2, by+.30, bz-.060), 9, size=bx1-bx0-.2, size2=.012)
     for x in (bx0+.12, W/2, bx1-.12): r.b2('wal', (x-.03, by+.15, bz-.30), (x+.03, by+.42, bz-.053), bevel=.006, seg=2, taper=.6)
     r.tube('abrass', [(bx0+.10, by+.26, F2+.22), (bx1-.10, by+.26, F2+.22)], .018, 12); [r.tube('abrass', [(x, by+.15, F2+.22), (x, by+.26, F2+.22)], .012, 8) for x in (bx0+.3, W/2, bx1-.3)]
@@ -173,6 +178,7 @@ def build():
     rframe('abrass', N0, N1, NZ0, NZ1, [(0, 0), (-.003, .006), (-.014, .008), (-.018, 0)], .012); rframe('wal', N0, N1, NZ0, NZ1, [(-.018, 0), (-.018, .020), (-.026, .026), (-.060, .022), (-.070, .010), (-.070, 0)], .012)
     for k_, z in enumerate((NZ0+.34, NZ0+.64)): r.b2('abrass', (N0, D+.02, z-.010), (N1, D+dn-.01, z), bevel=.002, grain='x'); r.b2('ledshelf', (N0+.02, D+dn-.03, z-.016), (N1-.02, D+dn-.022, z-.010), bevel=0); wl('sconce', 'AREA', (W/2, D+dn-.05, z-.014), 7, size=N1-N0-.1, size2=.012, rot=(math.radians(-25), 0, 0))
     wl('sconce', 'AREA', (W/2, D+dn-.05, NZ1-.01), 8, size=N1-N0-.1, size2=.012, rot=(math.radians(-25), 0, 0)); r.b2('ledshelf', (N0+.02, D+dn-.03, NZ1-.006), (N1-.02, D+dn-.022, NZ1-.001), bevel=0)
+    wl('sconce', 'AREA', (W/2, D+.035, NZ1-.012), 7, size=N1-N0-.1, size2=.012, rot=(math.radians(28), 0, 0))
     bt = TP('bottles'); x = N0+.12
     for k_, z in enumerate((NZ0, NZ0+.34, NZ0+.64)):
         x = N0+.12
@@ -195,7 +201,7 @@ def build():
     # rear trim and posters with picture light
     for x0, x1 in ((.17, N0-.12), (N1+.12, W-.17)): rrun('wal', x0, x1, F2, BASE, .012); rrun('wal', x0, x1, F2+1.02, RAIL, .012); rframe('wal', x0+.06, x1-.06, F2+.26, F2+.96, [(0, 0), (0, .016), (.004, .020), (.018, .020)]+ogee(.020, .019, .036, .004, 5)+[(.038, 0)], .012)
     for c0, c1 in ((.17, N0-.12), (N1+.12, W-.17)):
-        c = (c0+c1)/2; [r.hides('pads', 'padhide', (c+s_*.40, D-.018, F2+.61), (PI/2, 0, 0), ((c1-c0)/2/.64, .60/.575, .8), part=int(s_ > 0)) for s_ in (-1, 1)]; z0, z1 = F2+1.13, TOP-.06; hh = z1-z0-.08; ww = hh*2/3; k_ = 0 if c < 3 else 1
+        c = (c0+c1)/2; [r.hides('pads', 'padhide', (c+s_*.40, D-.0135, F2+.61), (PI/2, 0, 0), ((c1-c0)/2/.64, .60/.575, .8), part=int(s_ > 0)) for s_ in (-1, 1)]; z0, z1 = F2+1.13, TOP-.06; hh = z1-z0-.08; ww = hh*2/3; k_ = 0 if c < 3 else 1
         rb('dbronze', c-ww/2-.045, c+ww/2+.045, .012, .050, z0, z1, bevel=.005, seg=2); r.mould('abrass', [(c-ww/2, D-.050, z0+.04), (c+ww/2, D-.050, z0+.04), (c+ww/2, D-.050, z1-.04), (c-ww/2, D-.050, z1-.04)], [(0, 0), (0, .004), (-.006, .007), (-.012, .004), (-.012, 0)], n=n_, closed=True); r.quad('poster', [(c-ww/2, D-.0515, z0+.04), (c+ww/2, D-.0515, z0+.04), (c+ww/2, D-.0515, z1-.04), (c-ww/2, D-.0515, z1-.04)], [(k_/3, 0), ((k_+1)/3, 0), ((k_+1)/3, 1), (k_/3, 1)]); wl('sconce', 'AREA', (c, D-.07, (z0+z1)/2), 3.0, size=ww, size2=hh, rot=(-PI/2, 0, 0))
     rrun('wal', 0, W, TOP, ARCHI, .012) if 0 else [rrun('wal', a, b, TOP, ARCHI, .012) for a, b in ((0, 3.17), (4.23, W))]; rrun('wal', 0, W, SO-.097, [(a*.95, b*.73) for a, b in CROWN], .012)
     # ---- entry: padded leather doors with brass studs (west) ----
@@ -204,7 +210,7 @@ def build():
         q = [w.p(DO[0], 0, F2), w.p(DO[0], 0, DH), w.p(DO[1], 0, DH), w.p(DO[1], 0, F2)]; cas = [(-.100, 0), (-.100, .034), (-.092, .040), (-.070, .040)]+ogee(-.068, .039, -.030, .026, 6)+[(-.028, .030), (-.012, .030), (-.006, .024), (0, .018), (0, -.02)]; r.mould('wal', q if w.s else q[::-1], [(a, b) for a, b in cas], n=w.n, flip=False) if 1 else None
         r.mould('abrass', q if w.s else q[::-1], [(-.030, .0255), (-.030, .0315), (-.027, .0315), (-.027, .0255)], n=w.n)
     L.b(r, 'hidedk', DO[0], DO[1], -.03, .004, F2+.005, DH, bevel=.004)
-    for j in range(3): z0 = F2+.07+j*(zh-.10)/3; z1 = z0+(zh-.10)/3-.03; [r.hides('pads', 'padhide', (.010, (y0+y1)/2, (z0+z1)/2), LW, ((y1-y0)/.575, (z1-z0)/.575, .9), part=(j+k_) % 2) for k_, (y0, y1) in enumerate(((DO[0]+.05, c-.012), (c+.012, DO[1]-.05)))]; [v.lathe('abrass', [(.0065, 0), (.0055, .003), (.003, .005), (0, .0056)], (.005, y, z), (0, PI/2, 0), 8, cap=False) for y0, y1 in ((DO[0]+.035, c-.004), (c+.004, DO[1]-.035)) for i in range(15) for y, z in ((y0+(y1-y0)*i/14, z1+.014), )]
+    for j in range(3): z0 = F2+.07+j*(zh-.10)/3; z1 = z0+(zh-.10)/3-.03; [r.hides('pads', 'padhide', (.0055, (y0+y1)/2, (z0+z1)/2), LW, ((y1-y0)/.575, (z1-z0)/.575, .9), part=(j+k_) % 2) for k_, (y0, y1) in enumerate(((DO[0]+.05, c-.012), (c+.012, DO[1]-.05)))]; [v.lathe('abrass', [(.0065, 0), (.0055, .003), (.003, .005), (0, .0056)], (.005, y, z), (0, PI/2, 0), 8, cap=False) for y0, y1 in ((DO[0]+.035, c-.004), (c+.004, DO[1]-.035)) for i in range(15) for y, z in ((y0+(y1-y0)*i/14, z1+.014), )]
     r.b2('wal', (.004, c-.003, F2+.01), (.010, c+.003, DH), bevel=0)
     for s_ in (-1, 1): r.tube('abrass', [(.085, c+s_*.055, F2+.80), (.085, c+s_*.055, F2+1.30)], .013, 12); [(r.tube('abrass', [(.03, c+s_*.055, z), (.085, c+s_*.055, z)], .008, 8), r.cyl('abrass', .019, .005, (.028, c+s_*.055, z), (0, PI/2, 0), 18)) for z in (F2+.86, F2+1.24)]
     # ---- fittings on the side walls ----
@@ -216,6 +222,7 @@ def build():
     L.b(r, 'lacquer', DO[1]+.045, DO[1]+.045+.001, 0, .001, F2+1.2, F2+1.2001, bevel=0) if 0 else None
     kp = TP('keypad'); slab(kp, 'abrass', .080, .120, .004, .006, (0, 0, 0), (PI/2, 0, 0), ch=.001); [kp.b2('lacquer', (-.030, -.0085, .030-i*.021), (.030, -.005, .047-i*.021), bevel=.002) for i in range(5)]; [kp.b2('ledshelf', (.020, -.0088, .037-i*.021), (.024, -.0084, .040-i*.021), bevel=0) for i in range(5)]; kp.put((.075, 10.62, F2+1.25), rz=PI/2) if 0 else kp.put((W-.155, 10.70, F2+1.16), rz=-PI/2)
     r.put(); v.put(); rack_room()
+    for n_ in ('statement', 'subs', 'sconce', 'steplight', 'barset', 'popcorn', 'rack1', 'rack2', 'rack3', 'stool', 'extinguisher', 'thermostat'): orient(Prop.all[n_])
     for s_ in ((-2, -1, .22, D+1), (W-.22, -1, W+.3, DO[0]+.05), (W-.22, DO[1]-.05, W+.3, D+1), (-1, -1, W+1, 1.45), (-1, D-.2, W, D+2)): solid(*s_)
     SOLID[:] = [s_ for s_ in SOLID if s_[2]-s_[0] > .05]
 def rack_room():
@@ -231,13 +238,13 @@ def rack_room():
     r.b2('gearblk', (X0, Y0, F2), (X1, Y0+.012, F2+.10), bevel=.002)
     # racks, fronts facing the door
     I1 = [('ups', 3), ('power', 1), ('vent', 1), ('amp', 3), ('blank', 1), ('amp', 3, 1), ('vent', 1), ('amp', 3), ('blank', 1), ('amp', 3, 1), ('vent', 1), ('amp', 2), ('vent', 1), ('proc', 3), ('blank', 1), ('matrix', 1), ('player', 2), ('vent', 1), ('fan', 2)]
-    I2 = [('ups', 3), ('power', 1), ('drawer', 3), ('blank', 1), ('server', 3), ('vent', 1), ('server', 2), ('blank', 1), ('player', 2), ('vent', 1), ('proc', 3), ('blank', 1), ('switch', 1), ('patch', 1), ('blank', 1), ('switch', 1), ('patch', 1), ('vent', 1), ('matrix', 1), ('fan', 2)]
-    I3 = [('blank', 2), ('power', 1), ('dimmer', 4), ('vent', 1), ('dimmer', 4), ('vent', 1), ('dimmer', 4), ('blank', 1), ('power', 1), ('amp', 2), ('vent', 1), ('amp', 2, 1), ('blank', 1), ('matrix', 1), ('proc', 2), ('vent', 1), ('fan', 2)]
+    I2 = [('ups', 3), ('power', 1), ('drawer', 3), ('blank', 1), ('server', 3), ('vent', 1), ('server', 2), ('blank', 1), ('player', 2), ('vent', 1), ('proc', 3), ('blank', 1), ('switch', 1), ('patch', 1), ('blank', 1), ('switch', 1), ('patch', 1), ('vent', 1), ('matrix', 1), ('shelf', 1), ('fan', 2)]
+    I3 = [('blank', 2), ('power', 1), ('dimmer', 4), ('vent', 1), ('dimmer', 4), ('vent', 1), ('dimmer', 4), ('blank', 1), ('power', 1), ('amp', 2), ('vent', 1), ('amp', 2, 1), ('blank', 1), ('matrix', 1), ('proc', 2), ('vent', 1), ('amp', 2), ('blank', 1), ('fan', 2)]
     xf = X1-.72; ry = [Y0+.62+i*.66 for i in range(3)]
     for i, it in enumerate((I3, I1, I2)):
-        k_ = rack(f'rack{i+1}', it, 40 if 0 else 41); k_.bake = 'rvertex'; k_.put((xf, ry[i], F2+.001), rz=-PI/2); wl('glow', 'AREA', (xf-.03, ry[i]-.276, F2+1.0), 1.3, size=.01, size2=1.7, rot=(PI/2, 0, 0)).rotation_euler = V((-.2, 1, 0)).to_track_quat('-Z', 'Z').to_euler(); wl('glow', 'AREA', (xf-.03, ry[i]+.276, F2+1.0), 1.3, size=.01, size2=1.7).rotation_euler = V((-.2, -1, 0)).to_track_quat('-Z', 'Z').to_euler()
-    solid(xf-.12, Y0, X1+1, Y1); r.b2('gearblk', (xf+.0, Y0+.02, F2), (xf+.02, ry[0]-.335, F2+2.05), bevel=.002); r.b2('gearblk', (xf, ry[2]+.335, F2), (xf+.02, Y1-.02, F2+2.05), bevel=.002)
-    top = F2+.001+41*U+.16; T_ = 3.42
+        k_ = rack(f'rack{i+1}', it, 36); k_.bake = 'rvertex'; k_.put((xf, ry[i], F2+.001), rz=-PI/2); wl('glow', 'AREA', (xf-.03, ry[i]-.276, F2+1.0), 1.3, size=.01, size2=1.7, rot=(PI/2, 0, 0)).rotation_euler = V((-.2, 1, 0)).to_track_quat('-Z', 'Z').to_euler(); wl('glow', 'AREA', (xf-.03, ry[i]+.276, F2+1.0), 1.3, size=.01, size2=1.7).rotation_euler = V((-.2, -1, 0)).to_track_quat('-Z', 'Z').to_euler()
+    solid(xf-.12, Y0, X1+1, Y1); r.b2('gearblk', (xf+.0, Y0+.02, F2), (xf+.02, ry[0]-.335, F2+.1+36*U), bevel=.002); r.b2('gearblk', (xf, ry[2]+.335, F2), (xf+.02, Y1-.02, F2+.1+36*U), bevel=.002)
+    top = F2+.001+36*U+.16; T_ = 3.42
     # cable tray with dressed looms dropping into the racks
     ty = (Y0+.05, Y1-.05); tx = xf+.18; zt = top+.20
     for s in (-.10, .10): r.b2('galvz', (tx+s-.003, ty[0], zt), (tx+s+.003, ty[1], zt+.05), bevel=0, grain='y')
@@ -284,7 +291,7 @@ def rack_room():
     for i, (x, t) in enumerate(((s0+.16, 'STUDS + WOOL'), (s0+.43, 'BOARD'), (s0+.57, 'VINYL'), (s0+.72, 'BOARD'), (s0+.86, 'FOAM'), (s0+1.04, 'LINEN'))): v.b2('abrass', (x-.052 if len(t) < 7 else x-.10, yb-.0225, z1+.014), (x+.052 if len(t) < 7 else x+.10, yb-.020, z1+.036), bevel=.001); text(v, 'catblk', t, .0125, (x, yb-.0228, z1+.025), (PI/2, 0, 0), .0004)
     wl('rack', 'AREA', ((s0+s1)/2, yb-.16, z1+.30), 5, size=1.1, size2=.03, aim=((s0+s1)/2, yb+.05, z0+.5))
     fx = s1+.0; 
-    dw = .62; dh = dw*1000/1400; cx = X0+.008; cy = Y1-.48; cz = F2+1.45; fr = TP('planframe', 'rvertex'); fr.quad('drawing', [(-dw/2, -.004, -dh/2), (dw/2, -.004, -dh/2), (dw/2, -.004, dh/2), (-dw/2, -.004, dh/2)]); fr.mould('abrass', [(-dw/2, 0, -dh/2), (dw/2, 0, -dh/2), (dw/2, 0, dh/2), (-dw/2, 0, dh/2)], [(.004, 0), (.004, .012), (-.004, .016), (-.016, .014), (-.018, 0)], n=(0, -1, 0), closed=True); fr.put((cx+.004, cy, cz), rz=PI/2)
+    dw = .62; dh = dw*1000/1400; cx = X0+.008; cy = Y1-.48; cz = F2+1.45; fr = TP('planframe', 'rvertex'); [fr.quad('drawing', [(-dw/2+dw*(i+a)/8, -.004, -dh/2+dh*(j+b)/6) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))], [((i+a)/8, (j+b)/6) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))]) for i in range(8) for j in range(6)]; fr.mould('abrass', [(-dw/2, 0, -dh/2), (dw/2, 0, -dh/2), (dw/2, 0, dh/2), (-dw/2, 0, dh/2)], [(.004, 0), (.004, .012), (-.004, .016), (-.016, .014), (-.018, 0)], n=(0, -1, 0), closed=True); fr.put((cx+.004, cy, cz), rz=PI/2)
     th = TP('thermostat', 'rvertex'); th.lathe('alu', [(.044, 0), (.044, .016), (.040, .020)], rot=(PI/2, 0, 0), n=36, cap=False); th.lathe('lacquer', [(.040, .0195), (0, .0195)], rot=(PI/2, 0, 0), n=30, cap=False); cellq(th, 5, -.056, .056, -.014, .014, -.0200); th.put((X0+.001, DO[0]-.30, F2+1.42), rz=PI/2)
     # work lights
     for y in (Y0+.95, Y1-.85): r.b2('gearblk', (X0+.35, y-.035, 3.08), (X0+1.65, y+.035, 3.12), bevel=.004); r.b2('ledwork', (X0+.37, y-.028, 3.074), (X0+1.63, y+.028, 3.081), bevel=0); [v.tube('galvz', [(x, y, 3.12), (x, y, H)], .0015, 4) for x in (X0+.5, X0+1.5)]; wl('rack', 'AREA', (X0+1.0, y, 3.07), 46, size=1.25, size2=.05)

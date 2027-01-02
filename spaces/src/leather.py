@@ -118,7 +118,7 @@ def maps(name):
     c = np.ones((N, N))*.86+.030*noise(2.4, seed=1)+.012*noise(.8, 30, seed=2); c += .34*np.clip(cv, 0, 1)+.30*np.clip(cv, -1, 0); c *= .42+.58*np.clip(ao, 0, 1)**.9; rgb = np.stack([c*1.0, c*(.985+.03*np.clip(cv, 0, 1)), c*(.97+.05*np.clip(cv, 0, 1))], -1)
     if name == 'pillow': rgb = np.stack([np.ones((N, N))*.9*(.5+.5*ao)]*3, -1)
     hx = lambda h: np.array([int(h[i:i+2], 16) for i in (0, 2, 4)])/255; toL = lambda a: np.where(a <= .04045, a/12.92, ((a+.055)/1.055)**2.4); toS = lambda a: np.where(a <= .0031308, a*12.92, 1.055*np.clip(a, 0, None)**(1/2.4)-.055)
-    base, thread = dict(recliner=('8a4a26', 'd2b084'), stool=('8a4a26', 'd2b084'), pads=('51392c', 'a98c66'), pillow=('ffffff', 'ffffff'))[name]; w = np.clip(st*1.3, 0, 1)[..., None]
+    base, thread = dict(recliner=('5d3e2b', 'cdb08a'), stool=('5d3e2b', 'cdb08a'), pads=('493a32', 'a98c66'), pillow=('ffffff', 'ffffff'))[name]; w = np.clip(st*1.3, 0, 1)[..., None]
     rgb = toS(np.clip(rgb*toL(hx(base))*1.12*(1-w)+w*toL(hx(thread))*np.clip(.45+.55*ao, 0, 1)[..., None], 0, 1)); Image.fromarray((np.clip(rgb, 0, 1)*255+.5).astype('uint8')[::-1]).save(f'{HERE}/../tex/th_{name}.webp', quality=88, method=6)
     n2 = np.clip(nm, 0, 1); Image.fromarray((np.stack([n2[..., 0], n2[..., 1], n2[..., 2]], -1)*255+.5).astype('uint8')[::-1]).save(f'{HERE}/../tex/th_{name}_n.webp', quality=92, method=6)
 if __name__ == '__main__': dict(sim=sim, bake=bake, maps=maps)[sys.argv[1]](*sys.argv[2:])

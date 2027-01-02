@@ -13,7 +13,7 @@ F = lambda s, w='Medium': ImageFont.truetype(f'/usr/share/fonts/opentype/inter/I
 FF = lambda s, f: ImageFont.truetype(FD+f+'.ttf', s)
 def walnut():      # quarter-sawn walnut: tight straight grain, open pores, slow figure
     big = noise(3.2, 1, 11, seed=1); w2 = noise(2.2, 1, 14, seed=2); u = X*17+big*.55+w2*.10; ph = u % 1; late = sm(ph, .1, .9)*(1-sm(ph, .94, 1)); fine = noise(.9, 1, 60, lo=16, seed=3); fib = noise(.4, 1, 110, lo=90, seed=4); pore = sm(noise(.35, 1, 30, lo=70, seed=5), 1.5-.5*late, 2.5-.5*late); fig = noise(1.8, 2.2, .7, lo=2, hi=24, seed=6)
-    t = .60-.26*late+.08*fine+.12*noise(2.6, 1, 5, seed=7)+.055*fig; c = ramp(t, ['24130b', '3d2415', '57351f', '70482b', '8a5d3a'])*(1-.05*np.clip(fib, -2, 2)[..., None])*(1-.42*pore[..., None]); sv('walnut', c, 90); nrm('walnut', fib*.10+fine*.12-pore*1.3-late*.15, .5); r = np.clip(.34+.04*noise(2, seed=8)+.22*pore+.03*fib, 0, 1); sv('walnut_r', np.dstack([r*0+1, r, r*0]))
+    t = .60-.26*late+.08*fine+.07*noise(2.6, 1, 5, seed=7)+.026*fig; c = ramp(t, ['281b13', '43301f', '5d4431', '775a42', '917054'])*(1-.05*np.clip(fib, -2, 2)[..., None])*(1-.42*pore[..., None]); sv('walnut', c, 90); nrm('walnut', fib*.10+fine*.12-pore*1.3-late*.15, .5); r = np.clip(.34+.04*noise(2, seed=8)+.22*pore+.03*fib, 0, 1); sv('walnut_r', np.dstack([r*0+1, r, r*0]))
 def linen():       # slubby horizontal wall linen over a fine dark warp, with a metallic thread here and there
     K = 128; v = Y*K; iv = np.floor(v).astype(int); fv = v-iv-.5; R = np.random.default_rng(10); th = np.clip(.42+.16*noise(1.6, 14, 1, lo=2, seed=11)/2+(R.random(K)[iv]-.5)*.22, .18, .62); wft = np.sqrt(np.clip(1-(fv/th)**2, 0, 1)); u = X*K*1.0; iu = np.floor(u).astype(int); up = (iu+iv) % 2 == 0; fu = u-iu-.5; wrp = np.sqrt(np.clip(1-(fu/.34)**2, 0, 1)); h = np.where(up, np.maximum(wft, wrp*.55), np.maximum(wft*.72, wrp*.95))
     tone = R.random(K)[iv]; streak = noise(1.2, 24, 1, lo=4, seed=12); g = .50+.18*(tone-.5)+.055*streak+.26*(h-.6)+.03*noise(2.4, seed=13); metal = (R.random(K) > .93)[iv]*wft; c = np.dstack([g*1.0, g*.965, g*.915]); c = c*(1-.55*metal[..., None])+hx('b08a58')*.95*.55*metal[..., None]; sv('linen', c, 84); nrm('linen', h+.06*noise(.6, 6, 1, lo=80, seed=14), 2.6, 86)
@@ -32,7 +32,7 @@ def rubber():
     R = np.random.default_rng(30); im = Image.new('RGB', (N, N), '#26282b'); d = ImageDraw.Draw(im)
     for _ in range(2600): x, y = R.random(2)*N; r = R.random()*3.4+1; c = ['#3c4046', '#4d535b', '#5c6b80', '#1b1c1e', '#6d7177'][R.integers(5)]; d.polygon([(x+r*np.cos(a)*R.uniform(.5, 1.3), y+r*np.sin(a)*R.uniform(.5, 1.3)) for a in np.linspace(0, 6, 6)], fill=c)
     sv('rubber', np.asarray(im, 'f4')/255*(1+.05*noise(1, lo=40, seed=31))[..., None])
-def wool(): a = noise(1.2, 9, 1, lo=5, seed=40); b = noise(.8, 14, 2, lo=40, seed=41); g = .6+.10*a+.09*b; sv('wool', np.dstack([g*.86, g*.80, g*.56]), 80); nrm('wool', a*.8+b*.7, 1.2, 80)
+def wool(): a = noise(1.2, 9, 1, lo=5, seed=40); b = noise(.8, 14, 2, lo=40, seed=41); g = .6+.10*a+.09*b; sv('wool', np.dstack([g*.86, g*.76, g*.56]), 80); nrm('wool', a*.8+b*.7, 1.2, 80)
 def foil():
     u = np.abs((X*40) % 1-.5); v = np.abs((Y*40) % 1-.5); g = sm(u, .44, .5)+sm(v, .44, .5); cr = noise(1.5, lo=4, hi=120, seed=50); h = np.abs(cr)*.8+g*.5; sv('foil', np.dstack([.80+.03*cr]*3), 80); nrm('foil', h, 1.5, 84)
 def suede(): a = noise(2.0, 1, 1.4, seed=55); f = noise(.6, lo=100, seed=56); g = .88+.035*a+.03*f; sv('suede', np.dstack([g, g, g]), 80)
