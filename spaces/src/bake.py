@@ -64,18 +64,21 @@ def acc(a, typ, ct, norm=False, tgt=34962):
 tot = 0
 for kind, o in obs.items():
     me = o.data; me.calc_loop_triangles(); nl = len(me.loops); g = lambda c, p, n, t='f4': (lambda a: (c.foreach_get(p, a), a.reshape(-1, n))[1])(np.zeros(len(c)*n, t))
-    co = g(me.vertices, 'co', 3); vi = g(me.loops, 'vertex_index', 1, 'i4')[:, 0]; no = g(me.corner_normals, 'vector', 3); u0 = g(me.uv_layers['UV0'].data, 'uv', 2)/16+.5; assert u0.min() >= 0 and u0.max() <= 1, (u0.min(), u0.max()); tri = g(me.loop_triangles, 'loops', 3, 'i4'); tm = g(me.loop_triangles, 'material_index', 1, 'i4')[:, 0]; L = []
+    co = g(me.vertices, 'co', 3); vi = g(me.loops, 'vertex_index', 1, 'i4')[:, 0]; no = g(me.corner_normals, 'vector', 3); u0 = g(me.uv_layers['UV0'].data, 'uv', 2); nlp = g(me.polygons, 'loop_total', 1, 'i4')[:, 0]; st = np.concatenate([[0], np.cumsum(nlp)[:-1]]); u0 -= np.repeat(4*np.round(np.add.reduceat(u0, st)/nlp[:, None]/4), nlp, 0); big = np.maximum.reduceat(np.abs(u0).max(1), st); u0 /= np.repeat(np.maximum(1, big/7.9), nlp)[:, None]; u0 = u0/16+.5; assert u0.min() >= 0 and u0.max() <= 1, (u0.min(), u0.max()); tri = g(me.loop_triangles, 'loops', 3, 'i4'); tm = g(me.loop_triangles, 'material_index', 1, 'i4')[:, 0]; L = []
     lm = g(me.uv_layers['LM'].data, 'uv', 2) if kind == 'atlas' else None
     if kind == 'vertex':
         key = np.concatenate([vi[:, None], np.round(no*6).astype('i4')], 1); _, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.ravel(); cnt = np.bincount(inv)
         for q in G: v = np.load(f'{W}/vertex_{q}.npy'); v = np.stack([(np.bincount(inv, v[:, c])/cnt)[inv] for c in range(3)], 1); L.append(np.sqrt(np.clip(v/rng[q], 0, 1)))
+    nm = [q.name for q in me.materials]; tm = np.array([nm.index(q) for q in nm])[tm]      # one draw per material name
     for mi in np.unique(tm):
         mn = me.materials[mi].name; t = tri[tm == mi]; lp = t.ravel(); cols = [co[vi[lp]], no[lp], u0[lp]]+([lm[lp]] if lm is not None else [])+[x[lp] for x in L]
-        row = np.concatenate([np.round(c*s).astype('i4') for c, s in zip(cols, [2e4, 120, 6e4]+([6e4] if lm is not None else [])+[255]*len(L))], 1); _, first, inv = np.unique(row, axis=0, return_index=True, return_inverse=True); s = lp[first]; inv = inv.ravel().astype('u4')
+        d = k.MATS[mn]; cols[1] = cols[1]/np.maximum(1e-6, np.linalg.norm(cols[1], axis=1, keepdims=True))
+        if not any(q in d for q in ('map', 'n', 'rm', 'day')): u0 = u0.copy(); u0[lp] = .5; cols[2] = u0[lp]      # plain colours need no texture coordinates
+        row = np.concatenate([np.round(c*s).astype('i4') for c, s in zip(cols, [2e4, 24, 6e4]+([6e4] if lm is not None else [])+[63]*len(L))], 1); _, first, inv = np.unique(row, axis=0, return_index=True, return_inverse=True); s = lp[first]; inv = inv.ravel().astype('u4')
         P = co[vi[s]]; yup = lambda a: np.stack([a[:, 0], a[:, 2], -a[:, 1]], 1).astype('f4'); fl = lambda a: np.stack([a[:, 0], 1-a[:, 1]], 1).astype('f4')
         at = dict(POSITION=acc(yup(P), 'VEC3', 5126), NORMAL=acc(yup(no[s]), 'VEC3', 5126), TEXCOORD_0=acc(fl(u0[s]), 'VEC2', 5126))
         if lm is not None: at['TEXCOORD_1'] = acc(fl(lm[s]), 'VEC2', 5126)
-        for i, x in enumerate(L): at[f'_L{i}'] = acc(np.concatenate([(x[s]*255+.5).astype('u1'), np.full((len(s), 1), 255, 'u1')], 1), 'VEC4', 5121, True)
+        for i, x in enumerate(L): at[f'_L{i}'] = acc(np.concatenate([(np.round(x[s]*63)*255/63+.5).astype('u1'), np.full((len(s), 1), 255, 'u1')], 1), 'VEC4', 5121, True)
         if mn not in mats: mats[mn] = len(J['materials']); J['materials'].append(dict(name=mn))
         J['meshes'].append(dict(name=f'{kind}:{mn}', primitives=[dict(attributes=at, indices=acc(inv, 'SCALAR', 5125, tgt=34963), material=mats[mn])])); J['nodes'].append(dict(name=f'{kind}:{mn}', mesh=len(J['meshes'])-1)); J['scenes'][0]['nodes'].append(len(J['nodes'])-1); tot += len(t)
 b = b''.join(chunks); J['buffers'] = [dict(byteLength=len(b))]; j = json.dumps(J).encode(); j += b' '*(-len(j) % 4)

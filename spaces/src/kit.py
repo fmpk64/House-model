@@ -6,6 +6,7 @@ from mathutils import Vector as V, Matrix as M, Euler
 PI = math.pi
 HERE = os.path.dirname(os.path.abspath(__file__)); TEX = os.path.join(HERE, '..', 'tex'); TEXHI = os.path.join(HERE, '..', 'texhi')
 HI = False     # True: full-detail props and 2K materials, for stills and Unreal. False: the light web version
+GEO = False    # True with HI off: props_hi keeps its fine parts but uses coarse segments; props_web.py then reduces them to a budget
 
 # name: colour (sRGB hex), rough, metal, and optionally map / normal / rough map, m = metres per tile, glow = emission strength + light group
 MATS = {
@@ -105,7 +106,7 @@ MATS.update({'marblec': MATS['marble'], 'marblew': MATS['marble'], 'granitew': M
 HIM.update({'marblec': dict(tex='marble', m=5.0, n=.7, t='f6f1e6', grime=_G), 'marblew': dict(tex='marble', m=6.5, n=.6, t='f6f1e6', blocks=(1.9, .78, .012), grime=_G), 'granitew': dict(tex='marble', m=2.4, n=1.1, t='cfc9be', rb=.08, blocks=(1.5, .62, .030), grime={**_G, 'amt': .72}), 'granitec': dict(tex='marble', m=2.4, n=1.1, t='d3cdc2', rb=.08, grime={**_G, 'amt': .72}),
  'winglass': dict(tex='none', t='0c1215', r=.025, warp=1), 'castblack': dict(tex='powder', m=.3, n=.5, t='15171a'), 'leadcoat': dict(tex='paper', m=.6, n=.8, t='c9c8c1', rb=-.25, grime={**_G, 'amt': .85, 's': 9., 'z': (-9, -8)})})
 HIM['lampblack'].update(t='0b0c0d', grime=dict(c='57524a', amt=.38, z=(.0, .7), run=.35, top=.25))
-MATS.update({'crackle': MATS['blackmatte'], 'blacksatin': dict(c='141416', r=.3), 'lampface': dict(c='fff1dc', glow=(10, 'main')), 'leaflt': dict(c='d9f0b8', r=.42, map='leaf', uv='own', double=1), 'weave': dict(c='4a5057', r=.95, map='fabric', n='fabric_n', m=.16), 'brassworn': MATS['brass'], 'bronzeflute': MATS['bronze'], 'globe': dict(c='fff4e2', r=.06, glass=.20), 'webbing': dict(c='4b3a2b', r=.9)})
+MATS.update({'crackle': MATS['blackmatte'], 'blacksatin': dict(c='141416', r=.3), 'lampface': dict(c='fff1dc', glow=(10, 'main')), 'leaflt': dict(c='d9f0b8', r=.42, map='leaf', uv='own', double=1), 'weave': dict(c='4a5057', r=.95, map='fabric', n='fabric_n', m=.16), 'brassworn': MATS['brass'], 'bronzeflute': MATS['bronze'], 'globe': dict(c='ffdca6', glow=(3.6, 'main')), 'webbing': dict(c='4b3a2b', r=.9)})
 HIM.update({'crackle': dict(tex='crackle', m=.11, n=2.2, t='1d1d20'), 'blacksatin': dict(tex='plastic', m=.06, n=.12, t='17171a', rb=-.24), 'leaflt': dict(tex='leaf', n=.8, sss=.15, rb=.06, t='d4ecae'), 'weave': dict(tex='fabric', m=.26, n=2.4, t='7b848d', sheen=.06), 'brassworn': dict(tex='brushed', m=.16, n=.45, t='c6a472', metal=1, aniso=.4, rb=.02, grime=dict(c='4a3318', amt=.62, z=(-9, -8), run=.55, top=.45, s=.28, ao=.05)),
  'bronzeflute': dict(tex='brushed', m=.2, n=.45, t='94816a', metal=1, aniso=.5, rb=.05, grime=dict(c='3a2c1f', amt=.50, z=(.06, .30), run=.9, top=.1, s=5.)), 'webbing': dict(tex='fabric', m=.05, n=1, t='6b523a')})
 W_ = lambda c: dict(c=c, amt=0., z=(-9, -8), run=0, top=0, wear=c, wm=0)
@@ -225,12 +226,14 @@ class Prop:
         return s.slots.index(m)
     def add(s, bm, m, at=(0, 0, 0), rot=(0, 0, 0), grain='z', uvs=None, smooth=True, fix=True):
         """merge a temp bmesh in. Box-projects UVs in metres with the grain (V axis) along the given local axis"""
+        if m == 'walnut' and not HI and s.bake != 'atlas': m = 'walnutfine'      # furniture gets the fine grain, wall panels the broad one
         if fix: bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         k = HIM[m].get('m', 1) if HI and m in HIM else MATS[m].get('m', 1); i = s._slot(m); K = k if HI else max(k, max([max(abs(q) for q in v.co) for v in bm.verts]+[0])/4.5)   # web UVs must stay within 8 tiles of 0
         T = M.Translation(V(at)) @ Euler(rot).to_matrix().to_4x4()
         off = V((math.sin(len(s.bm.faces)*1.7)*3.1, math.cos(len(s.bm.faces)*2.3)*2.7)) if grain != 'fix' else V((0, 0))
         src = bm.loops.layers.uv.get('own'); vm = {v: s.bm.verts.new(T @ v.co) for v in bm.verts}
         ax = {'x': 0, 'y': 1, 'z': 2, 'fix': 1}[grain]
+        if GEO and not HI and max((max(v.co[a] for v in bm.verts)-min(v.co[a] for v in bm.verts)) for a in range(3)) < .0032: return s
         for f in bm.faces:
             try: nf = s.bm.faces.new([vm[v] for v in f.verts])
             except ValueError: continue
@@ -272,6 +275,10 @@ class Prop:
         return s.lathe(m, [(r-b, 0), (r, b), (r2, h-b), (r2-b, h)] if b else [(r, 0), (r2, h)], at, rot, n, grain)
     def tube(s, m, pts, r, n=10, at=(0, 0, 0), rot=(0, 0, 0), closed=False, cap=True):
         if HI: n = max(n, min(28, int(n*1.8)))
+        elif GEO:      # hairlines and stitches are too fine to see on a phone
+            big = max(r) if isinstance(r, (list, tuple)) else r
+            if big < .0006: return s
+            n = min(n, 5 if big < .003 else 7 if big < .008 else 10)
         bm = bmesh.new(); pts = [V(p) for p in pts]; rings = []; N = len(pts); up = None
         for i, p in enumerate(pts):
             t = ((pts[(i+1) % N] if closed or i < N-1 else p)-(pts[i-1] if closed or i > 0 else p)).normalized()
@@ -306,11 +313,50 @@ class Prop:
     def build(s):
         if s.mesh: return s.mesh
         me = bpy.data.meshes.new(s.name); s.bm.to_mesh(me); s.bm.free()
-        for m in s.slots: me.materials.append(mat(m))
+        for m in s.slots: me.materials.append(mat(m if HI else ALIAS.get(m, m)))
         o = bpy.data.objects.new(s.name+'_src', me); bpy.context.scene.collection.objects.link(o)
         me.set_sharp_from_angle(angle=math.radians(50)); w = o.modifiers.new('w', 'WEIGHTED_NORMAL'); w.keep_sharp = True; w.weight = 60
         dg = bpy.context.evaluated_depsgraph_get(); s.mesh = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); s.mesh.name = s.name
         bpy.data.objects.remove(o); return s.mesh
+# web only: looks that read the same on a phone share one material, so there are fewer draw calls
+ALIAS = dict(x.split('>') for x in '''felt>seam sole>rubber blackprint>rubber coffee>blackgloss cup>blackmatte cablejk>blackmatte castblack>blackmatte crackle>blackmatte plastic_dk>blackmatte deskpad>blackmatte bookpaper>tissue kraft>pages kraftcord>pages paper>pages getter>silver
+ reflector>chrome steeldirt>galv getterfade>clearglass lens>clearglass frost2>plastic_lt whiteprint>plastic_lt cablegr>plastic_lt webbing>bark grit>bark gold>brass keydark>plate amberled>filament lampface>ledcool marblew>marblec granitew>granite granitec>granite winglass>darkglass darkstone2>darkstone
+ bookleather>leather bookcloth>fabricdark brassworn>brass bronzeflute>bronze bronzedirt>bronze dkbronzedirt>darkbronze etched>bronze keyacc>redprint stickerB>redprint'''.split())
+MATS.update({'walnutfine': dict(c='ffffff', r=.4, map='walnutfine', m=.5)}); MATS['weave'] = {**MATS['weave'], 'c': '5a626a', 'm': .2}; MATS['seam'] = MATS['felt']
+for _m in ('pos', 'deskscreen', 'meter', 'label'): MATS[_m] = {**MATS[_m], 'map': _m, 'uv': 'own'}
+MATS['label']['c'] = 'ffffff'
+KEEP = ('print', 'goldfoil', 'leaf', 'petal', 'pollen', 'sign', 'screen', 'pos', 'label', 'meter'); WHOLE = ('kraft',)
+def orient(p, seed=3):
+    """open shells (speaker cones, bowls, plates) face the side with more free space, so nothing is culled or baked black"""
+    from mathutils.bvhtree import BVHTree; import random; rr = random.Random(seed); b = p.bm; b.normal_update(); b.faces.ensure_lookup_table(); T = BVHTree.FromBMesh(b); seen = set(); nf = 0
+    R_ = max([max(abs(q) for q in v.co) for v in b.verts]+[.01])
+    for f0 in b.faces:
+        if f0 in seen: continue
+        st = [f0]; seen.add(f0); isle = []; opn = False
+        while st:
+            f = st.pop(); isle.append(f)
+            for e in f.edges:
+                if len(e.link_faces) == 1: opn = True
+                for g in e.link_faces:
+                    if g not in seen: seen.add(g); st.append(g)
+        if not opn or MATS[p.slots[f0.material_index]].get('double') or 'print' in p.slots[f0.material_index]: continue
+        score = 0
+        for f in rr.sample(isle, min(len(isle), 16)):
+            c = f.calc_center_median(); n = f.normal
+            for s in (1, -1):
+                for _ in range(5):
+                    d = (n*s+V((rr.gauss(0, .5), rr.gauss(0, .5), rr.gauss(0, .5)))).normalized()
+                    if d.dot(n*s) < .1: continue
+                    h = T.ray_cast(c+n*s*R_*2e-4, d); score += s*min(1, (h[3] if h[0] else R_*2)/R_)
+        if score < 0: nf += 1; bmesh.ops.reverse_faces(b, faces=isle)
+    return nf
+def budget(p, n):
+    """collapse a prop's mesh to about n triangles; lettering, leaves and printed faces stay as they are"""
+    safe = [any(q in m for q in KEEP) or m in WHOLE for m in p.slots]; cnt = lambda b: sum(len(f.verts)-2 for f in b.faces); a = p.bm; kept = sum(len(f.verts)-2 for f in a.faces if safe[f.material_index]); rest = cnt(a)-kept
+    if rest+kept <= n: return p
+    b = a.copy(); bmesh.ops.delete(a, geom=[f for f in a.faces if not safe[f.material_index]], context='FACES'); bmesh.ops.delete(b, geom=[f for f in b.faces if safe[f.material_index]], context='FACES'); bmesh.ops.remove_doubles(b, verts=b.verts, dist=2e-5); bmesh.ops.triangulate(b, faces=b.faces)
+    me = bpy.data.meshes.new('d'); b.to_mesh(me); b.free(); o = bpy.data.objects.new('d', me); bpy.context.scene.collection.objects.link(o); m = o.modifiers.new('d', 'DECIMATE'); m.ratio = max(.02, (n-kept)/rest); m.use_collapse_triangulate = True
+    me2 = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); a.from_mesh(me2); return p
 def solid(x0, y0, x1, y1): SOLID.append([round(v, 3) for v in (min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1))])
 def kelvin(t):
     t = t*1.25/100; r = 1   # x1.25: the camera is white-balanced for warm interiors
@@ -374,7 +420,8 @@ def unwrap(o, size, margin=3):
     bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0, area_weight=0, correct_aspect=False, scale_to_bounds=False)
     bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(rotate=True, margin_method='FRACTION', margin=margin/size, shape_method='AABB'); bpy.ops.object.mode_set(mode='OBJECT')
 def text(p, m, s, size, at, rot=(0, 0, 0), depth=.02, font='/usr/share/fonts/opentype/inter/InterDisplay-Medium.otf', space=1.0):
-    c = bpy.data.curves.new('t', 'FONT'); c.body = s; c.size = size; c.extrude = depth/2; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.space_character = space; c.resolution_u = 3; c.font = bpy.data.fonts.load(font, check_existing=True)
+    if GEO and size < .0075: return
+    c = bpy.data.curves.new('t', 'FONT'); c.body = s; c.size = size; c.extrude = 0 if GEO and depth < .001 else depth/2; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.space_character = space; c.resolution_u = 1 if GEO else 3; c.font = bpy.data.fonts.load(font, check_existing=True)
     o = bpy.data.objects.new('t', c); bpy.context.scene.collection.objects.link(o); dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); bpy.data.objects.remove(o)
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
     for l in list(bm.loops.layers.uv): bm.loops.layers.uv.remove(l)

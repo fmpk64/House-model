@@ -112,7 +112,7 @@ def bollard(name='bollard'):
 def exchange(name='exchange'):
     """New York Stock Exchange front, 18 Broad Street, from published dimensions: 42 m wide, 48 m high, two-storey podium,
     six 16 m fluted columns 1.7 m across between flat pilasters, 33.5 m pediment about 30 m up. Local: front faces -Y, x is along the street."""
-    p = Prop(name); W = 42; hi = __import__('kit').HI; m, g, mw, dg, db = ('marblec', 'granitew', 'marblew', 'winglass', 'castblack') if hi else ('marble', 'granite', 'marble', 'darkglass', 'darkbronze'); zp = 9.0; zc = zp+16; B = dict(bevel=.05)
+    p = Prop(name); W = 42; hi = __import__('kit').HI or __import__('kit').GEO; m, g, mw, dg, db = ('marblec', 'granitew', 'marblew', 'winglass', 'castblack') if hi else ('marble', 'granite', 'marble', 'darkglass', 'darkbronze'); zp = 9.0; zc = zp+16; B = dict(bevel=.05)
     p.b2(g, (-W/2, .6, 0), (W/2, 2, zp), bevel=0, sub=1.6); p.b2(g, (-W/2-.15, -.35, 0), (W/2+.15, .8, 1.1), sub=2, **B); p.b2(g, (-W/2-.2, -.55, zp-.55), (W/2+.2, .9, zp), sub=2, **B); p.b2(g, (-W/2-.05, -.15, 4.15), (W/2+.05, .7, 4.55), sub=2, **B)
     n = 7; bw = 33.0/n
     for i in range(n+1): x = -16.5+i*bw; p.b2(g, (x-1.05, -.05, 1.1), (x+1.05, .7, zp-.55), bevel=.05, sub=1.3)
@@ -131,16 +131,16 @@ def exchange(name='exchange'):
         for a, b in zip(rings, rings[1:]): [bm.faces.new([a[j], a[(j+1) % k], b[(j+1) % k], b[j]]) for j in range(k)]
         p.add(bm, m, (x, .85, zp)); p.b2(m, (x-1.15, -.30, zp), (x+1.15, 2.0, zp+.35), **B); p.lathe(m, [(1.12, .35), (1.14, .48), (1.08, .60), (.95, .66), (1.0, .74), (.95, .86), (.86, .92)], (x, .85, zp), n=28, cap=False)
         p.lathe(m, [(.74, 14.5), (.78, 14.6), (.76, 14.7), (.86, 15.0), (.80, 15.1), (1.0, 15.5), (1.16, 15.72)], (x, .85, zp), n=20, cap=False); p.b2(m, (x-1.15, -.30, zc-.28), (x+1.15, 2.0, zc), **B)
-        if __import__('kit').HI: import props_hi; props_hi.capital(p, m, x, .85, zp); continue
+        if hi: import props_hi; props_hi.capital(p, m, x, .85, zp); continue
         for a in range(8): an = a*PI/4+PI/8; p.box(m, (.34, .16, .62), (x+.98*math.cos(an), .85+.98*math.sin(an), zp+15.2), rot=(0, .25, an), bevel=.05); [p.torus(m, .17, .06, (x+sx*.98, .85+sy*.98, zp+15.5), (PI/2, 0, sx*sy*PI/4), 12, 6) for sx in (-1, 1) for sy in (-1, 1)] if a == 0 else 0
     for s in (-1, 1): p.b2(mw, (min(s*15.7, s*21), .0, zp), (max(s*15.7, s*21), 3, zc), bevel=.06, sub=.75); p.b2(m, (min(s*16.3, s*18.2), -.3, zp), (max(s*16.3, s*18.2), .1, zc), bevel=.05, sub=.8); p.b2(dg, (min(s*19, s*20.2), -.03, zp+2), (max(s*19, s*20.2), .02, zp+5), bevel=0); p.b2(dg, (min(s*19, s*20.2), -.03, zp+8), (max(s*19, s*20.2), .02, zp+11), bevel=0)
     # entablature, dentils, pediment
     p.b2(m, (-W/2, -.35, zc), (W/2, 3, zc+1.1), sub=2, **B); p.b2(mw if 0 else m, (-W/2, -.25, zc+1.1), (W/2, 3, zc+2.9), sub=2, **B); text(p, 'darkbronze', 'NEW YORK STOCK EXCHANGE', 1.15, (0, -.30, zc+2.0), (PI/2, 0, 0), .1, space=1.15)
     for i in range(100): x = -20.8+i*.42; p.b2(m, (x-.12, -.75, zc+2.95), (x+.12, -.2, zc+3.3), bevel=0)
     p.b2(m, (-W/2-.3, -1.2, zc+3.3), (W/2+.3, 3, zc+3.95), sub=2, **B); z0 = zc+3.95; hw = 16.75; ph = 6.0; an = math.atan2(ph, hw); Ls = math.hypot(ph, hw)
-    bm = bmesh.new(); v = [bm.verts.new(q) for q in ((-hw+1, .7, z0), (hw-1, .7, z0), (0, .7, z0+ph-.3))]; bm.faces.new(v); p.add(bm, m)
+    bm = bmesh.new(); v = [bm.verts.new(q) for q in ((-hw+1, .7, z0), (hw-1, .7, z0), (0, .7, z0+ph-.3))]; bm.faces.new(v); hi and bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=9, use_grid_fill=True); p.add(bm, m)
     for s in (-1, 1): p.box(m, (Ls+.3, 2.6, .55), (s*hw/2, .1+.006*s, z0+ph/2+.1), rot=(0, s*an, 0), bevel=.05, sub=1.4); p.box(m, (Ls, 1.6, .25), (s*hw/2, .006*s, z0+ph/2-.26), rot=(0, s*an, 0), bevel=.03, sub=1.4)
-    if HIM and __import__('kit').HI: import props_hi; props_hi.pediment(p, m, z0, hw, ph)
+    if hi: import props_hi; props_hi.pediment(p, m, z0, hw, ph)
     else:
         for i in range(11):      # pediment figures, simplified
             x = -12.5+i*2.5; H_ = max(.9, (1-abs(x)/hw)*ph*.80-.15); y = -.05; w_ = .26+.10*H_/3; lean = (R.uniform(-.1, .1))

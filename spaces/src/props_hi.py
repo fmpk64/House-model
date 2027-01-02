@@ -5,7 +5,7 @@ from kit import *
 import random
 import props_shop as S0, props_lobby as L0
 R90 = (PI/2, 0, 0)      # lathe axis pointing to -Y
-def H(): return K.HI
+def H(): return K.HI or K.GEO
 def screw(p, at, rot=(0, 0, 0), r=.0026, m='silver', kind='hex'):
     """countersunk cap screw; rot turns +Z to the outward direction"""
     if not H(): return
@@ -79,7 +79,7 @@ def pillow(p, m, w, hh, T_, at, rot=(0, 0, 0), seed=1, piping=None):
         g = [[bm.verts.new(co(math.sin((i/n-.5)*PI), math.sin((j/n-.5)*PI), s)) for i in range(n+1)] for j in range(n+1)]
         for j in range(n):
             for i in range(n): bm.faces.new([g[j][i], g[j][i+1], g[j+1][i+1], g[j+1][i]] if s > 0 else [g[j][i], g[j+1][i], g[j+1][i+1], g[j][i+1]])
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); p.add(bm, m, at, rot); q = [-1+2*i/40 for i in range(40)]; sn = lambda t: math.sin(t*PI/2); ring = [co(sn(t), -1, 1) for t in q]+[co(1, sn(t), 1) for t in q]+[co(-sn(t), 1, 1) for t in q]+[co(-1, -sn(t), 1) for t in q]; p.tube(piping or m, ring, .0036, 8, at, rot, closed=True)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); p.add(bm, m, at, rot, fix=False); q = [-1+2*i/40 for i in range(40)]; sn = lambda t: math.sin(t*PI/2); ring = [co(sn(t), -1, 1) for t in q]+[co(1, sn(t), 1) for t in q]+[co(-sn(t), 1, 1) for t in q]+[co(-1, -sn(t), 1) for t in q]; p.tube(piping or m, ring, .0036, 8, at, rot, closed=True)
 def sm01(x, a, b): t = max(0, min(1, (x-a)/(b-a))); return t*t*(3-2*t)
 def rpath(w, h, r, n=6): return [((w/2-r)*cx+r*math.cos(math.radians(a0+j*90/n)), (h/2-r)*cy+r*math.sin(math.radians(a0+j*90/n))) for cx, cy, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)) for j in range(n+1)]
 def slab(p, m, w, h, r, t, at, rot=(0, 0, 0), ch=.0012, n=8, hole=None):
@@ -127,7 +127,7 @@ def turntable(name='turntable', wood='walnut'):
     mat_ = [(.1470, .0215), (.1470, .0236)]; r = .1450
     while H() and r > .058: mat_ += [(r, .0236), (r-.0006, .0231), (r-.0022, .0231), (r-.0028, .0236)]; r -= .0062
     p.lathe('rubber', mat_+[(.05, .0236), (.004, .0236)], c, n=64, cap=False)
-    if H():         # record: raised bead, lead-in, 5 tracks of real grooves with gaps, run-out
+    if K.HI:         # record: raised bead, lead-in, 5 tracks of real grooves with gaps, run-out
         g = [(.1496, .0240), (.1508, .0246), (.1508, .0254), (.1500, .0258), (.1480, .0256)]; r = .1462; gaps = (.1268, .1125, .0931, .0792)
         while r > .0640:
             if any(abs(r-q) < .0005 for q in gaps): g += [(r, .02553), (r-.0002, .02543), (r-.0005, .02543), (r-.0007, .02553)]; r -= .0008
@@ -189,7 +189,7 @@ def tube_amp(name='tube_amp'):
     p.lathe('silver', [(.0058, 0), (.0062, .0012), (.0048, .0026), (.0036, .0020)], (.184, y, .051), R90, 24, cap=False); p.cyl('amberled', .0030, .0008, (.184, y, .051), R90, 16, .0002); p.cyl('silver', .0068, .0022, (-.184, y, .051), R90, 24, .0006); p.tube('chrome', [(-.184, y-.001, .051), (-.184, y-.014, .055)], [.0022, .0032], 12); label(p, 'POWER', (-.184, y-.0001, .0360), .0042, m='blackprint'); label(p, 'SIDE B', (.065, y-.0001, .0560), .0100, m='blackprint'); label(p, 'VALVE STEREO 34', (.065, y-.0001, .0460), .0044, m='blackprint'); [screw(p, (q*.194, y+.0002, .051+w*.026), R90, .0021) for q in (-1, 1) for w in (-1, 1)]
     for i, x in enumerate((-.125, 0, .125)):      # transformers: bell covers over laminated cores, through bolts, plate
         slab(p, 'crackle', .096, .088, .008, .030, (x, .083, z), ch=.0022)
-        for q in range(36 if H() else 1): p.box('plate' if q % 2 else 'silver', (.1060-(q % 3)*.0003, .0960, .00066 if H() else .026), (x, .083, z+.0303+q*.00072+(0 if H() else .013)), bevel=0)
+        for q in range(36 if K.HI else 1): p.box('silver' if q % 2 == 0 and K.HI else 'plate', (.1060-(q % 3)*.0003, .0960, .00066 if K.HI else .026), (x, .083, z+.0303+q*.00072+(0 if K.HI else .013)), bevel=0)
         slab(p, 'crackle', .1080, .0980, .010, .0032, (x, .083, z+.0562), ch=.0010); slab(p, 'crackle', .0940, .0850, .016, .0440, (x, .083, z+.0590), ch=.0070)
         for a in (-1, 1):
             for b in (-1, 1): screw(p, (x+a*.0475, .083+b*.0430, z+.0594), r=.0032); p.cyl('silver', .0022, .028, (x+a*.0475, .083+b*.0430, z+.030), n=12)
@@ -318,7 +318,7 @@ def reel_deck(name='reel_deck'):
     for x, full in ((-.108, .070), (.108, .046)):
         o = V((x, y, .312)); p.lathe('blackmatte', [(.030, 0), (.030, .004), (.026, .005)], o, R90, 40); p.lathe('vinyl', [(.032, .0065), (full, .0065)]+([(full, .0066+.00035*i) for i in range(20)] if H() else [])+[(full, .0130), (.032, .0130)], o, R90, 72, cap=False)
         for dy in (.0050, .0140):      # flanges: three rounded windows, rolled rim
-            bm = bmesh.new(); n = 180 if H() else 48; A = []; ro = .0885; ph = x*9
+            bm = bmesh.new(); n = 180 if K.HI else 48; A = []; ro = .0885; ph = x*9
             for i in range(n+1):
                 a = 2*PI*i/n; c3 = math.cos(3*a+ph); win = sm01(c3, -.25, .20); ri, rw = .0300, .0360+.0360*win*(1-0); A.append([bm.verts.new((q*math.cos(a), q*math.sin(a), 0)) for q in (ri, .0360, rw, .0735, .0860, ro)])
             for i, (a, b) in enumerate(zip(A, A[1:])):
@@ -405,8 +405,10 @@ def track_head(name='track_head', tilt=32):
     p.tube('grille', spl([V((0, .012, -.030)), V((0, .030, -.046)), V((0, .040, -.066)), f(.0770)]), .0021, 10); return p
 def leaf3(p, at, d, L, wd=.34, droop=.34, roll=0., wave=.0, seed=0, pet=.0, n=20, k=8, m='leaf', shape=.65):
     """leaf with a midrib fold, quilting between side veins, wavy margin and a petiole"""
+    if K.GEO and not K.HI: n, k = (5, 2) if L < .16 else (8, 4)
     at = V(at); d = V(d).normalized(); up0 = V((0, 0, 1)); s = d.cross(up0); s = (s if s.length > .05 else V((1, 0, 0))).normalized(); s = (s+V((0, 0, roll))).normalized(); u = s.cross(d).normalized()
-    if pet: e = at+d*pet+u*pet*.15; p.tube('stem', [at, at+d*pet*.5+u*pet*.14, e], [.0030, .0022, .0019], 7); at = e
+    if pet and K.GEO and not K.HI and L < .16: at = at+d*pet
+    elif pet: e = at+d*pet+u*pet*.15; p.tube('stem', [at, at+d*pet*.5+u*pet*.14, e], [.0030, .0022, .0019], 7); at = e
     bm = bmesh.new(); l = bm.loops.layers.uv.new('own'); G = []
     for i in range(n+1):
         t = i/n; w = L*wd*(math.sin(PI*min(1, t*.95+.03))**shape)*(.80+.35*t)*(1-sm01(t, .93, 1.02)*.9); c = at+d*L*(t-.10*droop*t*t)+u*(-droop*L*t*t); row = []
@@ -494,7 +496,7 @@ def bulb_string(pts, drop=.0, r=.075, step=.34, top=None):
         while d < L:
             q = a.lerp(b, d/L); p.box('bronze', (.050, .026, .037), q, rot=(0, 0, rz), bevel=.0022); [screw(p, q+V((-math.sin(rz)*.0131, math.cos(rz)*.0131, 0))*1+V((math.cos(rz), math.sin(rz), 0))*w*.016, (-PI/2, 0, rz), .0028) for w in (-1, 1)]
             p.lathe('brass', [(.0085, -.017), (.0085, -.026), (.0175, -.0285), (.0195, -.031), (.0195, -.0400), (.0180, -.0410), (.0180, -.0425), (.0195, -.0435), (.0195, -.0560), (.0240, -.0600), (.0315, -.0660), (.0330, -.0690), (.0330, -.0800), (.0318, -.0815)], q, n=32, cap=False); [p.torus('seam', .0197, .0004, q+V((0, 0, -.0455-.0022*w)), n=28, k=5) for w in range(5)]
-            g = [(.0300, -.0790), (.0300, -.0830)]+[(r*math.sin(u), -.0830-r*.90-r*math.cos(u)*1.0) for u in [PI-.42-(PI-.42)*j/18 for j in range(18)]]; g = [(x, z) for x, z in g]; c = q+V((0, 0, -.0810-r*.92)); pr = [(r*math.sin(u), r*math.cos(u)) for u in [.40+(PI-.40)*j/22 for j in range(22)]]+[(0, -r)]; p.lathe('globe', pr, c, n=40, cap=False); p.lathe('bulbglass' if K.HI else 'bulb', [(0, .030), (.010, .028), (.017, .012), (.0185, 0), (.0165, -.012), (.009, -.021), (0, -.0235)], c, n=24, cap=False); p.cyl('brass', .0105, .030, c+V((0, 0, .026)), n=20); [p.tube('filament', [c+V((.0085*math.cos(u_+.0)*1.0, .0085*math.sin(u_), .016)), c+V((.0105*math.cos(u_+.25), .0105*math.sin(u_+.25), -.012)), c+V((.0060*math.cos(u_+.5), .0060*math.sin(u_+.5), -.016)), c+V((.0085*math.cos(u_+.75), .0085*math.sin(u_+.75), .016))], .0011, 6) for u_ in [2*PI*w/4 for w in range(4)]] if K.HI else 0; p.tube('silver', [c+V((0, 0, .024)), c+V((0, 0, -.006))], .0016, 8); out.append(c)
+            g = [(.0300, -.0790), (.0300, -.0830)]+[(r*math.sin(u), -.0830-r*.90-r*math.cos(u)*1.0) for u in [PI-.42-(PI-.42)*j/18 for j in range(18)]]; g = [(x, z) for x, z in g]; c = q+V((0, 0, -.0810-r*.92)); pr = [(r*math.sin(u), r*math.cos(u)) for u in [.40+(PI-.40)*j/22 for j in range(22)]]+[(0, -r)]; p.lathe('globe', pr, c, n=40, cap=False); K.HI and p.lathe('bulbglass', [(0, .030), (.010, .028), (.017, .012), (.0185, 0), (.0165, -.012), (.009, -.021), (0, -.0235)], c, n=24, cap=False); p.cyl('brass', .0105, .030, c+V((0, 0, .026)), n=20); [p.tube('filament', [c+V((.0085*math.cos(u_+.0)*1.0, .0085*math.sin(u_), .016)), c+V((.0105*math.cos(u_+.25), .0105*math.sin(u_+.25), -.012)), c+V((.0060*math.cos(u_+.5), .0060*math.sin(u_+.5), -.016)), c+V((.0085*math.cos(u_+.75), .0085*math.sin(u_+.75), .016))], .0011, 6) for u_ in [2*PI*w/4 for w in range(4)]] if K.HI else 0; p.tube('silver', [c+V((0, 0, .024)), c+V((0, 0, -.006))], .0016, 8); out.append(c)
             if i % 3 == 0 and top: p.tube('silver', [q+V((0, 0, .016)), V((q.x, q.y, top))], .0012, 7); p.lathe('silver', [(.0055, .0180), (.0055, .034), (.0040, .038), (.0016, .044)], q, n=20); [screw(p, q+V((.0055, 0, .027)), (0, PI/2, 0), .0012)]
             i += 1; d += step
         d -= L
@@ -585,7 +587,7 @@ def flowers(name='flowers', seed=2):
     if not H(): return L0.flowers(name, seed)
     R = random.Random(seed); p = Prop(name); p.lathe('ceramic', [(.046, 0), (.054, .0015), (.070, .008), (.092, .050), (.100, .105), (.094, .155), (.072, .205), (.053, .245), (.049, .270), (.055, .293), (.0565, .2975), (.0545, .3005), (.0510, .2990), (.0450, .2700), (.048, .245)], n=80, cap=False); p.lathe('rawclay', [(.047, -.0001), (.053, .0012)], n=60, cap=False)
     def petal(at, d, up, L, wd, cup, m='petal', tw=0):
-        bm = bmesh.new(); d = V(d).normalized(); s = d.cross(V(up)).normalized(); u = s.cross(d).normalized(); G = []; n, k = 9, 6
+        bm = bmesh.new(); d = V(d).normalized(); s = d.cross(V(up)).normalized(); u = s.cross(d).normalized(); G = []; n, k = (4, 2) if K.GEO and not K.HI else (9, 6)
         for i in range(n+1): t = i/n; w = L*wd*math.sin(PI*min(1, t*.90+.06))**.60; c = at+d*L*t+u*cup*L*(t*t-.35*t); G.append([bm.verts.new(c+s*w*q+u*(w*.22*q*q+.05*L*math.sin(t*9+q*4)*abs(q)*t)) for q in [j/k*2-1 for j in range(k+1)]])
         for a, b in zip(G, G[1:]): [bm.faces.new([a[j], a[j+1], b[j+1], b[j]]) for j in range(k)]
         p.add(bm, m, fix=False)
@@ -710,7 +712,7 @@ def planter_tree(name='tree', h=3.6, seed=5, stems=3, n=46):
     """multi-stem ficus in a spun bronze planter with river pebbles"""
     if not H(): return L0.planter_tree(name, h, seed, stems, n)
     R = random.Random(seed); p = Prop(name); p.lathe('sole', [(.285, 0), (.285, .018)], n=64); p.lathe('darkbronze', [(.300, .018), (.340, .020), (.356, .034), (.418, .690), (.426, .702), (.428, .712), (.424, .720), (.400, .722), (.392, .716), (.388, .620)], n=90, cap=False); p.torus('darkbronze', .4145, .0035, (0, 0, .655), n=90, k=8); soilbed(p, .389, .628, seed, 20)
-    for i in range(360): a, r = R.random()*6.3, R.random()**.5*.375; s = R.uniform(.010, .023); bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=s); sx, sy = R.uniform(.8, 1.3), R.uniform(.7, 1.1); [setattr(v, 'co', V((v.co.x*sx, v.co.y*sy, v.co.z*.58))) for v in bm.verts]; p.add(bm, ('pebA', 'pebB', 'ceramic')[i % 3], (r*math.cos(a), r*math.sin(a), .645+R.uniform(0, .010)), (R.uniform(-.4, .4), R.uniform(-.4, .4), R.random()*6))
+    for i in range(360 if K.HI else 190): a, r = R.random()*6.3, R.random()**.5*.375; s = R.uniform(.010, .023)*(1 if K.HI else 1.35); bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2 if K.HI else 1, radius=s); sx, sy = R.uniform(.8, 1.3), R.uniform(.7, 1.1); [setattr(v, 'co', V((v.co.x*sx, v.co.y*sy, v.co.z*.58))) for v in bm.verts]; p.add(bm, ('pebA', 'pebB', 'ceramic')[i % 3], (r*math.cos(a), r*math.sin(a), .645+R.uniform(0, .010)), (R.uniform(-.4, .4), R.uniform(-.4, .4), R.random()*6))
     for k in range(stems):
         a = k*2.1; q = V((.10*math.cos(a), .10*math.sin(a), .62)); pts = [q.copy()]; dr = V((math.cos(a)*.10, math.sin(a)*.10, 1))
         for i in range(10): dr += V((R.uniform(-.1, .1), R.uniform(-.1, .1), 0)); q = q+dr.normalized()*(h-1.1)/10*(1-.1*k); pts.append(q.copy())
@@ -720,7 +722,7 @@ def planter_tree(name='tree', h=3.6, seed=5, stems=3, n=46):
             t = min(1, .34+.64*b/(nb-1)+R.uniform(-.03, .02))*N_; j = min(N_-1, int(t)); o = fine[j].lerp(fine[j+1], t-j); an = b*2.4+k; e = o+V((math.cos(an), math.sin(an), R.uniform(.35, 1.1)))*R.uniform(.28, .55)*(1.1-.55*b/(nb-1)); br = spl([o, o.lerp(e, .45)+V((0, 0, -.02)), e], 5); p.tube('bark', br, [.0075-.005*i/(len(br)-1) for i in range(len(br))], 7); tw = [br]
             for sgn in (-1, 1): c0 = br[6]; e2 = c0+(V((math.cos(an+sgn*.9), math.sin(an+sgn*.9), .4)))*R.uniform(.14, .24); t2 = spl([c0, c0.lerp(e2, .5)+V((0, 0, .015)), e2], 4); p.tube('bark', t2, [.0038-.002*i/(len(t2)-1) for i in range(len(t2))], 6); tw.append(t2)
             for g, tt in enumerate(tw):
-                cnt = (n//4+5 if not g else n//7+5)*(8 if K.HI else 5)//5
+                cnt = (n//4+5 if not g else n//7+5)*(8 if K.HI else 3)//5
                 for i in range(cnt): u_ = (.35 if not g else .2)+(.65 if not g else .8)*i/(cnt-1); f = u_*(len(tt)-1); jj = min(len(tt)-2, int(f)); c = tt[jj].lerp(tt[jj+1], f-jj); aa = i*2.4+b+g; leaf3(p, c, (math.cos(aa)+.5*math.cos(an), math.sin(aa)+.5*math.sin(an), R.uniform(-.7, .9)), R.uniform(.075, .150), .21, R.uniform(.25, .7), R.uniform(-.5, .5), .04, i, .012, 7, 4, shape=.75, m='leaflt' if R.random() < .22 else 'leaf')
     return p
 def bowl(name='bowl'):
