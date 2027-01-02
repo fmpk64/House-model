@@ -67,7 +67,7 @@ MATS = {
  'marble':     dict(c='e6e1d6', r=.6, map='limestone', n='limestone_n', m=4.5),
  'granite':    dict(c='b9b4aa', r=.7, map='limestone', n='limestone_n', m=3.5),
  'darkglass':  dict(c='1c262c', r=.12),
- 'nightwin':   dict(c='ffcf94', glow=(1.1, 'accent')),
+ 'nightwin':   dict(c='e9c79a', glow=(.6, 'accent')),
  'masonry':    dict(c='ffffff', day='masonry_day', night='masonry_night', uv='own'),
  'lampglow':   dict(c='ffdca8', glow=(6, 'accent')),
  'greenpaint': dict(c='16251f', r=.5),
