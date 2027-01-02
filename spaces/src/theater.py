@@ -145,7 +145,7 @@ def build():
     r.mould('velvet', [(sx1, sy-.01, sz0), (sx0, sy-.01, sz0), (sx0, sy-.01, sz1), (sx1, sy-.01, sz1)], [(0, .012), (-.055, .040), (-.085, .040), (-.085, -.06)], n=(0, 1, 0), closed=True); r.mould('abrass', [(sx1, sy-.01, sz0), (sx0, sy-.01, sz0), (sx0, sy-.01, sz1), (sx1, sy-.01, sz1)], [(-.082, .038), (-.082, .043), (-.088, .043), (-.088, .030)], n=(0, 1, 0), closed=True)
     r.b2('velvet', (sx0-.05, sy-.05, sz0-.05), (sx1+.05, sy-.012, sz1+.05), bevel=0); wl('cove', 'AREA', (W/2, sy-.06, sz1+.06), 12, size=4.6, size2=.02, rot=(math.radians(-60), 0, 0)); [wl('cove', 'AREA', (x, sy-.07, 1.9), 6, size=.02, size2=1.9, rot=(-PI/2, 0, 0)).__setattr__('rotation_euler', (V((s_, -.7, 0))).to_track_quat('-Z', 'Z').to_euler()) for x, s_ in ((sx0-.07, -1), (sx1+.07, 1))]
     st = statement_speaker(); [st.put((x, .66, .2), rz=PI+a) for x, a in ((.74, .16), (W-.74, -.16))]; [solid(x-.5, .3, x+.5, 1.2) for x in (.74, W-.74)]
-    r.b2('ledcove', (1.45, .875, .872), (W-1.45, .880, .876), bevel=0); wl('cove', 'AREA', (W/2, .885, .868), 13, size=4.4, size2=.02, rot=(math.radians(-22), 0, 0))
+    r.b2('ledlip', (1.45, .875, .872), (W-1.45, .880, .876), bevel=0); wl('cove', 'AREA', (W/2, .885, .868), 13, size=4.4, size2=.02, rot=(math.radians(-22), 0, 0))
     sb = sub_array(); sb.put((W/2, .62, .2), rz=PI)
     for x in (.74, W-.74): wl('sconce', 'SPOT', (x, 1.55, SO-.012), 130, aim=(x, .55, .95), size=.03, angle=42, blend=.8); dl.put((x, 1.55, SO)); wl('house', 'SPOT', (x, 1.55, SO-.014), 260, aim=(x, .75, .8), size=.03, angle=56, blend=.8)
     for x in (1.75, 3.05, 4.35, 5.65): dl.put((x, 1.46, SO)); wl('house', 'SPOT', (x, 1.46, SO-.012), 260, aim=(x, .95, .2), size=.03, angle=62, blend=.8)

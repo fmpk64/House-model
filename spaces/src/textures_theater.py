@@ -1,5 +1,5 @@
 """Painted textures for the home theater (original, no downloads). python textures_theater.py [name,name] -> ../tex/th_*.webp"""
-import sys, os, numpy as np
+import sys, os, math, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = HERE+'/../tex'; FD = HERE+'/fonts/'; N = 1024; fy = np.fft.fftfreq(N)[:, None]*N; fx = np.fft.fftfreq(N)[None]*N; Y, X = np.mgrid[0:N, 0:N]/N
 def noise(b, sx=1., sy=1., lo=0, hi=1e9, seed=0):
@@ -89,6 +89,9 @@ def gear():
     x, y = cell(5); d.text((x+256, y+64), '72', font=F(104), fill=wh, anchor='mm'); d.text((x+350, y+40), 'F', font=F(38), fill=wh, anchor='mm')
     x, y = cell(6); d.text((x+24, y+40), 'LIBRARY 1,284 FILMS', font=F(32), fill=wh, anchor='lm'); d.rectangle([x+24, y+76, x+488, y+96], fill='#1c2530'); d.rectangle([x+24, y+76, x+372, y+96], fill='#e6b566')
     x, y = cell(7); d.text((x+24, y+44), '18.0 Gb/s  4K HDR', font=F(36), fill=gr, anchor='lm'); d.text((x+24, y+92), 'IN 2  >  OUT 1', font=F(28), fill=wh, anchor='lm')
+    x, y = cell(18); d.text((x+24, y+34), 'ROOM EQ  23 SPEAKERS', font=F(25), fill=cy, anchor='lm'); d.line([(x+24+q*4, y+84+int(13*math.sin(q*.21)*math.exp(-q*.02)+5*math.sin(q*.09)+(22*(1-q/9) if q < 9 else 0))) for q in range(117)], fill=gr, width=3); [d.line([x+24+q*58, y+58, x+24+q*58, y+114], fill='#1a2733') for q in range(9)]
+    x, y = cell(19); d.text((x+24, y+40), 'SCENE  WELCOME', font=F(36), fill=wh, anchor='lm'); d.text((x+24, y+90), '24 CIRCUITS   0 FAULTS', font=F(27), fill=am, anchor='lm')
+    x, y = cell(22); d.text((x+24, y+40), 'ARRAY 84 TB', font=F(38), fill=wh, anchor='lm'); d.text((x+24, y+90), '20 DRIVES   ALL HEALTHY', font=F(27), fill=gr, anchor='lm')
     # lower half: control screen for the remote, lighting keypad, and the framed drawing
     px = Image.new('RGB', (1024, 768), '#0d1016'); q = ImageDraw.Draw(px); q.text((48, 64), 'Theater', font=F(50, 'SemiBold'), fill=wh, anchor='lm'); q.text((976, 64), '7:42', font=F(40), fill='#9aa3b2', anchor='rm')
     for k, (t, c) in enumerate((('Welcome', '#c98a3c'), ('Feature film', '#22324c'), ('Intermission', '#7a4a2a'), ('After dark', '#4a2a78'), ('Stars', '#1c2f5a'), ('House lights', '#8a8272'))): X0 = 48+(k % 3)*316; Y0 = 130+(k//3)*190; q.rounded_rectangle([X0, Y0, X0+296, Y0+170], 22, fill=c); q.text((X0+24, Y0+130), t, font=F(32), fill='white', anchor='lm')
@@ -100,7 +103,10 @@ def drawing():
     r(-.2, -.2, 7.6, 11.1, 3); r(0, 0, 7.4, 10.9, 3); r(7.6, 8.0, 10.2, 10.9, 3); r(0, 0, 7.4, 1.3); r(1.37, .42, 6.03, .5, 3, L); [d.line([ox, oy+y*s, ox+7.4*s, oy+y*s], fill=L, width=2) for y in (5.9, 8.3)]
     for yy in (4.1, 7.0): [d.rounded_rectangle([ox+(3.7+(i-1.5)*.98-.44)*s, oy+(yy-.5)*s, ox+(3.7+(i-1.5)*.98+.44)*s, oy+(yy+.5)*s], 9, outline=L, width=2) for i in range(4)]
     r(1.6, 8.36, 5.8, 8.86); [d.ellipse([ox+(2.2+i)*s-15, oy+9.25*s-15, ox+(2.2+i)*s+15, oy+9.25*s+15], outline=L, width=2) for i in range(4)]; [r(9.4, 8.55+i*.63, 10.1, 8.55+(i+1)*.63) for i in range(3)]; d.polygon([(ox+3.7*s, oy+10.7*s), (ox+1.37*s, oy+.5*s), (ox+6.03*s, oy+.5*s)], outline='#7fa3cf')
-    X0 = 930; d.text((X0, 130), 'SCREENING ROOM', font=FF(46, 'josefin-sans-600'), fill=L, anchor='lm'); [d.text((X0, 200+i*34), t, font=F(23), fill=L, anchor='lm') for i, t in enumerate(('Plan at 1:50', 'Screen 4.66 m wide, 2.39:1', 'Seats: 4 + 4, bar 4', 'Risers 340 mm, two', 'Speakers 9.4.6', 'Supply: lined trunk, slot', 'diffusers under 1.5 m/s', 'Return: under the bar', 'Noise target NC 20'))]; d.rectangle([20, 20, W-20, H-20], outline=L, width=3); im.save(f'{OUT}/th_drawing.webp', quality=86, method=6)
-J = dict(walnut=walnut, linen=linen, carpet=carpet, pile=plainpile, rubber=rubber, wool=wool, foil=foil, suede=suede, menu=menu, chart=chart, posters=posters, gear=gear, drawing=drawing)
+    X0 = 885; d.text((X0, 130), 'SCREENING ROOM', font=FF(42, 'josefin-sans-600'), fill=L, anchor='lm'); [d.text((X0, 200+i*34), t, font=F(23), fill=L, anchor='lm') for i, t in enumerate(('Plan at 1:50', 'Screen 4.66 m wide, 2.39:1', 'Seats: 4 + 4, bar 4', 'Risers 340 mm, two', 'Speakers 9.4.6', 'Supply: lined trunk, slot', 'diffusers under 1.5 m/s', 'Return: under the bar', 'Noise target NC 20'))]; d.rectangle([20, 20, W-20, H-20], outline=L, width=3); im.save(f'{OUT}/th_drawing.webp', quality=86, method=6)
+def knit():       # chunky stockinette wool: columns of V stitches, twisted yarn, a little halo
+    K, L = 22, 30; u = X*K; v = Y*L; fu = (u % 1)-.5; a = np.abs(fu); q = (v+a*1.05) % 1-.5; d = ((a-.25)/.265)**2+(q/.60)**2; h = np.sqrt(np.clip(1-d, 0, 1)); tw = np.sin((q*5.5+np.sign(fu)*(a-.25)*9)*2*np.pi)*.5+.5; fz = noise(.7, 1, 1, lo=60, seed=41); cellv = np.random.default_rng(7).random((L, K*2))[(np.floor(v+a*1.05).astype(int)) % L, np.floor(u*2).astype(int) % (K*2)]
+    g = .60+.33*h+.05*tw*h+.045*fz+.06*(cellv-.5)+.03*noise(2.2, seed=42); g = np.clip(g, .12, 1.0); c = np.dstack([g, g*.985, g*.955]); sv('knit', c, 84); nrm('knit', h+.10*tw*h+.05*fz, 3.2, 86)
+J = dict(knit=knit, walnut=walnut, linen=linen, carpet=carpet, pile=plainpile, rubber=rubber, wool=wool, foil=foil, suede=suede, menu=menu, chart=chart, posters=posters, gear=gear, drawing=drawing)
 if __name__ == '__main__':
     for k in (sys.argv[1].split(',') if len(sys.argv) > 1 else J): J[k](); print(k, flush=True)

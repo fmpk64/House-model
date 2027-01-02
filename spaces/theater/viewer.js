@@ -43,11 +43,11 @@ export async function start(base, cfg) {
           #endif
           irradiance+=lmv*PI;
           float occ=clamp(pow(lb/max(eb,1e-4),.6)*1.15,.08,1.3);occ=mix(occ,clamp(occ*1.5,.35,2.),metalnessFactor);
-          vec3 sp=getIBLRadiance(geometryViewDir,geometryNormal,${d.glass ? '.3)*.45' : 'material.roughness)*occ'};
+          vec3 sp=getIBLRadiance(geometryViewDir,geometryNormal,${d.glass ? (d.glass < .3 ? '.12)*1.1' : '.3)*.5') : 'material.roughness)*occ'};
           ${d.mirror ? `if(uRf>0.&&vWN.y>.9&&abs(vWP.y-.2)<.02){vec4 rc=uRfM*vec4(vWP,1.);vec2 ru=rc.xy/rc.w;sp=mix(sp,textureLod(tRf,ru,1.2).rgb,uRf);}` : ''}
           radiance+=sp;`);
       if (d.grain) { s.uniforms.tGr = { value: m.userData.grain }; s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', T.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', `mapN.xy*=normalScale;mapN.xy+=(texture2D(tGr,vNormalMapUv*${d.grain.toFixed(1)}).xy*2.-1.)*.5;`)); }
-      if (d.glass) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float fr=pow(1.-abs(dot(normalize(vViewPosition),normal)),4.);vec3 gs=reflectedLight.indirectSpecular+${d.glass > .2 ? 'reflectedLight.indirectDiffuse*' + (d.glass * 1.1).toFixed(3) : 'vec3(0.)'};gl_FragColor=vec4(gs,clamp(${(d.glass > .2 ? d.glass * .9 : .02).toFixed(3)}+fr*.25,0.,1.));`);
+      if (d.glass) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float fr=pow(1.-abs(dot(normalize(vViewPosition),normal)),4.);vec3 gs=reflectedLight.indirectSpecular+${d.glass > .2 ? 'reflectedLight.indirectDiffuse*' + (d.glass * 1.1).toFixed(3) : 'vec3(0.)'};gl_FragColor=vec4(gs,clamp(${(d.glass > .2 ? d.glass * .9 : .03).toFixed(3)}+fr*${d.glass > .1 && d.glass < .3 ? '.55' : '.25'},0.,1.));`);
     }; m.customProgramCacheKey = () => [atlas, zi, d.glass, d.mirror, d.grain].join(); return m;
   }
   const glows = []; let filmMat;
@@ -56,7 +56,7 @@ export async function start(base, cfg) {
     if (d.film) { filmMat = new T.MeshBasicMaterial({ name }); return filmMat; }
     if (d.glow) { const m = new T.MeshBasicMaterial({ name }), g = d.glow[1]; glows.push(() => { const t = tint[g], k = d.glow[0] * lv[g] / Math.max(1, Math.max(...t) * .62); m.color.setRGB(col.r * t[0], col.g * t[1], col.b * t[2]).multiplyScalar(k * (d.map ? .8 : 1)); if (d.map) m.color.setRGB(k, k, k); }); if (d.map) m.map = await mapT(d.map, true); return m; }
     const o = { name, color: col, roughness: d.r, metalness: d.metal || 0 }, j = []; let gr;
-    if (d.map) j.push(mapT(d.map, true).then((t) => { o.map = t; })); if (d.n) j.push(mapT(d.n).then((t) => { o.normalMap = t; })); if (d.rm) j.push(mapT(d.rm).then((t) => { o.roughnessMap = t; o.roughness = 1; })); if (d.grain) j.push(mapT('leather_n').then((t) => { gr = t; })); await Promise.all(j);
+    if (d.map) j.push(mapT(d.map, true).then((t) => { o.map = t; })); if (d.n) j.push(mapT(d.n).then((t) => { o.normalMap = t; })); if (d.rm) j.push(mapT(d.rm).then((t) => { o.roughnessMap = t; o.roughness = 1; })); if (d.grain) j.push(mapT(d.gn || 'leather_n').then((t) => { gr = t; })); await Promise.all(j);
     const m = new T.MeshStandardMaterial(o); m.userData.grain = gr; const ns = d.ns ?? (d.n === 'brushed_n' ? .22 : 1); m.normalScale.set(ns, d.uv === 'own' ? ns : -ns); /* hides carry tangents; the rest use the derivative frame, whose v runs down */ m.side = d.double || d.glass ? T.DoubleSide : T.FrontSide;
     if (d.glass) { m.transparent = true; m.depthWrite = false; m.blending = T.CustomBlending; m.blendSrc = T.OneFactor; m.blendDst = T.OneMinusSrcAlphaFactor; }
     return patch(m, kind === 'atlas', d, zi);
@@ -123,6 +123,7 @@ export async function start(base, cfg) {
   canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, m: 0, t: performance.now(), id: e.pointerId }; canvas.setPointerCapture(e.pointerId); quiet(); });
   canvas.addEventListener('pointermove', (e) => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.m += Math.abs(dx) + Math.abs(dy); if (fly) { fly = null; ty = yaw; tp = pitch; } const k = cam.fov / 57.3 / innerHeight * 1.15; ty += dx * k; tp = Math.max(-1.3, Math.min(1.3, tp + dy * k)); dirty = 3; });
   canvas.addEventListener('pointerup', (e) => { if (drag && drag.m < 8 && performance.now() - drag.t < 350) { const d = new T.Vector3(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2, .5).unproject(cam).sub(cam.position).normalize(); if (d.y < -.08) { const f = ground(pos.x, pos.z), t = (cam.position.y - f) / -d.y; goal = t > 12 ? null : new T.Vector2(cam.position.x + d.x * t, cam.position.z + d.z * t); } } drag = null; }); canvas.addEventListener('pointercancel', () => { drag = null; });
+  addEventListener('pointerdown', () => $('#hint').classList.add('off'));
   addEventListener('keydown', (e) => { if (e.target.matches('input')) return; keys.add(e.code); if (/Arrow/.test(e.code)) e.preventDefault(); quiet(); dirty = 3; }); addEventListener('keyup', (e) => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
   const st = $('#stick'); let sid = null; const smv = (e) => { const r = st.getBoundingClientRect(), x = (e.clientX - r.left - r.width / 2) / 38, y = (e.clientY - r.top - r.height / 2) / 38, l = Math.max(1, Math.hypot(x, y)); stick.x = x / l; stick.y = y / l; st.firstElementChild.style.transform = `translate(${stick.x * 30}px,${stick.y * 30}px)`; };
   st.addEventListener('pointerdown', (e) => { sid = e.pointerId; st.setPointerCapture(sid); smv(e); dirty = 3; quiet(); }); st.addEventListener('pointermove', (e) => { if (e.pointerId === sid) smv(e); }); for (const n of ['pointerup', 'pointercancel']) st.addEventListener(n, () => { sid = null; stick.x = stick.y = 0; st.firstElementChild.style.transform = ''; });
