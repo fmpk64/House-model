@@ -1,5 +1,6 @@
 """Office lobby on Broad Street. x 0 (curtain wall, west, street side) to 12 (stone wall), y 0 (front) to 16 (desk end), z up. North is +y."""
 from props_lobby import *
+from props_web import *      # lighter builds of the full-detail props
 W, D, H = 12.0, 16.0, 9.0
 NAME = 'lobby'; PROBE = (6.0, 7.5, 2.6); BOX = ((0, 0, 0), (W, D, H)); SKY = (.62, .76, 1.0, 2.6); SIZE = 2048
 VIEWS = [dict(name='Lobby', at=(5.3, .8, 1.6), aim=(6.1, 16, 3.5)), dict(name='Broad Street', at=(7.9, 7.7, 1.6), aim=(-12, 7.2, 8.6)), dict(name='Reception', at=(3.9, 10.4, 1.6), aim=(6.6, 15.2, 1.7)), dict(name='Seating', at=(3.1, 1.9, 1.5), aim=(8.6, 5.9, .7)),
@@ -100,10 +101,10 @@ def build():
     r.put()
     # ---- furniture ----
     reception_desk(w=4.4).put((5.9, 13.2, .001)); solid(3.6, 12.7, 8.2, 13.8); mo = monitor(); [mo.put((x, 13.42, .777), rz=PI) for x in (4.9, 6.9)]; flowers().put((7.6, 12.98, 1.0545)); small_things(); A = Prop.all; A['books'].put((4.1, 12.98, 1.0545), rz=.3)
-    sofa('sofa', 2.9).put((9.35, 4.6, .016), rz=-PI/2); solid(8.0, 3.1, 9.9, 6.1); sofa('sofa2', 2.3, False).put((6.4, 6.35, .016), rz=0); solid(5.2, 5.85, 7.6, 6.9)
+    sofa('sofa', 2.9).put((9.35, 4.6, .016), rz=-PI/2); solid(8.8, 3.1, 9.9, 6.1); sofa('sofa2', 2.3).put((6.4, 6.35, .016), rz=0); solid(5.2, 5.85, 7.6, 6.9)
     c1 = swivel_chair(); c1.put((4.05, 3.55, .016), rz=PI/2+.25); c1.put((4.15, 5.05, .016), rz=PI/2-.3); solid(3.6, 3.1, 4.5, 5.5)
     coffee_table('table1', .62, .34, 'darkstone').put((6.2, 4.35, .016), rz=.2); coffee_table('table2', .44, .44, 'blackgloss').put((7.05, 3.85, .016), rz=.7); coffee_table('table3', .36, .27, 'bronze').put((5.55, 3.72, .016), rz=.1); solid(5.3, 3.4, 7.4, 4.8); A['books'].put((6.25, 4.45, .357), rz=.5); A['mug'].put((7.05, 3.85, .457))
-    bl = Prop('bowl'); bl.lathe('brass', [(.04, 0), (.05, .004), (.13, .05), (.155, .075), (.150, .077), (.125, .052), (.04, .010), (0, .010)], n=32, cap=False); bl.put((6.0, 4.15, .357))
+    bowl().put((6.0, 4.15, .357))
     t1 = planter_tree('tree1', 3.9, 5); t2 = planter_tree('tree2', 3.4, 8); [t.put((1.0, y, .001), rz=a) for t, y, a in ((t1, 1.3, 0), (t2, 4.6, 1), (t1, 7.6, 2.4), (t2, 14.6, 3))]; [solid(.6, y-.4, 1.4, y+.4) for y in (1.3, 4.6, 7.6, 14.6)]
     tt = planter_tree('tree3', 2.6, 11, 2, 40); tt.put((9.7, 1.1, .001)); solid(9.3, .7, 10.1, 1.5)
     # ---- Broad Street: pedestrian block, Stock Exchange opposite ----
@@ -112,7 +113,7 @@ def build():
     for i in range(1, 6): o.b2('felt', (-i*1.17, -18, -.021), (-i*1.17+.012, 38, -.0185), bevel=0)
     o.put(); exchange().put((sx, 7.0, -.02), rz=PI/2)
     sl, bo = street_lamp(), bollard(); [sl.put((-6.3, y, -.02), rz=PI) for y in (-8, 19.5)]; [sl.put((-18.6, y, -.02)) for y in (-2, 16)]; [bo.put((-7.7, y*2.2, -.14)) for y in range(-2, 10)]; [bo.put((-17.0, y*2.2, -.14)) for y in range(-4, 13)]
-    st = planter_tree('street_planter', 3.0, 21, 3, 40); [st.put((-19.3, y, -.02), rz=y, scale=1.5) for y in (-6, 3.5, 10.5, 21)]
+    import props_lobby; st = props_lobby.planter_tree('street_planter', 3.0, 21, 3, 40); [st.put((-19.3, y, -.02), rz=y, scale=1.5) for y in (-6, 3.5, 10.5, 21)]
     # neighbours: painted masonry fronts, unlit on the web
     u = Prop('neighbours', 'none')
     def front(p0, p1, h, s=16.0):

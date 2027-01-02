@@ -56,7 +56,7 @@ export async function start(base, cfg) {
   const glows = [];
   async function material(name, kind) {
     const d = S.mats[name], col = new T.Color('#' + d.c);
-    if (d.glow) { const m = new T.MeshBasicMaterial({ name }); glows.push(() => m.color.setRGB(...col.toArray().map((c, i) => c * TINT[G.indexOf(d.glow[1])][i])).multiplyScalar(d.glow[0] * lv[d.glow[1]])); return m; }
+    if (d.glow) { const m = new T.MeshBasicMaterial({ name }); glows.push(() => m.color.setRGB(...col.toArray().map((c, i) => c * TINT[G.indexOf(d.glow[1])][i])).multiplyScalar(d.glow[0] * lv[d.glow[1]])); if (d.map) m.map = await mapT(d.map, true); return m; }
     if (d.day) { const [a, b] = await Promise.all([mapT(d.day, true), mapT(d.night, true)]); const u = { a: { value: a }, b: { value: b }, l: U.uLv, k: { value: cfg.out || [1, 1.2] } }; return new T.ShaderMaterial({ name, uniforms: u, side: T.DoubleSide, vertexShader: 'varying vec2 u;void main(){u=uv*16.-8.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform sampler2D a,b;uniform vec3 l;uniform vec2 k;void main(){gl_FragColor=vec4(texture2D(a,u).rgb*(l.x*k.x+.012)+texture2D(b,u).rgb*k.y*(1.-smoothstep(.1,.9,l.x)),1.);}' }); }
     const o = { name, color: col, roughness: d.r, metalness: d.metal || 0 }, j = [];
     if (d.map) j.push(mapT(d.map, true).then((t) => { o.map = t; })); if (d.n) j.push(mapT(d.n).then((t) => { o.normalMap = t; })); if (d.rm) j.push(mapT(d.rm).then((t) => { o.roughnessMap = t; })); await Promise.all(j);

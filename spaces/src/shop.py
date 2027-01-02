@@ -1,5 +1,6 @@
 """Side B Audio: the hi-fi shop. x 0-7 across, y 0 (street) to 10.4 (listening lounge), z up."""
 from props_shop import *
+from props_web import *      # lighter builds of the full-detail props
 W, D, H = 7.0, 10.4, 3.7
 NAME = 'shop'; PROBE = (3.5, 5.0, 1.7); BOX = ((0, 0, 0), (W, D, H)); SKY = (.55, .70, 1.0, 2.2); SIZE = 2048
 VIEWS = [dict(name='Entrance', at=(4.5, .75, 1.6), aim=(2.9, 6.5, 1.15)), dict(name='Turntables', at=(2.35, 3.55, 1.45), aim=(3.6, 2.2, .98)), dict(name='Shelf wall', at=(2.5, 5.6, 1.5), aim=(.2, 3.9, 1.35)),
