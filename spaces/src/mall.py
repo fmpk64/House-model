@@ -1,6 +1,7 @@
 """Windrow: the made-up mall around Side B. The shop sits on the upper level at the head of a long glass-roofed concourse that runs
 along -y. Centre line x = 3.5. Upper floor z 0, lower floor z LO. Galleries either side of an open well, a barrel vault above."""
 from props_mall import *
+from props_door import planter_near
 from textures_signs import SIGNS
 XC = 3.5; HV = 5.5; GW = 4.2; LO = -5.5; SP = 4.9; R0 = 5.5; BAY = 6.0; N_ = 12; Y0 = -2.8; YE = Y0-BAY*N_; XL, XR = XC-HV, XC+HV; FL, FR = XL-GW, XR+GW; CEIL = 4.2; LC = -1.25; BR = (-36.8, -33.0)
 PROBE2 = (XC, -13.0, 2.6); BOX2 = ((FL, YE, LO), (FR, 0, SP+R0-.6))
@@ -198,7 +199,7 @@ def build_mall():
         L = math.hypot(x1-x0, y1-y0); n = max(1, round(L/1.4)); a = math.atan2(y1-y0, x1-x0); mx, my = (x0+x1)/2, (y0+y1)/2; V_.box('galv', (L, .07, .10), (mx, my, .05), bevel=0, rot=(0, 0, a), grain='x'); V_.box('galv', (L, .05, .035), (mx, my, 1.075), bevel=.008, rot=(0, 0, a), grain='x', sub=3)
         for i in range(n):
             u, v = i/n+.006/L, (i+1)/n-.006/L; p = lambda t: (x0+(x1-x0)*t, y0+(y1-y0)*t); (ax, ay), (bx, by) = p(u), p(v); G.quad('glass', [(ax, ay, .10), (bx, by, .10), (bx, by, 1.06), (ax, ay, 1.06)])
-            if i: qx, qy = p(i/n); V_.box('galv', (.05, .035, .06), (qx, qy, .14), bevel=0, rot=(0, 0, a)); V_.box('galv', (.05, .035, .06), (qx, qy, 1.03), bevel=0, rot=(0, 0, a))
+            if i: qx, qy = p(i/n); V_.box('galv', (.05, .035, .06), (qx, qy, .14), bevel=0, rot=(0, 0, a)); V_.box('galv', (.05, .035, .06), (qx, qy, 1.03), bevel=0, rot=(0, 0, a)); qy > -5 and [V_.lathe('silver', [(.0125, 0), (.0125, .003), (.011, .0045), (.005, .0045), (.004, .003), (0, .003)], (qx-s*.0172*math.sin(a), qy+s*.0172*math.cos(a), z), (-s*PI/2, 0, a), 14, cap=False) for z in (.14, 1.03) for s in (-1, 1)]
     for x in (XL+.0, XR-.0):
         for a, b in zip(PY, PY[1:]):
             if b < BR[0] and a > BR[1]-.1 or (a > BR[1] > b) or (a > BR[0] > b):
@@ -262,7 +263,7 @@ def furnish(R, isl):
     for x, y, z, r in ((XL+.55, -16.2, LO, 0), (XR-.55, -30.2, LO, PI), (XR+.9, -8.8, 0, PI/2), (XL-.9, -26.8, 0, -PI/2)): bn.put((x, y, z), rz=r+PI/2)
     dy.put((XL-1.0, -5.6, 0), rz=.5); dy.put((XC+2.3, -24.6, LO), rz=0)
     for i, (x, y, z, r) in enumerate(((XR+.95, -5.2, 0, -.55), (XC-3.2, -24.4, LO, .1), (XR-1.1, -11.6, LO, -.2), (XL+1.1, -34, LO, .2), (XL-.9, -19.5, 0, .4))): ps[i].put((x, y, z), rz=r)
-    pf = planter_box('planterbox_s', 1.5, .42, 7); pf.put((XC-4.0, Y0+.42, 0), scale=.86); pf.put((XC+4.0, Y0+.42, 0), scale=.86); pl.put((XL-.7, -1.0, 0), scale=.88); pl.put((XR+.7, -1.0, 0), rz=2, scale=.88)
+    pf = planter_near(); pf.put((XC-4.0, Y0+.42, 0), scale=.86); pf.put((XC+4.0, Y0+.42, 0), scale=.86); pl.put((XL-.7, -1.0, 0), scale=.88); pl.put((XR+.7, -1.0, 0), rz=2, scale=.88)
     for i in range(1, N_, 1):
         if i % 2: bna = lib(f'ban{i % 4}', lambda: banner(f'banner{i % 4}', 6 if i % 4 == 1 else 7)); bna.put((XC, PY[i]+.0, SP+R0-2.5))
     sc = sconce(); be = bench()
