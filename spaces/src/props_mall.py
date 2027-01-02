@@ -156,14 +156,14 @@ def blade(p, b, d, L, w, droop, m='leaf', n=4):
     p.add(bm, m, fix=False)
 def palm(name='palm', h=3.6, seed=4, fr=13, lf=12):
     """feather palm in a round pot: each frond is a ribbon of leaflets"""
-    p = Prop(name); R = random.Random(seed); p.lathe('lampblack', [(.27, 0), (.30, .02), (.40, .60), (.42, .62), (.42, .66), (.37, .66), (.36, .58)], n=28, cap=False); p.cyl('soil', .37, .02, (0, 0, .56), n=20, bevel=0)
+    p = Prop(name); R = random.Random(seed); p.lathe('lampblack', [(.27, 0), (.30, .02), (.40, .60), (.42, .62), (.42, .66), (.37, .66), (.36, .58)], n=28 if lf < 13 else 56, cap=False); p.cyl('soil', .37, .02, (0, 0, .56), n=20, bevel=0)
     for k in range(3):
-        a = k*2.1+.3; top = V((math.cos(a)*.22, math.sin(a)*.22, .6+(h-1.6)*(1-.16*k))); p.tube('bark', [(math.cos(a)*.10, math.sin(a)*.10, .56), (math.cos(a)*.17, math.sin(a)*.17, .6+(top.z-.6)*.5), tuple(top)], [.045, .036, .028], 8)
+        a = k*2.1+.3; top = V((math.cos(a)*.22, math.sin(a)*.22, .6+(h-1.6)*(1-.16*k))); p.tube('bark', [(math.cos(a)*.10, math.sin(a)*.10, .56), (math.cos(a)*.17, math.sin(a)*.17, .6+(top.z-.6)*.5), tuple(top)], [.045, .036, .028], 8 if lf < 13 else 14)
         for i in range(fr):
             an = i*2.4+k; up = .15+1.15*(1-i/fr); d = V((math.cos(an), math.sin(an), up)).normalized(); L = R.uniform(.95, 1.35); pts = [top+d*L*t-V((0, 0, 1))*.62*L*t*t for t in [q/7 for q in range(8)]]; p.tube('stem', pts[:7], [.008-.001*q for q in range(7)], 4)
             for q in range(2, lf):
                 t = q/lf*7; j = min(6, int(t)); c = pts[j].lerp(pts[j+1], t-j); tg = (pts[j+1]-pts[j]).normalized(); sd = tg.cross(V((0, 0, 1))).normalized()
-                for s in (-1, 1): blade(p, c, (sd*s*.9+tg*.75-V((0, 0, .25))).normalized(), (.40 if lf < 13 else .52)*math.sin(PI*(q/(lf+1)*.8+.14)), .023*12/lf, .30 if lf < 13 else .55, n=1 if lf < 13 else 2)
+                for s in (-1, 1): blade(p, c, (sd*s*.9+tg*.75-V((0, 0, .25))).normalized(), (.40 if lf < 13 else .52)*math.sin(PI*(q/(lf+1)*.8+.14)), .023*12/lf, .30 if lf < 13 else .55, n=1 if lf < 13 else 3)
     return p
 def bin_(name='bin'):
     p = Prop(name)

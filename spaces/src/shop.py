@@ -2,6 +2,7 @@
 from props_shop import *
 from props_web import *      # lighter builds of the full-detail props
 from mall import *           # the mall outside the open entrance
+from props_door import *     # close-up builds for everything at the entrance
 W, D, H = 7.0, 10.4, 3.7; OP = (1.9, 5.1)      # the open entrance
 NAME = 'shop'; PROBE = (3.5, 5.0, 1.7); BOX = ((0, 0, 0), (W, D, H)); SKY = (.55, .70, 1.0, 1.7); SIZE = 2048
 VIEWS = [dict(name='Shopfront', at=(4.45, 4.75, 1.6), aim=(3.35, -10, 1.45)), dict(name='Mall', at=(3.5, .62, 1.6), aim=(3.5, -20, .2)), dict(name='Entrance', at=(4.5, .75, 1.6), aim=(2.9, 6.5, 1.15)), dict(name='Turntables', at=(2.35, 3.55, 1.45), aim=(3.6, 2.2, .98)), dict(name='Shelf wall', at=(2.5, 5.6, 1.5), aim=(.2, 3.9, 1.35)),
@@ -38,8 +39,8 @@ def build():
     gl = Prop('panes', 'none')
     for a, b in ((.06, OP[0]-.02), (OP[1]+.02, W-.06)):
         m = (a+b)/2; gl.box('glass', (b-a, .012, HD-.14), (m, 0, .12+(HD-.14)/2), bevel=0); r.b2(F, (a, -.06, 0), (b, .06, .115), bevel=.003, grain='x'); r.box('glassedge', (.012, .014, HD-.16), (m, 0, .12+(HD-.16)/2), bevel=0) if 0 else None
-    gl.put(); r.b2('alu', (OP[0], -.09, -.004), (OP[1], .09, .008), bevel=.003, grain='x')
-    r.box('rubber', (2.3, .95, .012), ((OP[0]+OP[1])/2, .80, .005), bevel=.003); gt = gate(); [gt.put((x, .42, 0)) for x in (OP[0]+.16, OP[1]-.16)]; [solid(x-.06, .15, x+.06, .70) for x in (OP[0]+.16, OP[1]-.16)]
+    gl.put(); th = threshold('threshold', OP[0]+.0225, OP[1]-.0225); th.bake = 'vertex'; th.put(); frame_trim('frametrim', None, HD, ((.06, OP[0]-.0225), (OP[1]+.0225, W-.06))).put()
+    em = entry_mat('entrymat', 2.3, .95); em.bake = 'vertex'; em.put(((OP[0]+OP[1])/2, .80, 0)); gt = gate(); [gt.put((x, .42, 0)) for x in (OP[0]+.16, OP[1]-.16)]; [solid(x-.06, .15, x+.06, .70) for x in (OP[0]+.16, OP[1]-.16)]
     [setattr(q, 'bake', 'vertex') for q in (gt,)]; ol = Prop('outlet', 'mallv'); ol.b2('lampblack', (.1, -.20, HD+.045), (W-.1, -.15, H+.48), bevel=.006); text(ol, 'halo', 'SIDE B AUDIO', .40, (3.5, -.235, 3.74), (PI/2, 0, 0), .045, FD+'josefin-sans-600.ttf', 1.18); ol.put()
     # shelf wall, left
     y0, n, bw = 1.15, 4, 1.56; y1 = y0+n*bw; r.b2('walnut', (.0, y0, .62), (.022, y1, 2.62), bevel=.002); d = .40
@@ -136,7 +137,10 @@ def build():
     for y in (2.2, 3.4, 5.0, 6.0): head(hs, 32, 1.75, y+.2, PI/2, 42, 34)
     head(hs, 32, 1.75, 8.9, PI, 95, 38); head(hs, 32, 5.05, 8.9, PI, 95, 38); head(hs, 32, 5.05, 7.9, -PI/2, 65, 44); head(hs, 32, 1.75, 7.7, PI/2, 65, 44)
     # window display: a low oak plinth with a small system, facing the mall
-    wd = Prop('windowplinth'); wd.box('oak', (1.15, .50, .34), (5.95, .52, .17), bevel=.005, seg=2, grain='x'); wd.box('blacksteel', (1.09, .44, .03), (5.95, .52, .012), bevel=0); wd.put(); solid(5.35, .2, 6.55, .8)
-    tt.put((5.95, .52, .3415), rz=.12); bs[0].put((5.52, .52, .3415), rz=.2); bs[0].put((6.38, .52, .3415), rz=-.2)
+    wx, wy, wh = 5.95, .56, .445; wd = plinth('windowplinth', h=wh); wd.put((wx, wy, 0)); solid(wx-.67, wy-.29, wx+.67, wy+.29)      # window display
+    ws = window_speaker(); wt = window_turntable(); wa = integrated_amp('amp_window', 'blackmatte'); [ws.put((wx+s*.43, wy, wh+.0025), rz=s*.12) for s in (-1, 1)]; wt.put((wx, wy-.03, wh)); wa.put((wx, wy+.085, .0855), rz=PI)
+    for s in (-1, 1):
+        for i in range(17): sl[(i*5+(s > 0)*3) % len(sl)].put((wx+s*.43-.150+i*.0105+(s > 0)*.115, wy+.095, .0855), rz=-PI/2)
+    for q in (ws, wt, wa, wd): q.bake = 'vertex'
     build_mall()
     solid(-.3, -.5, W+.3, .16); solid(-.3, 0, 0, D); solid(W, 0, W+.3, D); solid(-.3, D-.1, W+.3, D+.3); solid(0, y0-.02, .47, y1+.02)
