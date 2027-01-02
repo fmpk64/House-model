@@ -125,6 +125,7 @@ def build():
     for y0, y1 in zip(ys[::2], ys[1::2]):
         p4 = [(BX[0], y0, cz), (BX[1], y0, cz), (BX[1], y1, cz), (BX[0], y1, cz)]; r.mould('wal', p4, [(-.055, 0), (-.055, -.010), (-.048, -.014), (-.020, -.014)]+ogee(-.018, -.014, .020, .030, 6)+[(.022, .030), (.022, .040)]+ogee(.024, .042, .050, .080, 6)+[(.052, .100)], closed=True); r.mould('abrass', p4, [(.0205, .030), (.0235, .0305), (.0245, .0335), (.0235, .0365), (.0205, .037)], closed=True); r.b2('starcloth', (BX[0], y0, ZS-.005), (BX[1], y1, ZS+.02), bevel=0)
     r.b2('velvet', (-.1, -.1, H-.02), (W+.1, D+.1, H+.05), bevel=0)
+    wl('house', 'AREA', (W/2, 4.6, cz-.08), 75, size=3.6, size2=6.5)      # soft fill: what the downlights scatter off the room
     dl = downlight(); cs = ceiling_speaker(); sl = slot_diffuser()
     for x, s_ in ((.44, -1), (W-.44, 1)):
         for y in (2.45, 3.6, 4.75, 5.9, 7.1, 8.3, 9.5): dl.put((x, y, SO)); wl('house', 'SPOT', (x, y, SO-.012), 420, aim=(x+s_*.16, y, 0), size=.03, angle=64, blend=.7)
@@ -156,7 +157,7 @@ def build():
             x = (i-1.5)*.985; t = next(tags); s_ = recliner('seat'+t, t); s_.put((W/2+x, y-.035*x*x, z+.001), rz=-math.atan(x/9)); wl('floor', 'AREA', (W/2+x, y-.035*x*x, z+.056), 1.6, size=.70, size2=.66)
     solid(1.72, 3.38, 5.68, 4.72); solid(1.72, 6.28, 5.68, 7.62); pl = pillow(); pl.put((W/2-1.47, 3.90, .66), rot=(math.radians(68), .12, .18), scale=.92); pl.put((W/2+.49, 6.90, F1+.66), rot=(math.radians(68), -.1, -.1), scale=.92)
     th_ = throw(); th_.put((W/2-1.5*.985, 4.05-.035*(1.5*.985)**2, .001), rz=-math.atan(-1.5*.985/9))
-    rem = remote(); rem.put((W/2+.49+.0, 3.83, .505), rz=.35); pc = popcorn(); pc.put((W/2-.49, 3.86, .500)); gl = TP('glasses'); tumbler(gl, W/2+.985-.49+.0, 3.66, .60, .022); gl.put()
+    rem = remote(); rem.put((W/2+.49, 3.83, .560), rot=(.13, 0, .35)); pc = popcorn(); pc.put((W/2-.49, 3.86, .558)); gl = TP('glasses'); tumbler(gl, W/2+.870, 3.695, .606, .034); gl.put()
     # ---- bar ----
     bx0, bx1 = 1.6, 5.8; by = R2+.06; bz = F2+1.06; r.b2('wal', (bx0+.05, by+.03, F2), (bx1-.05, by+.16, bz-.05), bevel=.003); r.b2('blacktop', (bx0, by-.03, bz-.045), (bx1, by+.47, bz), bevel=.008, seg=3, grain='x'); r.b2('abrass', (bx0+.004, by-.026, bz-.053), (bx1-.004, by+.466, bz-.045), bevel=.001, grain='x')
     for i in range(int((bx1-bx0-.14)/.046)): x = bx0+.07+i*.046; reed(v, 'wal', (x+.023, by+.030, F2+.128), (x+.023, by+.030, bz-.06), (0, -1, 0), .0215, .0215, 6, .16)

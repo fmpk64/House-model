@@ -6,7 +6,7 @@ S = [dict(name='Welcome', house=.55, cove=.9, sconce=1, floor=.8, screen=.8, rac
      dict(name='Intermission', house=.10, cove=.55, sconce=.9, floor=.8, screen=.35, rack=.5, glow=.8, stars=1, show='menu', tint=dict(cove=2100, floor=2100)),
      dict(name='After dark', house=0, cove=.8, sconce=.22, floor=.9, screen=.55, rack=.0, glow=1, stars=1, show='film', tint=dict(cove='#8a3dff', floor='#2f7bff')),
      dict(name='Sunset', house=0, cove=.95, sconce=.5, floor=.8, screen=.0, rack=.3, glow=.6, stars=.6, show='off', tint=dict(cove='#ff5a2a', floor='#ff3d8a')),
-     dict(name='Stars', house=0, cove=.05, sconce=0, floor=.22, screen=0, rack=0, glow=.4, stars=1.5, show='off', tint=dict(cove='#2f5bff', floor='#3f78ff')),
+     dict(name='Stars', house=0, cove=.13, sconce=0, floor=.5, screen=0, rack=0, glow=.4, stars=1.5, show='off', tint=dict(cove='#2f5bff', floor='#3f78ff')),
      dict(name='Game day', house=.35, cove=1, sconce=.45, floor=1, screen=1, rack=.6, glow=1, stars=.2, show='menu', tint=dict(cove=5600, floor='#19a8ff')),
      dict(name='House lights', house=1.3, cove=.8, sconce=.9, floor=.4, screen=.0, rack=1, glow=.8, stars=0, show='off', tint=dict(cove=3400))]
 c = dict(v=v, exposure=2.0, dark=.028, screenGain=2.2, beam=.32, bloom=.08, rackExp=1., w=dict(house=.42, cove=.32, sconce=.42, floor=.10, screen=.5, rack=.02, glow=.01), scenes=S,

@@ -93,9 +93,9 @@ def bake(name):
         k = max(300, int(A['tris']*size[0]*size[1]/area)); dm = o.modifiers.new('sm', 'SMOOTH'); dm.factor = .5; dm.iterations = 6; d = o.modifiers.new('d', 'DECIMATE'); d.ratio = min(1, k/(2*len(q))); d.use_collapse_triangulate = True; lows.append(o)
         if name == 'pads':      # wall pads are only seen from the front: an even grid laid over the cushion, so nothing folds behind its board
             from mathutils.bvhtree import BVHTree
-            o.modifiers.clear(); T_ = BVHTree.FromPolygons(co.tolist(), q.tolist()); lo_, hi_ = co.min(0)+.004, co.max(0)-.004; G_ = 20; t_ = [.5-.5*math.cos(math.pi*(i/G_*.8+.1))/math.cos(math.pi*.1) for i in range(G_+1)]; P_ = []
-            for a in t_:
-                for b in t_: x, y = lo_[0]+(hi_[0]-lo_[0])*a, lo_[1]+(hi_[1]-lo_[1])*b; h = T_.ray_cast((x, y, 1), (0, 0, -1))[0]; P_.append((x, y, max(.001, h.z if h else 0)))
+            o.modifiers.clear(); T_ = BVHTree.FromPolygons(co.tolist(), q.tolist()); lo_, hi_ = co.min(0)+.013, co.max(0)-.013; G_ = 20; t_ = [.5-.5*math.cos(math.pi*(i/G_*.8+.1))/math.cos(math.pi*.1) for i in range(G_+1)]; t_ = [0]+t_+[1]; G_ += 2; P_ = []
+            for i_, a in enumerate(t_):
+                for j_, b in enumerate(t_): x, y = lo_[0]+(hi_[0]-lo_[0])*a, lo_[1]+(hi_[1]-lo_[1])*b; h = T_.ray_cast((x, y, 1), (0, 0, -1))[0]; P_.append((x, y, -.001 if i_ in (0, G_) or j_ in (0, G_) else max(.004, h.z if h else 0)))
             gm = bpy.data.meshes.new('g'); gm.from_pydata(P_, [], [(i*(G_+1)+j, (i+1)*(G_+1)+j, (i+1)*(G_+1)+j+1, i*(G_+1)+j+1) for i in range(G_) for j in range(G_)]); [setattr(f, 'use_smooth', True) for f in gm.polygons]; gm.materials.append(mL); o.data = gm; t3 = o.modifiers.new('t', 'TRIANGULATE')
     dg = bpy.context.evaluated_depsgraph_get()
     for o in lows: me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.clear(); o.data = me
@@ -103,7 +103,9 @@ def bake(name):
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in lows]; bpy.context.view_layer.objects.active = lows[0]
     partid = np.concatenate([np.full(len(o.data.polygons), i) for i, o in enumerate(lows)]); bpy.ops.object.join(); lo = bpy.context.view_layer.objects.active; lo.name = 'low'; me = lo.data; [setattr(f, 'use_smooth', True) for f in me.polygons]; me.uv_layers.new(name='UV0'); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=D(66), island_margin=0, correct_aspect=False, scale_to_bounds=False); bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(rotate=True, margin_method='FRACTION', margin=5/A['tex'], shape_method='AABB'); bpy.ops.object.mode_set(mode='OBJECT')
     if name == 'pads':      # two clean squares side by side
-        for l_ in me.loops: c_ = me.vertices[l_.vertex_index].co; k_ = int(c_.x > .5); me.uv_layers['UV0'].data[l_.index].uv = ((c_.x-k_+.29)/.58*.48+.01+k_*.5, (c_.y+.29)/.58*.98+.01)
+        for pg in me.polygons:
+            e_ = .8 if min(me.vertices[v_].co.z for v_ in pg.vertices) < 0 else 1      # the edge wraps in plain leather, without stretched stitches
+            for l_ in pg.loop_indices: c_ = me.vertices[me.loops[l_].vertex_index].co; k_ = int(c_.x > .5); me.uv_layers['UV0'].data[l_].uv = (((c_.x-k_)*e_+.29)/.58*.48+.01+k_*.5, (c_.y*e_+.29)/.58*.98+.01)
     N = A['tex']; im = bpy.data.images.new('b', N, N, float_buffer=True); mb = bpy.data.materials.new('B'); mb.use_nodes = True; nt = mb.node_tree; x = nt.nodes.new('ShaderNodeTexImage'); x.image = im; nt.nodes.active = x; me.materials.clear(); me.materials.append(mb); [setattr(f, 'material_index', 0) for f in me.polygons]
     for m_, c in ((mL, 0), (mT, 1)): m_.use_nodes = True; b = m_.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (0, 0, 0, 1); b.inputs['Emission Color'].default_value = (c, c, c, 1); b.inputs['Emission Strength'].default_value = 1
     geo = mL.node_tree.nodes.new('ShaderNodeNewGeometry')
