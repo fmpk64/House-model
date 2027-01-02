@@ -40,7 +40,7 @@ def build():
     for a, b in ((.06, OP[0]-.02), (OP[1]+.02, W-.06)):
         m = (a+b)/2; gl.box('glass', (b-a, .012, HD-.14), (m, 0, .12+(HD-.14)/2), bevel=0); r.b2(F, (a, -.06, 0), (b, .06, .115), bevel=.003, grain='x'); r.box('glassedge', (.012, .014, HD-.16), (m, 0, .12+(HD-.16)/2), bevel=0) if 0 else None
     gl.put(); th = threshold('threshold', OP[0]+.0225, OP[1]-.0225); th.bake = 'vertex'; th.put(); frame_trim('frametrim', None, HD, ((.06, OP[0]-.0225), (OP[1]+.0225, W-.06))).put()
-    em = entry_mat('entrymat', 2.3, .95); em.bake = 'vertex'; em.put(((OP[0]+OP[1])/2, .80, 0)); gt = gate(); [gt.put((x, .42, 0)) for x in (OP[0]+.16, OP[1]-.16)]; [solid(x-.06, .15, x+.06, .70) for x in (OP[0]+.16, OP[1]-.16)]
+    em = entry_mat('entrymat', 2.3, .95); em.bake = 'vertex'; em.put(((OP[0]+OP[1])/2, .80, 0)); gt = gate(); [gt.put((x, .42, 0)) for x in (OP[0]+.16, OP[1]-.16)]; [solid(x-.06, .20, x+.06, .64) for x in (OP[0]+.16, OP[1]-.16)]
     [setattr(q, 'bake', 'vertex') for q in (gt,)]; ol = Prop('outlet', 'mallv'); ol.b2('lampblack', (.1, -.20, HD+.045), (W-.1, -.15, H+.48), bevel=.006); text(ol, 'halo', 'SIDE B AUDIO', .40, (3.5, -.235, 3.74), (PI/2, 0, 0), .045, FD+'josefin-sans-600.ttf', 1.18); ol.put()
     # shelf wall, left
     y0, n, bw = 1.15, 4, 1.56; y1 = y0+n*bw; r.b2('walnut', (.0, y0, .62), (.022, y1, 2.62), bevel=.002); d = .40
@@ -138,7 +138,7 @@ def build():
     head(hs, 32, 1.75, 8.9, PI, 95, 38); head(hs, 32, 5.05, 8.9, PI, 95, 38); head(hs, 32, 5.05, 7.9, -PI/2, 65, 44); head(hs, 32, 1.75, 7.7, PI/2, 65, 44)
     # window display: a low oak plinth with a small system, facing the mall
     wx, wy, wh = 5.95, .56, .445; wd = plinth('windowplinth', h=wh); wd.put((wx, wy, 0)); solid(wx-.67, wy-.29, wx+.67, wy+.29)      # window display
-    ws = window_speaker(); wt = window_turntable(); wa = integrated_amp('amp_window', 'blackmatte'); [ws.put((wx+s*.43, wy, wh+.0025), rz=s*.12) for s in (-1, 1)]; wt.put((wx, wy-.03, wh)); wa.put((wx, wy+.085, .0855), rz=PI)
+    ws = window_speaker(); wt = window_turntable(); wa = integrated_amp('amp_window', 'blackmatte'); [ws.put((wx+s*.43, wy, wh), rz=s*.12) for s in (-1, 1)]; wt.put((wx, wy-.03, wh)); wa.put((wx, wy+.085, .0855), rz=PI)
     for s in (-1, 1):
         for i in range(17): sl[(i*5+(s > 0)*3) % len(sl)].put((wx+s*.43-.150+i*.0105+(s > 0)*.115, wy+.095, .0855), rz=-PI/2)
     for q in (ws, wt, wa, wd): q.bake = 'vertex'

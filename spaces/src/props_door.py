@@ -7,34 +7,42 @@ from props_hi import slab, sweep, screw, spl, label, rpath, leaf3, sm01, R90
 def arch(w, z0, z1, r, n=14, st=.09):
     """upright, rounded corner, top, rounded corner, upright, as (y, z); straight runs are cut so light can vary along them"""
     L = [(-w, z0+(z1-r-z0)*i/max(1, int((z1-r-z0)/st))) for i in range(int((z1-r-z0)/st))]; A = [(-w+r-r*math.cos(a), z1-r+r*math.sin(a)) for a in [PI/2*i/n for i in range(n+1)]]; h = L+A; return h+[(-y, z) for y, z in h[::-1]]
+MATS['easgray'] = dict(c='b9bcbd', r=.5); MATS['redlens'] = dict(c='5a0f0f', r=.18)
+def plate(p, m, outer, holes, th, r=.008, seam=None, st=.05, k=5):
+    """moulded flat frame in the yz plane, thickness th, rounded edges, with rounded-rectangle holes. Each loop is (y, z, w, h, radius)"""
+    bm = bmesh.new(); side = {1: [], -1: []}; sm = bmesh.new()
+    def loop(L, off):
+        y0, z0, w, h, rad = L; P_ = rpath(w-2*off, h-2*off, max(.002, rad-off), 9); base = rpath(w, h, rad, 9); q = []; n = len(P_)
+        for i in range(n):
+            (a, c), (d, e) = P_[i], P_[(i+1) % n]; u = max(1, round(math.dist(base[i], base[(i+1) % n])/st)); q += [(y0+a+(d-a)*t/u, z0+c+(e-c)*t/u) for t in range(u)]
+        return q
+    for L, sg in [(outer, 1)]+[(h, -1) for h in holes]:
+        rows = [(r*(1-math.cos(a)), s*(th/2-r+r*math.sin(a)) ) for s, A in ((-1, [PI/2*(k-i)/k for i in range(k+1)]), (1, [PI/2*i/k for i in range(k+1)])) for a in A]
+        R_ = [[bm.verts.new((x, y, z)) for y, z in loop(L, sg*o)] for o, x in rows]
+        for A, B in zip(R_, R_[1:]): [bm.faces.new((A[i], A[(i+1) % len(A)], B[(i+1) % len(A)], B[i])) for i in range(len(A))]
+        side[-1].append(R_[0]); side[1].append(R_[-1])
+        if seam: A, B = [[sm.verts.new((x, y, z)) for y, z in loop(L, -sg*.0003)] for x in (-.0005, .0005)]; [sm.faces.new((A[i], A[(i+1) % len(A)], B[(i+1) % len(A)], B[i])) for i in range(len(A))]
+    for s in side:
+        E = [bm.edges.get((l[i], l[(i+1) % len(l)])) for l in side[s] for i in range(len(l))]; bmesh.ops.triangle_fill(bm, use_beauty=True, edges=E, normal=(s, 0, 0))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); p.add(bm, m, grain='z')
+    if seam: p.add(sm, seam)
 def gate(name='gate'):
-    """acoustic anti-theft pedestal: satin aluminium arch with a clear acrylic panel, printed aerial loops, a moulded foot with a cover
-    plate, floor bolts and a status light. Runs along y; the panel faces x"""
-    p = Prop(name); pt = lambda q: [(0, y, z) for y, z in q]
-    # foot: floor flange, body with a soft crown, seam, cover screws
-    fl = [(y, x) for x, y in rpath(.098, .560, .030, 10)]
+    """ordinary store anti-theft pedestal: light gray ABS open frame with two loops, 54 in tall and 14 in wide, standing in a deeper base
+    cover that holds the electronics, a sounder and a red alarm lamp (unlit). Runs along y"""
+    p = Prop(name); H_, W_ = 1.370, .358; b = .044; z0 = .10; zm = .775
+    plate(p, 'easgray', (0, (H_+z0)/2, W_, H_-z0, .085), [(0, (zm+b/2+H_-b)/2, W_-2*b, H_-b-zm-b/2, .048), (0, (.205+zm-b/2)/2, W_-2*b, zm-b/2-.205, .048)], .030, .0095, 'seam')
     def skin(m, rows):
-        bm = bmesh.new(); R_ = [[bm.verts.new((x, y, z)) for x, y in rpath(w, l, r, 10)] for w, l, r, z in rows]
-        for a, b in zip(R_, R_[1:]): [bm.faces.new((a[i], a[(i+1) % len(a)], b[(i+1) % len(a)], b[i])) for i in range(len(a))]
+        bm = bmesh.new(); R_ = [[bm.verts.new((x, y, z)) for x, y in rpath(w, l, r, 8)] for w, l, r, z in rows]
+        for a, c in zip(R_, R_[1:]): [bm.faces.new((a[i], a[(i+1) % len(a)], c[(i+1) % len(a)], c[i])) for i in range(len(a))]
         bm.faces.new(R_[-1]); p.add(bm, m, grain='y')
-    skin('rubber', [(.104, .566, .032, 0), (.104, .566, .032, .003), (.100, .562, .030, .004)]); skin('alu', [(.100, .562, .030, .004), (.100, .562, .030, .009), (.097, .559, .029, .0105), (.080, .540, .026, .011)])
-    skin('blacksatin', [(.078, .538, .026, .0105), (.078, .538, .026, .0135)]); skin('plastic_lt', [(.084, .544, .027, .0135), (.0855, .5455, .0275, .016), (.084, .544, .027, .050), (.080, .538, .026, .078), (.074, .528, .024, .096), (.064, .514, .020, .107), (.048, .492, .016, .112), (.040, .480, .014, .1125)])
+    skin('rubber', [(.101, .405, .024, 0), (.101, .405, .024, .005), (.096, .400, .022, .006)])
+    skin('easgray', [(.100, .404, .024, .006), (.1015, .4055, .0245, .009), (.100, .404, .024, .060), (.098, .402, .023, .120), (.095, .399, .022, .165), (.091, .395, .021, .182), (.083, .387, .019, .194), (.070, .374, .016, .2005), (.050, .366, .012, .2025), (.033, .361, .010, .2030)])
     for x in (-1, 1):
-        for y in (-.205, .205): p.lathe('silver', [(.0062, .0108), (.0062, .0125), (.0050, .0140), (.0020, .0142), (.0020, .0125), (0, .0125)], (x*.0435, y, 0), n=14, cap=False)
-        slab(p, 'blacksatin', .150, .026, .004, .0015, (x*.0418, 0, .046), (PI/2, 0, x*PI/2), ch=.0005, n=4); text(p, 'whiteprint', 'SIDE B', .0125, (x*.0435, -.030, .046), (PI/2, 0, x*PI/2), .0006, FD_+'josefin-sans-600.ttf', 1.15); slab(p, 'indicator', .030, .005, .002, .0012, (x*.0430, x*.045, .046), (PI/2, 0, x*PI/2), ch=.0003, n=3)
-    # arch: rounded bar with a shadow groove on both sides
-    A = arch(.212, .100, 1.520, .135, 16); sweep(p, 'alu', pt(A), .0155, .0125, n=18, e=3.0, scale=.35)
-    for s in (-1, 1): sweep(p, 'blacksatin', [(s*.0150, y, z) for y, z in A], .0009, .0022, n=4, e=2)
-    # acrylic panel, its polished edge, and two aerial loops moulded into it
-    B = arch(.1985, .108, 1.5065, .122, 12, .2); bm = bmesh.new()
-    for s in (-1, 1): bm.faces.new([bm.verts.new((s*.0045, y, z)) for y, z in (B if s > 0 else B[::-1])])
-    p.add(bm, 'clearglass', fix=False, smooth=False); bm = bmesh.new(); E = [[bm.verts.new((x, y, z)) for x in (-.0045, .0045)] for y, z in B]; [bm.faces.new((a[0], a[1], b[1], b[0])) for a, b in zip(E, E[1:])]; p.add(bm, 'glassedge')
-    for k, (z0, z1) in enumerate(((.190, .800), (.845, 1.440))):
-        for i, off in enumerate((0, .011, .022)): q = [(y, z+(z0+z1)/2) for y, z in rpath(.300-2*off, z1-z0-2*off, .085-off, 9)]; n = len(q); q = [q[j] if (q[j][0] or 1) else q[j] for j in range(n)]; p.tube('copper', [(0, y, z) for y, z in q], .0016, 5, closed=True)
-    for y in (-.120, .120): slab(p, 'plastic_lt', .030, .016, .004, .016, (-.008, y, .119), (PI/2, 0, PI/2), ch=.001, n=4); 
-    # top light: frosted lens let into the bar
-    slab(p, 'plastic_lt', .032, .150, .012, .008, (0, 0, 1.5300), ch=.002, n=6); slab(p, 'indicator', .014, .120, .006, .0030, (0, 0, 1.5372), ch=.001, n=6)
-    for v in p.bm.verts: pass
+        rz = (PI/2, 0, x*PI/2); X = x*.0490
+        slab(p, 'redlens', .072, .020, .006, .0035, (X-.0006*x, 0, .150), rz, ch=.0012, n=6)
+        for i in range(7): slab(p, 'seam', .0022, .022, .001, .0010, (x*.0496, x*(.095+i*.0062), .148), rz, ch=.0002, n=3)      # sounder slots
+        for y in (-.178, .178): p.lathe('seam', [(.0052, .0003), (0, .0003)], (x*.0503, y, .034), (0, x*PI/2, 0), 14, cap=False); p.lathe('silver', [(.0042, .0004), (.0036, .0009), (.0014, .0009), (.0010, .0002), (0, .0002)], (x*.0503, y, .034), (0, x*PI/2, 0), 12, cap=False)
+    for y in (-1, 1): p.box('seam', (.0008, .0012, .175), (0, y*.2030, .093), bevel=0, sub=.05)
     return p
 FD_ = os.path.join(HERE, 'fonts')+'/'
 def threshold(name, x0, x1):
@@ -85,7 +93,6 @@ def plinth(name='windowplinth', w=1.30, d=.54, h=.445):
         p.box('seam', (w-.006, .006, .0022), (0, -d/2+.0062, z), bevel=0)
     for x in (-.43, 0, .43): p.box('led', (.34 if x else .40, .006, .004), (x, d/2-.040, h-t-.004), bevel=0)
     p.lathe('blackmatte', [(.026, .0002), (.026, .0022), (.0235, .0030), (.019, .0026), (.0185, -.004), (0, -.004)], (.0, .205, h), n=28, cap=False)      # cable grommet
-    for x in (-.43, .43): slab(p, 'felt', .215, .285, .010, .0025, (x, .0, h), ch=.0008, n=5)
     # price card in an acrylic holder, facing the mall, and a brass maker's plate toward the shop
     p.box('tissue', (.105, .0012, .070), (.0, -.235, h+.040), bevel=0, rot=(-.22, 0, 0)); p.box('clearglass', (.112, .0030, .078), (.0, -.2325, h+.041), bevel=0, rot=(-.22, 0, 0)); p.box('clearglass', (.112, .045, .003), (0, -.222, h+.0015), bevel=0)
     text(p, 'blackprint', 'Open Water, pressed 2027', .0075, (.0, -.2375, h+.050), (PI/2-.22, 0, 0), .0002, FD_+'josefin-sans-600.ttf'); text(p, 'blackprint', 'PLAYING NOW', .0120, (.0, -.2400, h+.028), (PI/2-.22, 0, 0), .0002, FD_+'josefin-sans-600.ttf', 1.1)
